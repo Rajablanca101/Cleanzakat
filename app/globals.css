@@ -23,8 +23,9 @@ body {
 .labeled-box {
   position: relative;
   flex: 1;
-  min-width: 250px;
-  max-width: 350px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .calculator-box {
@@ -37,6 +38,8 @@ body {
   display: flex;
   flex-direction: column;
   position: relative;
+  flex: 1;
+  height: 100%;
 }
 
 .label {

@@ -63,8 +63,8 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange }: Cry
   const total = entries.reduce((sum, entry) => sum + (entry.selectedCrypto.price * entry.amount), 0) - fees;
 
   return (
-    <div className="labeled-box" style={{ margin: 0 }}>
-      <div className="calculator-box" style={{ height: '100%', minHeight: '280px' }}>
+    <div className="labeled-box">
+      <div className="calculator-box">
         <span style={{ position: 'absolute', top: '10px', left: '15px', fontSize: '20px', fontWeight: 'bold', color: '#764ba2', background: 'white', padding: '0 5px' }}>
           B
         </span>

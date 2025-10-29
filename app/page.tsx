@@ -30,18 +30,30 @@ export default function Home() {
         <GoldPriceBox />
 
         {/* First Row of Calculators */}
-        <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-start', gap: '20px', alignItems: 'stretch' }}>
-          <CashCalculator onTotalChange={setCashTotal} />
-          <CryptoCalculator onTotalChange={setCryptoTotal} onEntriesChange={setCryptoEntries} />
-          <JewelryCalculator onTotalChange={setJewelryTotal} />
+        <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'stretch' }}>
+          <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
+            <CashCalculator onTotalChange={setCashTotal} />
+          </div>
+          <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
+            <CryptoCalculator onTotalChange={setCryptoTotal} onEntriesChange={setCryptoEntries} />
+          </div>
+          <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
+            <JewelryCalculator onTotalChange={setJewelryTotal} />
+          </div>
         </div>
       </div>
 
       {/* Second Row of Calculators */}
-      <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-start', gap: '20px', alignItems: 'stretch', marginTop: '20px' }}>
-        <RealEstateCalculator onTotalChange={setRealEstateTotal} />
-        <InvestmentFundCalculator onTotalChange={setFundTotal} />
-        <StockCalculator onTotalChange={setStockTotal} />
+      <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'stretch', marginTop: '20px' }}>
+        <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
+          <RealEstateCalculator onTotalChange={setRealEstateTotal} />
+        </div>
+        <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
+          <InvestmentFundCalculator onTotalChange={setFundTotal} />
+        </div>
+        <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
+          <StockCalculator onTotalChange={setStockTotal} />
+        </div>
       </div>
 
       {/* Grand Total */}
