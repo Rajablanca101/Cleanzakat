@@ -70,7 +70,14 @@ export default function Home() {
       </div>
 
       {/* History Tracker */}
-      <HistoryTracker />
+      <HistoryTracker
+        cashTotal={cashTotal}
+        cryptoEntries={cryptoEntries}
+        jewelryTotal={jewelryTotal}
+        realEstateTotal={realEstateTotal}
+        fundTotal={fundTotal}
+        stockTotal={stockTotal}
+      />
     </div>
   );
 }

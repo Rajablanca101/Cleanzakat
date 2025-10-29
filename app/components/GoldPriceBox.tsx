@@ -9,7 +9,7 @@ export default function GoldPriceBox() {
         style={{
           background: 'rgba(255, 255, 255, 0.95)',
           borderRadius: '15px',
-          padding: '40px 25px 25px',
+          padding: '4px 25px 25px',
           boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
           display: 'flex',
           justifyContent: 'space-around',
