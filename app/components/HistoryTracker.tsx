@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { ZakatSnapshot } from '@/types';
 import { loadHistoryFromLocalStorage, generateMonthlyDailyValues, saveHistoryToLocalStorage } from '@/utils/historyGenerator';
+import { CashEntry, LoanEntry } from './calculators/CashCalculator';
 
 interface CryptoEntry {
   name: string;
@@ -12,6 +13,8 @@ interface CryptoEntry {
 
 interface HistoryTrackerProps {
   cashTotal: number;
+  cashEntries: CashEntry[];
+  loanEntries: LoanEntry[];
   cryptoEntries: CryptoEntry[];
   jewelryTotal: number;
   realEstateTotal: number;
@@ -21,6 +24,8 @@ interface HistoryTrackerProps {
 
 export default function HistoryTracker({
   cashTotal,
+  cashEntries,
+  loanEntries,
   cryptoEntries,
   jewelryTotal,
   realEstateTotal,

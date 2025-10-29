@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import GoldPriceBox from './components/GoldPriceBox';
-import CashCalculator from './components/calculators/CashCalculator';
+import CashCalculator, { CashEntry, LoanEntry } from './components/calculators/CashCalculator';
 import CryptoCalculator from './components/calculators/CryptoCalculator';
 import JewelryCalculator from './components/calculators/JewelryCalculator';
 import RealEstateCalculator from './components/calculators/RealEstateCalculator';
@@ -14,6 +14,8 @@ import HistoryTracker from './components/HistoryTracker';
 
 export default function Home() {
   const [cashTotal, setCashTotal] = useState<number>(0);
+  const [cashEntries, setCashEntries] = useState<CashEntry[]>([]);
+  const [loanEntries, setLoanEntries] = useState<LoanEntry[]>([]);
   const [cryptoTotal, setCryptoTotal] = useState<number>(0);
   const [jewelryTotal, setJewelryTotal] = useState<number>(0);
   const [realEstateTotal, setRealEstateTotal] = useState<number>(0);
@@ -32,7 +34,11 @@ export default function Home() {
         {/* First Row of Calculators */}
         <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'stretch' }}>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-            <CashCalculator onTotalChange={setCashTotal} />
+            <CashCalculator
+              onTotalChange={setCashTotal}
+              onCashEntriesChange={setCashEntries}
+              onLoanEntriesChange={setLoanEntries}
+            />
           </div>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
             <CryptoCalculator onTotalChange={setCryptoTotal} onEntriesChange={setCryptoEntries} />
@@ -72,6 +78,8 @@ export default function Home() {
           <ZakatStatusBox grandTotal={grandTotal} />
           <HistoryControls
             cashTotal={cashTotal}
+            cashEntries={cashEntries}
+            loanEntries={loanEntries}
             cryptoEntries={cryptoEntries}
             jewelryTotal={jewelryTotal}
             realEstateTotal={realEstateTotal}
@@ -84,6 +92,8 @@ export default function Home() {
       {/* History Tracker */}
       <HistoryTracker
         cashTotal={cashTotal}
+        cashEntries={cashEntries}
+        loanEntries={loanEntries}
         cryptoEntries={cryptoEntries}
         jewelryTotal={jewelryTotal}
         realEstateTotal={realEstateTotal}

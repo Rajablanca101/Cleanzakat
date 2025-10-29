@@ -74,6 +74,20 @@ input[type="number"]:focus {
   border-color: #764ba2;
 }
 
+input[type="date"] {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 14px;
+  border: 1px solid #e0e0e0;
+  border-radius: 5px;
+  text-align: center;
+}
+
+input[type="date"]:focus {
+  outline: none;
+  border-color: #764ba2;
+}
+
 button {
   cursor: pointer;
   transition: transform 0.3s ease, box-shadow 0.3s ease;

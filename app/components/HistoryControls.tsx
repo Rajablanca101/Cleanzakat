@@ -4,6 +4,7 @@ import {
   generate24MonthHistory,
   saveHistoryToLocalStorage
 } from '@/utils/historyGenerator';
+import { CashEntry, LoanEntry } from './calculators/CashCalculator';
 
 interface CryptoEntry {
   name: string;
@@ -13,6 +14,8 @@ interface CryptoEntry {
 
 interface HistoryControlsProps {
   cashTotal: number;
+  cashEntries: CashEntry[];
+  loanEntries: LoanEntry[];
   cryptoEntries: CryptoEntry[];
   jewelryTotal: number;
   realEstateTotal: number;
@@ -22,6 +25,8 @@ interface HistoryControlsProps {
 
 export default function HistoryControls({
   cashTotal,
+  cashEntries,
+  loanEntries,
   cryptoEntries,
   jewelryTotal,
   realEstateTotal,
