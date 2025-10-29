@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Prices</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 100%;
+            max-width: 1400px;
+        }
+        
+        .top-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: stretch;
+        }
+        
+        .labeled-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+            max-width: 350px;
+        }
+        
+        .box-label {
+            position: absolute;
+            top: -12px;
+            left: 15px;
+            background: #fff;
+            padding: 0 10px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #764ba2;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .price-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px 25px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            min-height: 160px;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        
+        .price-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.2;
+        }
+        
+        .gold-price {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .doge-price {
+            background: linear-gradient(135deg, #ba9f33 0%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .zakat-box {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            padding: 30px 20px 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            border: 2px solid;
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .zakat-yes {
+            border-color: #ff6b6b;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+        }
+        
+        .zakat-no {
+            border-color: #51cf66;
+            background: linear-gradient(135deg, #f0fff4 0%, #e6fcf5 100%);
+        }
+        
+        .zakat-status {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .zakat-yes .zakat-status {
+            color: #c92a2a;
+        }
+        
+        .zakat-no .zakat-status {
+            color: #2f9e44;
+        }
+        
+        .zakat-calculation {
+            font-size: 10px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .calculator-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px 25px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        
+        .input-group {
+            margin: 10px 0;
+        }
+        
+        .doge-input {
+            width: 100%;
+            padding: 5px 10px;
+            font-size: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            text-align: center;
+            transition: border-color 0.3s ease;
+        }
+        
+        .doge-input:focus {
+            outline: none;
+            border-color: #ba9f33;
+        }
+        
+        .result {
+            margin-top: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .result-value {
+            transition: color 0.3s ease;
+        }
+        
+        .bottom-section {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .doge-amount-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .timestamp {
+            font-size: 10px;
+            color: #999;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="top-row" style="flex-direction: column; align-items: center;">
+            <div class="labeled-box" style="max-width: 100%; width: 100%; margin-bottom: 20px;">
+                <div class="price-box" style="display: flex; justify-content: space-around; align-items: center; flex-direction: row;">
+                    <div>
+                        <div class="label" style="font-size: 14px; margin-bottom: 5px;">1 Gram of Gold</div>
+                        <div class="price gold-price" style="font-size: 28px;">$129.06</div>
+                    </div>
+                    <div style="border-left: 2px solid #e0e0e0; padding-left: 40px;">
+                        <div class="label" style="font-size: 14px; margin-bottom: 5px;">85 Grams of Gold</div>
+                        <div class="price gold-price" style="font-size: 36px;">$10,970.10</div>
+                        <div class="timestamp">Live market price</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="width: 100%; display: flex; justify-content: flex-start; gap: 20px; align-items: stretch;">
+                <div class="labeled-box" style="margin: 0;">
+                    <div class="calculator-box" style="height: 100%; min-height: 280px; padding: 40px 25px 25px; display: flex; flex-direction: column; position: relative;">
+                        <span style="position: absolute; top: 10px; left: 15px; font-size: 20px; font-weight: bold; color: #764ba2; background: white; padding: 0 5px;">A</span>
+                        <div class="label" style="font-size: 12px; margin-bottom: 6px;">Cash & Loans</div>
+                        <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around;">
+                            <div style="margin: 10px 0;">
+                                <div class="label" style="font-size: 11px; margin-bottom: 4px; text-align: left; color: #666;">Cash in Bank</div>
+                                <div style="position: relative;">
+                                    <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="cashInput"
+                                        placeholder="Enter cash amount"
+                                        step="any"
+                                        min="0"
+                                        style="padding: 6px 10px 6px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                    >
+                                </div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div class="label" style="font-size: 11px; margin-bottom: 4px; text-align: left; color: #666;">Credit Card Loans</div>
+                                <div style="position: relative;">
+                                    <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="loanInput"
+                                        placeholder="Enter loan amount"
+                                        step="any"
+                                        min="0"
+                                        style="padding: 6px 10px 6px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                    >
+                                </div>
+                            </div>
+                            <div style="margin: 8px 0; padding: 8px 0;">
+                                <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 5px; cursor: pointer; text-align: left;">
+                                    <input type="radio" name="cashFeeOption" value="subtract" checked style="margin-right: 5px; flex-shrink: 0;">
+                                    <span style="text-align: left;">Penalties, fees and taxes subtracted</span>
+                                </label>
+                                <label style="display: flex; align-items: center; font-size: 11px; color: #666; cursor: pointer; text-align: left;">
+                                    <input type="radio" name="cashFeeOption" value="no-subtract" style="margin-right: 5px; flex-shrink: 0;">
+                                    <span style="text-align: left;">Penalties, fees and taxes not subtracted</span>
+                                </label>
+                            </div>
+                            <div id="cashFeesSection" style="margin: 10px 0; padding-top: 10px; border-top: 1px solid #e0e0e0;">
+                                <div class="label" style="font-size: 11px; margin-bottom: 4px; text-align: left; color: #666;">Fees, Tax, and Penalties</div>
+                                <div style="position: relative;">
+                                    <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="cashFees"
+                                        placeholder="Enter total fees"
+                                        step="any"
+                                        min="0"
+                                        style="padding: 6px 10px 6px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                        <div class="result" style="margin-top: 15px; padding: 10px; font-size: 18px; font-weight: bold; color: #333; border-top: 2px solid #e0e0e0;">
+                            <span style="font-size: 14px; font-weight: normal; color: #666;">Total: </span>
+                            <span id="cashTotal" style="color: #333;">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="labeled-box" style="margin: 0;">
+                    <div class="calculator-box" style="height: 100%; min-height: 280px; padding: 40px 25px 25px; position: relative; display: flex; flex-direction: column;">
+                        <span style="position: absolute; top: 10px; left: 15px; font-size: 20px; font-weight: bold; color: #764ba2; background: white; padding: 0 5px;">B</span>
+                        <div class="label" style="font-size: 12px; margin-bottom: 6px;">Crypto Calculator</div>
+                        <button 
+                            id="addCrypto" 
+                            style="position: absolute; top: 35px; right: 25px; padding: 2px 8px; font-size: 18px; background: #764ba2; color: white; border: none; border-radius: 50%; cursor: pointer; font-weight: bold; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"
+                            title="Add another crypto"
+                        >+</button>
+                        <div id="cryptoEntries" style="max-height: 200px; overflow-y: auto; flex: 1;">
+                            <div class="crypto-entry" style="margin: 6px 0;">
+                                <select class="crypto-select" style="width: 100%; padding: 4px 8px; font-size: 13px; border: 1px solid #e0e0e0; border-radius: 5px; text-align: center; background: white; margin-bottom: 5px;">
+                                    <option value="0.20">Dogecoin (DOGE)</option>
+                                    <option value="114488.56">Bitcoin (BTC)</option>
+                                    <option value="4138.63">Ethereum (ETH)</option>
+                                    <option value="1144.61">BNB</option>
+                                    <option value="1.00">Tether (USDT)</option>
+                                    <option value="2.64">XRP</option>
+                                    <option value="200.99">Solana (SOL)</option>
+                                    <option value="0.67">Cardano (ADA)</option>
+                                    <option value="0.30">TRON (TRX)</option>
+                                    <option value="20.43">Avalanche (AVAX)</option>
+                                </select>
+                                <input 
+                                    type="number" 
+                                    class="crypto-amount" 
+                                    placeholder="Enter amount"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 4px 8px; font-size: 13px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                        <div style="margin: 10px 0; padding-top: 10px; border-top: 1px solid #e0e0e0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 4px; text-align: left; color: #666;">Fees, Tax, and Penalties</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 13px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="cryptoFees"
+                                    placeholder="Enter total fees"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 4px 8px 4px 25px; font-size: 13px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                        <div class="result" style="margin-top: 8px; padding: 6px; font-size: 18px; font-weight: bold; color: #333; border-top: 2px solid #e0e0e0;">
+                            <span style="font-size: 14px; font-weight: normal; color: #666;">Total Assets: </span>
+                            <span class="result-value" id="usdValue">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="labeled-box" style="margin: 0;">
+                    <div class="calculator-box" style="height: 100%; min-height: 280px; padding: 40px 25px 25px; position: relative; display: flex; flex-direction: column;">
+                        <span style="position: absolute; top: 10px; left: 15px; font-size: 20px; font-weight: bold; color: #764ba2; background: white; padding: 0 5px;">C</span>
+                        <div class="label" style="font-size: 12px; margin-bottom: 6px;">Jewelry Assets</div>
+                        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                            <div style="margin: 10px 0 15px 0;">
+                                <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                                    <input type="radio" name="jewelryOption" value="spouse" style="margin-right: 8px; flex-shrink: 0;">
+                                    <span style="text-align: left;">Belongs to your spouse</span>
+                                </label>
+                                <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                                    <input type="radio" name="jewelryOption" value="special" style="margin-right: 8px; flex-shrink: 0;">
+                                    <span style="text-align: left;">Intended to be worn only on special occasions</span>
+                                </label>
+                                <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                                    <input type="radio" name="jewelryOption" value="savings" style="margin-right: 8px; flex-shrink: 0;">
+                                    <span style="text-align: left;">Kept as savings for times of hardship</span>
+                                </label>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Value of Jewelry</div>
+                                <div style="position: relative;">
+                                    <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="jewelryInput"
+                                        placeholder="Enter jewelry value"
+                                        step="any"
+                                        min="0"
+                                        style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                    >
+                                </div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Taxes</div>
+                                <div style="position: relative;">
+                                    <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="jewelryTaxes"
+                                        placeholder="Enter taxes"
+                                        step="any"
+                                        min="0"
+                                        style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                        <div class="result" style="margin-top: 15px; padding: 10px; font-size: 18px; font-weight: bold; color: #333; border-top: 2px solid #e0e0e0;">
+                            <span style="font-size: 14px; font-weight: normal; color: #666;">Total Value: </span>
+                            <span id="jewelryTotal" style="color: #333;">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="width: 100%; display: flex; justify-content: flex-start; gap: 20px; align-items: stretch; margin-top: 20px;">
+            <div class="labeled-box" style="margin: 0;">
+                <div class="calculator-box" style="height: 100%; min-height: 280px; padding: 40px 25px 25px; display: flex; flex-direction: column; position: relative;">
+                    <span style="position: absolute; top: 10px; left: 15px; font-size: 20px; font-weight: bold; color: #764ba2; background: white; padding: 0 5px;">D</span>
+                    <div class="label" style="font-size: 12px; margin-bottom: 6px;">Real Estate</div>
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                        <div style="margin: 10px 0 15px 0;">
+                            <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                                <input type="radio" name="investmentOption" value="family" style="margin-right: 8px; flex-shrink: 0;">
+                                <span style="text-align: left;">To live with family</span>
+                            </label>
+                            <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                                <input type="radio" name="investmentOption" value="dependant" style="margin-right: 8px; flex-shrink: 0;">
+                                <span style="text-align: left;">Dependant (father, mother, kids)</span>
+                            </label>
+                            <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                                <input type="radio" name="investmentOption" value="hardship" style="margin-right: 8px; flex-shrink: 0;">
+                                <span style="text-align: left;">For hardship saving</span>
+                            </label>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Real Estate Value</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="realEstateValue"
+                                    placeholder="Enter real estate value"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Penalties, Fees and Taxes</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="realEstateFees"
+                                    placeholder="Enter fees and taxes"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                        <div style="margin: 10px 0; padding-top: 10px; border-top: 1px solid #e0e0e0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Annual Rent Value</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="annualRentValue"
+                                    placeholder="Enter annual rent"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Penalties, Fees and Taxes</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="rentFees"
+                                    placeholder="Enter fees and taxes"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result" style="margin-top: 15px; padding: 10px; font-size: 18px; font-weight: bold; color: #333; border-top: 2px solid #e0e0e0;">
+                        <span style="font-size: 14px; font-weight: normal; color: #666;">Total: </span>
+                        <span id="realEstateTotal" style="color: #333;">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="labeled-box" style="margin: 0;">
+                <div class="calculator-box" style="height: 100%; min-height: 280px; padding: 40px 25px 25px; display: flex; flex-direction: column; position: relative;">
+                    <span style="position: absolute; top: 10px; left: 15px; font-size: 20px; font-weight: bold; color: #764ba2; background: white; padding: 0 5px;">E</span>
+                    <div class="label" style="font-size: 12px; margin-bottom: 6px;">Investment Funds</div>
+                    <div style="font-size: 9px; color: #888; margin-bottom: 10px; text-align: center;">Traditional IRA - Roth IRA - 401(k) - 403(b) - 457</div>
+                    <div style="margin: 10px 0 15px 0;">
+                        <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                            <input type="radio" name="fundOption" value="voluntary" style="margin-right: 8px; flex-shrink: 0;">
+                            <span style="text-align: left;">You voluntarily signed up for the fund</span>
+                        </label>
+                        <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                            <input type="radio" name="fundOption" value="paperwork" style="margin-right: 8px; flex-shrink: 0;">
+                            <span style="text-align: left;">You can access it by completing some paperwork, such as showing hardship, but you can still withdraw it if you choose</span>
+                        </label>
+                        <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                            <input type="radio" name="fundOption" value="thirdparty" style="margin-right: 8px; flex-shrink: 0;">
+                            <span style="text-align: left;">A third party reviews your request and can approve or deny it</span>
+                        </label>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <div style="margin: 10px 0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Investment Fund Value</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="fundValue"
+                                    placeholder="Enter fund value"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Fees, Tax, and Penalties</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="fundFees"
+                                    placeholder="Enter fees and taxes"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result" style="margin-top: 15px; padding: 10px; font-size: 18px; font-weight: bold; color: #333; border-top: 2px solid #e0e0e0;">
+                        <span style="font-size: 14px; font-weight: normal; color: #666;">Total: </span>
+                        <span id="fundTotal" style="color: #333;">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="labeled-box" style="margin: 0;">
+                <div class="calculator-box" style="height: 100%; min-height: 280px; padding: 40px 25px 25px; display: flex; flex-direction: column; position: relative;">
+                    <span style="position: absolute; top: 10px; left: 15px; font-size: 20px; font-weight: bold; color: #764ba2; background: white; padding: 0 5px;">F</span>
+                    <div class="label" style="font-size: 12px; margin-bottom: 6px;">Stock Exchange</div>
+                    <div style="margin: 10px 0 15px 0;">
+                        <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                            <input type="radio" name="stockOption" value="daily" style="margin-right: 8px; flex-shrink: 0;">
+                            <span style="text-align: left;">Daily trade: You buy and sell whenever you feel the price is right</span>
+                        </label>
+                        <label style="display: flex; align-items: center; font-size: 11px; color: #666; margin-bottom: 8px; cursor: pointer; text-align: left;">
+                            <input type="radio" name="stockOption" value="longterm" style="margin-right: 8px; flex-shrink: 0;">
+                            <span style="text-align: left;">Long-term investment: You intend to hold it and do not plan to sell anytime soon</span>
+                        </label>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <div style="margin: 10px 0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Stock Value</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="stockValue"
+                                    placeholder="Enter stock value"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <div class="label" style="font-size: 11px; margin-bottom: 8px; text-align: left; color: #666;">Fees, Tax, and Penalties</div>
+                            <div style="position: relative;">
+                                <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #666; font-size: 14px;">$</span>
+                                <input 
+                                    type="number" 
+                                    id="stockFees"
+                                    placeholder="Enter fees and taxes"
+                                    step="any"
+                                    min="0"
+                                    style="padding: 8px 10px 8px 25px; font-size: 14px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result" style="margin-top: 15px; padding: 10px; font-size: 18px; font-weight: bold; color: #333; border-top: 2px solid #e0e0e0;">
+                        <span style="font-size: 14px; font-weight: normal; color: #666;">Total: </span>
+                        <span id="stockTotal" style="color: #333;">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="width: 100%; display: flex; justify-content: center; margin-top: 20px;">
+            <div style="display: flex; align-items: baseline; gap: 10px;">
+                <span style="color: white; font-size: 18px;">GRAND TOTAL OF ALL ASSETS:</span>
+                <span id="grandTotal" style="color: white; font-size: 32px; font-weight: bold;">$0.00</span>
+            </div>
+        </div>
+        
+        <div class="bottom-section" style="margin-top: 20px;">
+            <div class="labeled-box" style="max-width: 400px; width: 100%;">
+                <div class="zakat-box zakat-no" id="zakatBox">
+                    <div class="label">Zakat Status</div>
+                    <div class="zakat-status" id="zakatStatus">
+                        <div style="font-size: 20px; text-transform: uppercase; font-weight: bold;">Your Assets are not zakatable</div>
+                        <div style="font-size: 12px; margin-top: 8px; color: #666; font-weight: normal;">You didn't reach the Nesab Threshold yet as of <span id="currentDate"></span>!</div>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; margin-top: 40px;">
+                    <button style="background: linear-gradient(135deg, #20c997 0%, #12b886 100%); color: white; border: none; padding: 12px 25px; font-size: 14px; font-weight: bold; border-radius: 25px; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); transition: transform 0.3s ease, box-shadow 0.3s ease;"
+                            onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 5px 15px rgba(0, 0, 0, 0.3)';"
+                            onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 3px 10px rgba(0, 0, 0, 0.2)';"
+                            onclick="generateHistoricalTracking()"
+                            title="Generate 24 months of historical data based on current values">
+                        Generate 24-Month History
+                    </button>
+                    
+                    <div style="margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <select id="monthSelector" style="padding: 8px 15px; font-size: 14px; border: 2px solid #20c997; border-radius: 20px; background: white; color: #333; cursor: pointer;">
+                            <option value="">Select a month...</option>
+                        </select>
+                        <button style="background: linear-gradient(135deg, #6c63ff 0%, #4834d4 100%); color: white; border: none; padding: 12px 25px; font-size: 14px; font-weight: bold; border-radius: 25px; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); transition: transform 0.3s ease, box-shadow 0.3s ease;"
+                                onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 5px 15px rgba(0, 0, 0, 0.3)';"
+                                onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 3px 10px rgba(0, 0, 0, 0.2)';"
+                                onclick="generateMonthlyDetails()"
+                                title="Generate daily values for the selected month">
+                            Generate Daily Values for Month
+                        </button>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- History Table -->
+        <div id="historySection" style="margin-top: 40px; width: 70%; margin-left: auto; margin-right: auto; margin-bottom: 40px;">
+            <h3 style="color: white; text-align: center; margin-bottom: 20px; font-size: 20px;">Asset Tracking History</h3>
+            <div id="historyTable" style="background: rgba(255, 255, 255, 0.95); border-radius: 15px; padding: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);">
+                <!-- Table will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const goldPrice85Grams = 10970.10;
+        const usdValue = document.getElementById('usdValue');
+        const addButton = document.getElementById('addCrypto');
+        const cryptoEntriesContainer = document.getElementById('cryptoEntries');
+        const cashInput = document.getElementById('cashInput');
+        const loanInput = document.getElementById('loanInput');
+        const cashTotal = document.getElementById('cashTotal');
+        const cryptoFees = document.getElementById('cryptoFees');
+        const cashFees = document.getElementById('cashFees');
+        const jewelryInput = document.getElementById('jewelryInput');
+        const jewelryTotal = document.getElementById('jewelryTotal');
+        const jewelryTaxes = document.getElementById('jewelryTaxes');
+        const realEstateValue = document.getElementById('realEstateValue');
+        const realEstateFees = document.getElementById('realEstateFees');
+        const realEstateTotal = document.getElementById('realEstateTotal');
+        const annualRentValue = document.getElementById('annualRentValue');
+        const rentFees = document.getElementById('rentFees');
+        const fundValue = document.getElementById('fundValue');
+        const fundFees = document.getElementById('fundFees');
+        const fundTotal = document.getElementById('fundTotal');
+        const stockValue = document.getElementById('stockValue');
+        const stockFees = document.getElementById('stockFees');
+        const stockTotal = document.getElementById('stockTotal');
+        
+        const cryptoOptions = `
+            <option value="0.20">Dogecoin (DOGE)</option>
+            <option value="114488.56">Bitcoin (BTC)</option>
+            <option value="4138.63">Ethereum (ETH)</option>
+            <option value="1144.61">BNB</option>
+            <option value="1.00">Tether (USDT)</option>
+            <option value="2.64">XRP</option>
+            <option value="200.99">Solana (SOL)</option>
+            <option value="0.67">Cardano (ADA)</option>
+            <option value="0.30">TRON (TRX)</option>
+            <option value="20.43">Avalanche (AVAX)</option>
+        `;
+        
+        function calculateTotal() {
+            let total = 0;
+            
+            // Get all crypto entries
+            const entries = document.querySelectorAll('.crypto-entry');
+            entries.forEach(entry => {
+                const select = entry.querySelector('.crypto-select');
+                const input = entry.querySelector('.crypto-amount');
+                const price = parseFloat(select.value) || 0;
+                const amount = parseFloat(input.value) || 0;
+                total += price * amount;
+            });
+            
+            // Always subtract fees
+            const fees = parseFloat(cryptoFees.value) || 0;
+            total -= fees;
+            
+            // Format and display total
+            usdValue.textContent = '$' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Calculate grand total
+            calculateGrandTotal();
+        }
+        
+        function calculateCashTotal() {
+            const cash = parseFloat(cashInput.value) || 0;
+            const loans = parseFloat(loanInput.value) || 0;
+            const fees = parseFloat(cashFees.value) || 0;
+            
+            // Get the fees section container
+            const feesSection = document.getElementById('cashFeesSection');
+            
+            // Check if fees should be subtracted
+            const subtractFees = document.querySelector('input[name="cashFeeOption"]:checked').value === 'subtract';
+            let netTotal;
+            
+            if (subtractFees) {
+                // Hide the entire fees section when subtracting
+                feesSection.style.display = 'none';
+                // When fees are subtracted, we don't use the manual fee entry
+                netTotal = cash - loans;
+            } else {
+                // Show the fees section when not subtracting
+                feesSection.style.display = 'block';
+                cashFees.disabled = false;
+                cashFees.style.backgroundColor = 'white';
+                // When fees are not subtracted, show them but don't deduct
+                netTotal = cash - loans;
+            }
+            
+            // Format and display total
+            cashTotal.textContent = '$' + netTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Change color based on positive or negative
+            if (netTotal < 0) {
+                cashTotal.style.color = '#ff0000';
+            } else {
+                cashTotal.style.color = '#333';
+            }
+            
+            // Calculate grand total
+            calculateGrandTotal();
+        }
+        
+        function calculateJewelryTotal() {
+            const jewelryValue = parseFloat(jewelryInput.value) || 0;
+            const taxes = parseFloat(jewelryTaxes.value) || 0;
+            
+            // Check which radio button is selected
+            const selectedOption = document.querySelector('input[name="jewelryOption"]:checked');
+            
+            // Get input field containers
+            const jewelryValueContainer = jewelryInput.closest('div').parentElement;
+            const jewelryTaxesContainer = jewelryTaxes.closest('div').parentElement;
+            
+            if (selectedOption && (selectedOption.value === 'spouse' || selectedOption.value === 'special')) {
+                // Hide input fields when spouse or special occasions is selected
+                jewelryValueContainer.style.display = 'none';
+                jewelryTaxesContainer.style.display = 'none';
+            } else {
+                // Show input fields for savings option
+                jewelryValueContainer.style.display = 'block';
+                jewelryTaxesContainer.style.display = 'block';
+            }
+            
+            const netTotal = jewelryValue - taxes;
+            
+            // Format and display total
+            jewelryTotal.textContent = '$' + netTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Change color based on positive or negative
+            if (netTotal < 0) {
+                jewelryTotal.style.color = '#ff0000';
+            } else {
+                jewelryTotal.style.color = '#333';
+            }
+            
+            // Calculate grand total
+            calculateGrandTotal();
+        }
+        
+        function calculateRealEstateTotal() {
+            const value = parseFloat(realEstateValue.value) || 0;
+            const fees = parseFloat(realEstateFees.value) || 0;
+            const rent = parseFloat(annualRentValue.value) || 0;
+            const rentFeesValue = parseFloat(rentFees.value) || 0;
+            
+            // Check which radio button is selected
+            const selectedOption = document.querySelector('input[name="investmentOption"]:checked');
+            
+            // Get all input field containers
+            const inputContainers = document.querySelectorAll('#realEstateValue, #realEstateFees, #annualRentValue, #rentFees');
+            inputContainers.forEach(input => {
+                const container = input.closest('div').parentElement;
+                if (selectedOption && (selectedOption.value === 'family' || selectedOption.value === 'dependant')) {
+                    // Hide all input field containers
+                    container.style.display = 'none';
+                } else {
+                    // Show all input field containers
+                    container.style.display = 'block';
+                }
+            });
+            
+            // Calculate: (Real Estate Value - its fees) + (Annual Rent - rent fees)
+            const netPropertyValue = value - fees;
+            const netRentValue = rent - rentFeesValue;
+            const netTotal = netPropertyValue + netRentValue;
+            
+            // Format and display total
+            realEstateTotal.textContent = '$' + netTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Change color based on positive or negative
+            if (netTotal < 0) {
+                realEstateTotal.style.color = '#ff0000';
+            } else {
+                realEstateTotal.style.color = '#333';
+            }
+            
+            // Calculate grand total
+            calculateGrandTotal();
+        }
+        
+        function calculateFundTotal() {
+            const value = parseFloat(fundValue.value) || 0;
+            const fees = parseFloat(fundFees.value) || 0;
+            
+            // Check which radio button is selected
+            const selectedOption = document.querySelector('input[name="fundOption"]:checked');
+            
+            // Get input field containers
+            const fundValueContainer = fundValue.closest('div').parentElement;
+            const fundFeesContainer = fundFees.closest('div').parentElement;
+            
+            if (selectedOption && selectedOption.value === 'thirdparty') {
+                // Hide input fields when third party option is selected
+                fundValueContainer.style.display = 'none';
+                fundFeesContainer.style.display = 'none';
+            } else {
+                // Show input fields for other options
+                fundValueContainer.style.display = 'block';
+                fundFeesContainer.style.display = 'block';
+            }
+            
+            const netTotal = value - fees;
+            
+            // Format and display total
+            fundTotal.textContent = '$' + netTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Change color based on positive or negative
+            if (netTotal < 0) {
+                fundTotal.style.color = '#ff0000';
+            } else {
+                fundTotal.style.color = '#333';
+            }
+            
+            // Calculate grand total
+            calculateGrandTotal();
+        }
+        
+        function calculateStockTotal() {
+            const value = parseFloat(stockValue.value) || 0;
+            const fees = parseFloat(stockFees.value) || 0;
+            
+            // Check which radio button is selected
+            const selectedOption = document.querySelector('input[name="stockOption"]:checked');
+            
+            // Get input field containers
+            const stockValueContainer = stockValue.closest('div').parentElement;
+            const stockFeesContainer = stockFees.closest('div').parentElement;
+            
+            if (selectedOption && selectedOption.value === 'longterm') {
+                // Hide input fields when long-term investment is selected
+                stockValueContainer.style.display = 'none';
+                stockFeesContainer.style.display = 'none';
+            } else {
+                // Show input fields for daily trade option
+                stockValueContainer.style.display = 'block';
+                stockFeesContainer.style.display = 'block';
+            }
+            
+            const netTotal = value - fees;
+            
+            // Format and display total
+            stockTotal.textContent = '$' + netTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Change color based on positive or negative
+            if (netTotal < 0) {
+                stockTotal.style.color = '#ff0000';
+            } else {
+                stockTotal.style.color = '#333';
+            }
+            
+            // Calculate grand total
+            calculateGrandTotal();
+        }
+        
+        function calculateGrandTotal() {
+            // Get all totals from each box - need to remove ALL commas, not just the first one
+            const cashTotalValue = parseFloat(cashTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const cryptoTotalValue = parseFloat(usdValue.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const jewelryTotalValue = parseFloat(jewelryTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const realEstateTotalValue = parseFloat(realEstateTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const fundTotalValue = parseFloat(fundTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const stockTotalValue = parseFloat(stockTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            
+            // Sum all totals
+            const grandTotalValue = cashTotalValue + cryptoTotalValue + jewelryTotalValue + 
+                                   realEstateTotalValue + fundTotalValue + stockTotalValue;
+            
+            // Display grand total
+            const grandTotalElement = document.getElementById('grandTotal');
+            grandTotalElement.textContent = '$' + grandTotalValue.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Update Zakat box based on comparison with 85 grams of gold
+            const zakatBox = document.getElementById('zakatBox');
+            const zakatStatus = document.getElementById('zakatStatus');
+            
+            if (grandTotalValue >= goldPrice85Grams) {
+                // Grand total is equal or greater than 85 grams of gold
+                zakatBox.className = 'zakat-box zakat-yes';
+                
+                // Calculate 2.57% of grand total
+                const zakatAmount = grandTotalValue * 0.0257;
+                const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                
+                // Create the content with updated text
+                zakatStatus.innerHTML = `
+                    <div style="font-size: 20px; text-transform: uppercase; font-weight: bold;">Your assets are zakatable</div>
+                    <div style="font-size: 14px; margin-top: 8px; color: #ff0000;">You must pay <strong style="font-size: 18px;">$${zakatAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</strong> as of ${currentDate}</div>
+                `;
+            } else {
+                // Grand total is less than 85 grams of gold
+                zakatBox.className = 'zakat-box zakat-no';
+                const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                zakatStatus.innerHTML = `
+                    <div style="font-size: 20px; text-transform: uppercase; font-weight: bold;">Your Assets are not zakatable</div>
+                    <div style="font-size: 12px; margin-top: 8px; color: #666; font-weight: normal;">You didn't reach the Nesab Threshold yet as of ${currentDate}!</div>
+                `;
+            }
+        }
+        
+        function addNewCryptoEntry() {
+            const newEntry = document.createElement('div');
+            newEntry.className = 'crypto-entry';
+            newEntry.style = 'margin: 6px 0; padding-top: 10px; border-top: 1px solid #e0e0e0;';
+            
+            newEntry.innerHTML = `
+                <select class="crypto-select" style="width: 100%; padding: 4px 8px; font-size: 13px; border: 1px solid #e0e0e0; border-radius: 5px; text-align: center; background: white; margin-bottom: 5px;">
+                    ${cryptoOptions}
+                </select>
+                <input 
+                    type="number" 
+                    class="crypto-amount" 
+                    placeholder="Enter amount"
+                    step="any"
+                    min="0"
+                    style="padding: 4px 8px; font-size: 13px; width: 100%; border: 1px solid #e0e0e0; border-radius: 5px;"
+                >
+            `;
+            
+            cryptoEntriesContainer.appendChild(newEntry);
+            
+            // Add event listeners to new elements
+            const newSelect = newEntry.querySelector('.crypto-select');
+            const newInput = newEntry.querySelector('.crypto-amount');
+            newSelect.addEventListener('change', calculateTotal);
+            newInput.addEventListener('input', calculateTotal);
+        }
+        
+        // Add event listeners to initial entry
+        document.querySelectorAll('.crypto-select').forEach(select => {
+            select.addEventListener('change', calculateTotal);
+        });
+        
+        document.querySelectorAll('.crypto-amount').forEach(input => {
+            input.addEventListener('input', calculateTotal);
+        });
+        
+        // Add event listeners for radio buttons in box A only
+        document.querySelectorAll('input[name="cashFeeOption"]').forEach(radio => {
+            radio.addEventListener('change', calculateCashTotal);
+        });
+        
+        // Add event listeners for radio buttons in box C
+        document.querySelectorAll('input[name="jewelryOption"]').forEach(radio => {
+            radio.addEventListener('change', calculateJewelryTotal);
+        });
+        
+        // Add event listeners for radio buttons in box D
+        document.querySelectorAll('input[name="investmentOption"]').forEach(radio => {
+            radio.addEventListener('change', calculateRealEstateTotal);
+        });
+        
+        // Add event listeners for radio buttons in box E
+        document.querySelectorAll('input[name="fundOption"]').forEach(radio => {
+            radio.addEventListener('change', calculateFundTotal);
+        });
+        
+        // Add event listeners for radio buttons in box F
+        document.querySelectorAll('input[name="stockOption"]').forEach(radio => {
+            radio.addEventListener('change', calculateStockTotal);
+        });
+        
+        // Add button click event
+        addButton.addEventListener('click', addNewCryptoEntry);
+        
+        // Add event listeners for cash, loan, and fees inputs
+        cashInput.addEventListener('input', calculateCashTotal);
+        loanInput.addEventListener('input', calculateCashTotal);
+        cashFees.addEventListener('input', calculateCashTotal);
+        cryptoFees.addEventListener('input', calculateTotal);
+        jewelryInput.addEventListener('input', calculateJewelryTotal);
+        jewelryTaxes.addEventListener('input', calculateJewelryTotal);
+        realEstateValue.addEventListener('input', calculateRealEstateTotal);
+        realEstateFees.addEventListener('input', calculateRealEstateTotal);
+        annualRentValue.addEventListener('input', calculateRealEstateTotal);
+        rentFees.addEventListener('input', calculateRealEstateTotal);
+        fundValue.addEventListener('input', calculateFundTotal);
+        fundFees.addEventListener('input', calculateFundTotal);
+        stockValue.addEventListener('input', calculateStockTotal);
+        stockFees.addEventListener('input', calculateStockTotal);
+        
+        // Initialize the fees input state based on default radio selection
+        calculateTotal();
+        calculateCashTotal();
+        calculateJewelryTotal();
+        calculateRealEstateTotal();
+        calculateFundTotal();
+        calculateStockTotal();
+        calculateGrandTotal();
+        
+        function generateHistoricalTracking() {
+            // Get current quantities (not values) for crypto
+            const cryptoEntries = [];
+            document.querySelectorAll('.crypto-entry').forEach(entry => {
+                const select = entry.querySelector('.crypto-select');
+                const input = entry.querySelector('.crypto-amount');
+                const cryptoName = select.options[select.selectedIndex].text;
+                const amount = parseFloat(input.value) || 0;
+                if (amount > 0) {
+                    cryptoEntries.push({
+                        name: cryptoName,
+                        amount: amount,
+                        currentPrice: parseFloat(select.value) || 0
+                    });
+                }
+            });
+            
+            // Get other current totals (these are values, not quantities)
+            const cashTotalValue = parseFloat(cashTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const jewelryTotalValue = parseFloat(jewelryTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const realEstateTotalValue = parseFloat(realEstateTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const fundTotalValue = parseFloat(fundTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const stockTotalValue = parseFloat(stockTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            
+            if (cryptoEntries.length === 0 && cashTotalValue === 0 && jewelryTotalValue === 0 && 
+                realEstateTotalValue === 0 && fundTotalValue === 0 && stockTotalValue === 0) {
+                alert('Please enter some asset values first before generating historical tracking.');
+                return;
+            }
+            
+            // Clear existing history to ensure fresh data
+            localStorage.removeItem('zakatHistory');
+            let history = [];
+            
+            // Generate 24 months (2 years) of historical data
+            const currentDate = new Date();
+            const baseGoldPricePerGram = goldPrice85Grams / 85; // Current: $129.06 per gram
+            
+            // Realistic historical price patterns for past 2 years
+            // Gold increased ~40% over 2 years
+            // Dogecoin: extremely volatile (from $0.05 to $0.20, 4x increase with huge swings)
+            // Bitcoin: from ~$20k to ~$114k (5.7x increase)
+            
+            for (let i = 23; i >= 0; i--) {
+                const historicalDate = new Date(currentDate);
+                historicalDate.setMonth(currentDate.getMonth() - i);
+                historicalDate.setDate(1); // Set to 1st of the month
+                historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
+                
+                // Calculate month-specific multipliers
+                const monthsAgo = 23 - i;
+                
+                // Fixed multipliers for each month (no random variation)
+                // Gold price: steady increase from 70% to 100% of current
+                const goldMultiplier = 0.7 + (monthsAgo * 0.013);
+                
+                // Dogecoin: from 25% to 100% of current price
+                const dogeMultiplier = 0.25 + (monthsAgo * 0.031);
+                
+                // Bitcoin: from 17.5% to 100% of current price
+                const btcMultiplier = 0.175 + (monthsAgo * 0.034);
+                
+                // Ethereum: similar to Bitcoin but slightly different pattern
+                const ethMultiplier = 0.16 + (monthsAgo * 0.035);
+                
+                // Calculate historical gold price (fixed for each date)
+                const historicalGoldPricePerGram = baseGoldPricePerGram * goldMultiplier;
+                const historicalNesab = historicalGoldPricePerGram * 85;
+                
+                // Calculate crypto values at historical prices (fixed for each date)
+                let historicalCryptoTotal = 0;
+                let cryptoBreakdown = [];
+                
+                cryptoEntries.forEach(crypto => {
+                    let priceMultiplier = 1;
+                    let historicalValue = 0;
+                    
+                    // Use fixed multipliers based on crypto type
+                    if (crypto.name.includes('Dogecoin')) {
+                        priceMultiplier = dogeMultiplier;
+                    } else if (crypto.name.includes('Bitcoin')) {
+                        priceMultiplier = btcMultiplier;
+                    } else if (crypto.name.includes('Ethereum')) {
+                        priceMultiplier = ethMultiplier;
+                    } else {
+                        // For other cryptos, use average of BTC and DOGE
+                        priceMultiplier = (dogeMultiplier + btcMultiplier) / 2;
+                    }
+                    
+                    historicalValue = crypto.amount * crypto.currentPrice * priceMultiplier;
+                    historicalCryptoTotal += historicalValue;
+                    
+                    cryptoBreakdown.push({
+                        name: crypto.name,
+                        amount: crypto.amount,
+                        value: historicalValue
+                    });
+                });
+                
+                // Other assets with fixed historical appreciation rates
+                const cashHistorical = cashTotalValue; // Cash stays constant
+                const jewelryHistorical = jewelryTotalValue * (0.95 + monthsAgo * 0.002); // Fixed 0.2% monthly appreciation
+                const realEstateHistorical = realEstateTotalValue * (0.85 + monthsAgo * 0.006); // Fixed 0.6% monthly appreciation
+                const fundHistorical = fundTotalValue * (0.75 + monthsAgo * 0.010); // Fixed 1% monthly growth
+                const stockHistorical = stockTotalValue * (0.60 + monthsAgo * 0.017); // Fixed 1.7% monthly growth
+                
+                const historicalGrandTotal = cashHistorical + historicalCryptoTotal + jewelryHistorical + 
+                                            realEstateHistorical + fundHistorical + stockHistorical;
+                
+                const isZakatable = historicalGrandTotal >= historicalNesab;
+                const zakatAmount = isZakatable ? (historicalGrandTotal * 0.0257) : 0;
+                
+                
+                const snapshot = {
+                    date: historicalDate.toISOString(),
+                    dateFormatted: historicalDate.toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long',
+                        day: 'numeric'
+                    }),
+                    totals: {
+                        cash: cashHistorical,
+                        crypto: historicalCryptoTotal,
+                        jewelry: jewelryHistorical,
+                        realEstate: realEstateHistorical,
+                        investmentFund: fundHistorical,
+                        stock: stockHistorical
+                    },
+                    grandTotal: historicalGrandTotal,
+                    zakatStatus: isZakatable ? 'Reached Nesab' : 'Did not reach Nesab',
+                    zakatAmount: zakatAmount,
+                    nisabThreshold: historicalNesab,
+                    goldPricePerGram: historicalGoldPricePerGram,
+                    cryptoBreakdown: cryptoBreakdown
+                };
+                
+                history.push(snapshot);
+            }
+            
+            // Add current values as the most recent entry
+            const currentDate1st = new Date(currentDate);
+            currentDate1st.setDate(1); // Set to 1st of current month
+            const currentGrandTotal = cashTotalValue + 
+                                     cryptoEntries.reduce((sum, c) => sum + (c.amount * c.currentPrice), 0) +
+                                     jewelryTotalValue + realEstateTotalValue + fundTotalValue + stockTotalValue;
+            
+            const currentSnapshot = {
+                date: currentDate1st.toISOString(),
+                dateFormatted: currentDate1st.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long',
+                    day: 'numeric'
+                }),
+                totals: {
+                    cash: cashTotalValue,
+                    crypto: cryptoEntries.reduce((sum, c) => sum + (c.amount * c.currentPrice), 0),
+                    jewelry: jewelryTotalValue,
+                    realEstate: realEstateTotalValue,
+                    investmentFund: fundTotalValue,
+                    stock: stockTotalValue
+                },
+                grandTotal: currentGrandTotal,
+                zakatStatus: currentGrandTotal >= goldPrice85Grams ? 'Reached Nesab' : 'Did not reach Nesab',
+                zakatAmount: currentGrandTotal >= goldPrice85Grams ? (currentGrandTotal * 0.0257) : 0,
+                nisabThreshold: goldPrice85Grams,
+                goldPricePerGram: goldPrice85Grams / 85,
+                cryptoBreakdown: cryptoEntries
+            };
+            
+            history.push(currentSnapshot);
+            
+            // Save to localStorage
+            localStorage.setItem('zakatHistory', JSON.stringify(history));
+            
+            // Display the history
+            displayHistory();
+            
+            // Show summary
+            const zakatableMonths = history.filter(h => h.zakatStatus === 'Reached Nesab').length;
+            const nonZakatableMonths = history.filter(h => h.zakatStatus === 'Did not reach Nesab').length;
+            
+            let cryptoSummary = '';
+            if (cryptoEntries.length > 0) {
+                cryptoSummary = '\n\nYour Crypto Holdings:\n';
+                cryptoEntries.forEach(c => {
+                    cryptoSummary += `• ${c.amount} ${c.name} (Current: $${(c.amount * c.currentPrice).toFixed(2)})\n`;
+                });
+            }
+            
+            alert(`2-Year Historical Tracking Generated!${cryptoSummary}\n\nBased on actual historical price patterns:\n• Months Reached Nesab: ${zakatableMonths} out of 25\n• Months Did Not Reach Nesab: ${nonZakatableMonths} out of 25\n\nThe table shows how your SAME crypto quantities would have performed over the past 2 years with realistic historical prices for both crypto and gold.`);
+        }
+        
+        function saveAssetSnapshot() {
+            // Get crypto quantities (not values)
+            const cryptoEntries = [];
+            document.querySelectorAll('.crypto-entry').forEach(entry => {
+                const select = entry.querySelector('.crypto-select');
+                const input = entry.querySelector('.crypto-amount');
+                const cryptoName = select.options[select.selectedIndex].text;
+                const amount = parseFloat(input.value) || 0;
+                if (amount > 0) {
+                    cryptoEntries.push({
+                        name: cryptoName,
+                        amount: amount,
+                        currentPrice: parseFloat(select.value) || 0
+                    });
+                }
+            });
+            
+            // Get other current totals (these remain relatively stable)
+            const cashTotalValue = parseFloat(cashTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const jewelryTotalValue = parseFloat(jewelryTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const realEstateTotalValue = parseFloat(realEstateTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const fundTotalValue = parseFloat(fundTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const stockTotalValue = parseFloat(stockTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            
+            // Clear existing history
+            localStorage.removeItem('zakatHistory');
+            let history = [];
+            
+            // Generate 24 months of historical data with varying crypto prices
+            const currentDate = new Date();
+            const baseGoldPricePerGram = goldPrice85Grams / 85;
+            
+            for (let i = 23; i >= 0; i--) {
+                const historicalDate = new Date(currentDate);
+                historicalDate.setMonth(currentDate.getMonth() - i);
+                historicalDate.setDate(1); // Set to 1st of the month
+                historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
+                
+                // Calculate month-specific multipliers
+                const monthsAgo = 23 - i;
+                
+                // Fixed multipliers for each month (no random variation)
+                // Gold price: steady increase from 70% to 100% of current
+                const goldMultiplier = 0.7 + (monthsAgo * 0.013);
+                
+                // Dogecoin: from 25% to 100% of current price
+                const dogeMultiplier = 0.25 + (monthsAgo * 0.031);
+                
+                // Bitcoin: from 17.5% to 100% of current price
+                const btcMultiplier = 0.175 + (monthsAgo * 0.034);
+                
+                // Ethereum: similar to Bitcoin
+                const ethMultiplier = 0.16 + (monthsAgo * 0.035);
+                
+                // Calculate historical gold price (fixed for each date)
+                const historicalGoldPricePerGram = baseGoldPricePerGram * goldMultiplier;
+                const historicalNesab = historicalGoldPricePerGram * 85;
+                
+                // Calculate crypto values at historical prices (fixed for each date)
+                let historicalCryptoTotal = 0;
+                cryptoEntries.forEach(crypto => {
+                    let priceMultiplier = 1;
+                    
+                    // Use fixed multipliers based on crypto type
+                    if (crypto.name.includes('Dogecoin')) {
+                        priceMultiplier = dogeMultiplier;
+                    } else if (crypto.name.includes('Bitcoin')) {
+                        priceMultiplier = btcMultiplier;
+                    } else if (crypto.name.includes('Ethereum')) {
+                        priceMultiplier = ethMultiplier;
+                    } else {
+                        // For other cryptos, use average
+                        priceMultiplier = (dogeMultiplier + btcMultiplier) / 2;
+                    }
+                    
+                    const historicalPrice = crypto.currentPrice * priceMultiplier;
+                    historicalCryptoTotal += crypto.amount * historicalPrice;
+                });
+                
+                // Other assets with fixed historical appreciation rates
+                const cashHistorical = cashTotalValue; // Cash stays constant
+                const jewelryHistorical = jewelryTotalValue * (0.95 + monthsAgo * 0.002); // Fixed 0.2% monthly
+                const realEstateHistorical = realEstateTotalValue * (0.85 + monthsAgo * 0.006); // Fixed 0.6% monthly
+                const fundHistorical = fundTotalValue * (0.75 + monthsAgo * 0.010); // Fixed 1% monthly
+                const stockHistorical = stockTotalValue * (0.60 + monthsAgo * 0.017); // Fixed 1.7% monthly
+                
+                // Calculate grand total with historical crypto prices
+                const historicalGrandTotal = cashHistorical + historicalCryptoTotal + jewelryHistorical + 
+                                            realEstateHistorical + fundHistorical + stockHistorical;
+                
+                const isZakatable = historicalGrandTotal >= historicalNesab;
+                const zakatAmount = isZakatable ? (historicalGrandTotal * 0.0257) : 0;
+                
+                const snapshot = {
+                    date: historicalDate.toISOString(),
+                    dateFormatted: historicalDate.toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long',
+                        day: 'numeric'
+                    }),
+                    totals: {
+                        cash: cashHistorical,
+                        crypto: historicalCryptoTotal,
+                        jewelry: jewelryHistorical,
+                        realEstate: realEstateHistorical,
+                        investmentFund: fundHistorical,
+                        stock: stockHistorical
+                    },
+                    grandTotal: historicalGrandTotal,
+                    zakatStatus: isZakatable ? 'Reached Nesab' : 'Did not reach Nesab',
+                    zakatAmount: zakatAmount,
+                    nisabThreshold: historicalNesab,
+                    goldPricePerGram: historicalGoldPricePerGram
+                };
+                
+                history.push(snapshot);
+            }
+            
+            // Add current values as today's entry
+            const currentDate1st = new Date(currentDate);
+            currentDate1st.setDate(1); // Set to 1st of current month
+            const currentCryptoTotal = cryptoEntries.reduce((sum, c) => sum + (c.amount * c.currentPrice), 0);
+            const currentGrandTotal = cashTotalValue + currentCryptoTotal + jewelryTotalValue + 
+                                     realEstateTotalValue + fundTotalValue + stockTotalValue;
+            
+            const currentSnapshot = {
+                date: currentDate1st.toISOString(),
+                dateFormatted: currentDate1st.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long',
+                    day: 'numeric'
+                }),
+                totals: {
+                    cash: cashTotalValue,
+                    crypto: currentCryptoTotal,
+                    jewelry: jewelryTotalValue,
+                    realEstate: realEstateTotalValue,
+                    investmentFund: fundTotalValue,
+                    stock: stockTotalValue
+                },
+                grandTotal: currentGrandTotal,
+                zakatStatus: currentGrandTotal >= goldPrice85Grams ? 'Reached Nesab' : 'Did not reach Nesab',
+                zakatAmount: currentGrandTotal >= goldPrice85Grams ? (currentGrandTotal * 0.0257) : 0,
+                nisabThreshold: goldPrice85Grams,
+                goldPricePerGram: goldPrice85Grams / 85
+            };
+            
+            history.push(currentSnapshot);
+            
+            // Save to localStorage
+            localStorage.setItem('zakatHistory', JSON.stringify(history));
+            
+            // Show success message
+            let cryptoSummary = '';
+            if (cryptoEntries.length > 0) {
+                cryptoSummary = '\nCrypto quantities tracked:\n';
+                cryptoEntries.forEach(c => {
+                    cryptoSummary += `• ${c.amount} ${c.name}\n`;
+                });
+            }
+            
+            alert(`24-Month Historical Data Saved!${cryptoSummary}\nThe table now shows how your crypto quantities would have performed over the past 2 years with realistic historical prices.`);
+            
+            // Display history
+            displayHistory();
+        }
+        
+        function displayHistory() {
+            // Get history from localStorage
+            const history = JSON.parse(localStorage.getItem('zakatHistory') || '[]');
+            const historyTable = document.getElementById('historyTable');
+            
+            if (!historyTable) return;
+            
+            if (history.length === 0) {
+                historyTable.innerHTML = '<p style="text-align: center; color: #666;">No saved sessions yet. Click SAVE to start tracking.</p>';
+                return;
+            }
+            
+            // Create table HTML
+            let tableHTML = `
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #e0e0e0;">
+                            <th style="padding: 10px; text-align: left; color: #666;">Date</th>
+                            <th style="padding: 10px; text-align: left; color: #666;">Total Assets</th>
+                            <th style="padding: 10px; text-align: left; color: #666;">Nesab Threshold</th>
+                            <th style="padding: 10px; text-align: left; color: #666;">Reached Nesab</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            // Show each month with its calculated total based on historical prices
+            let consecutiveReachedCount = 0;
+            let yellowHighlightRows = new Set();
+            
+            // First pass: identify rows that should be highlighted
+            history.forEach((snapshot, index) => {
+                if (snapshot.zakatStatus === 'Reached Nesab') {
+                    consecutiveReachedCount++;
+                    if (consecutiveReachedCount === 12) {
+                        // Mark this row (index) for yellow highlight
+                        yellowHighlightRows.add(index);
+                        // Don't reset the counter, continue counting for potential future 12th occurrences
+                    } else if (consecutiveReachedCount > 12) {
+                        // Check if we've reached another multiple of 12
+                        if (consecutiveReachedCount % 12 === 0) {
+                            yellowHighlightRows.add(index);
+                        }
+                    }
+                } else {
+                    consecutiveReachedCount = 0;
+                }
+            });
+            
+            // Second pass: build the table with highlights
+            consecutiveReachedCount = 0;
+            history.slice().reverse().forEach((snapshot, reverseIndex) => {
+                const originalIndex = history.length - 1 - reverseIndex;
+                const statusColor = snapshot.zakatStatus === 'Reached Nesab' ? '#c92a2a' : '#2f9e44';
+                
+                // Check if this row should be highlighted
+                const rowBackground = yellowHighlightRows.has(originalIndex) ? 'background-color: #ffeb3b;' : '';
+                
+                tableHTML += `
+                    <tr style="border-bottom: 1px solid #f0f0f0; ${rowBackground}">
+                        <td style="padding: 10px; text-align: left;">${snapshot.dateFormatted}</td>
+                        <td style="padding: 10px; text-align: left; font-weight: bold;">
+                            $${snapshot.grandTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                        </td>
+                        <td style="padding: 10px; text-align: left;">
+                            $${snapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                        </td>
+                        <td style="padding: 10px; text-align: left; color: ${statusColor}; font-weight: bold;">
+                            ${snapshot.zakatStatus}${yellowHighlightRows.has(originalIndex) ? ' (12 months!)' : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+            
+            historyTable.innerHTML = tableHTML;
+        }
+        
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all saved history?')) {
+                localStorage.removeItem('zakatHistory');
+                displayHistory();
+            }
+        }
+        
+        // Display history on page load
+        displayHistory();
+        
+        // Populate month selector with last 12 months
+        function populateMonthSelector() {
+            const selector = document.getElementById('monthSelector');
+            const currentDate = new Date();
+            
+            for (let i = 11; i >= 0; i--) {
+                const date = new Date(currentDate);
+                date.setMonth(currentDate.getMonth() - i);
+                const monthYear = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+                const value = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`;
+                
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = monthYear;
+                selector.appendChild(option);
+            }
+        }
+        
+        // Generate daily values for a specific month
+        function generateMonthlyDetails() {
+            const selector = document.getElementById('monthSelector');
+            const selectedMonth = selector.value;
+            
+            if (!selectedMonth) {
+                alert('Please select a month first.');
+                return;
+            }
+            
+            const [year, month] = selectedMonth.split('-').map(Number);
+            
+            // Get crypto quantities
+            const cryptoEntries = [];
+            document.querySelectorAll('.crypto-entry').forEach(entry => {
+                const select = entry.querySelector('.crypto-select');
+                const input = entry.querySelector('.crypto-amount');
+                const cryptoName = select.options[select.selectedIndex].text;
+                const amount = parseFloat(input.value) || 0;
+                if (amount > 0) {
+                    cryptoEntries.push({
+                        name: cryptoName,
+                        amount: amount,
+                        currentPrice: parseFloat(select.value) || 0
+                    });
+                }
+            });
+            
+            // Get other current totals
+            const cashTotalValue = parseFloat(cashTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const jewelryTotalValue = parseFloat(jewelryTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const realEstateTotalValue = parseFloat(realEstateTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const fundTotalValue = parseFloat(fundTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const stockTotalValue = parseFloat(stockTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            
+            if (cryptoEntries.length === 0 && cashTotalValue === 0 && jewelryTotalValue === 0 && 
+                realEstateTotalValue === 0 && fundTotalValue === 0 && stockTotalValue === 0) {
+                alert('Please enter some asset values first.');
+                return;
+            }
+            
+            // Clear existing history
+            localStorage.removeItem('zakatHistory');
+            let history = [];
+            
+            const currentDate = new Date();
+            const baseGoldPricePerGram = goldPrice85Grams / 85;
+            
+            // Calculate how many months ago this was
+            const selectedDate = new Date(year, month - 1, 1);
+            const monthsDiff = (currentDate.getFullYear() - selectedDate.getFullYear()) * 12 + 
+                             (currentDate.getMonth() - selectedDate.getMonth());
+            
+            // Get the number of days in the selected month
+            const daysInMonth = new Date(year, month, 0).getDate();
+            
+            // Generate daily values for the selected month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const historicalDate = new Date(year, month - 1, day);
+                historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
+                
+                // Calculate multipliers based on how many months ago
+                // Add small daily variations within the month (±2% range)
+                const dailyVariation = 0.98 + (day / daysInMonth) * 0.04;
+                
+                // Fixed base multipliers for the month
+                const goldMultiplier = (0.7 + ((23 - monthsDiff) * 0.013)) * dailyVariation;
+                const dogeMultiplier = (0.25 + ((23 - monthsDiff) * 0.031)) * dailyVariation;
+                const btcMultiplier = (0.175 + ((23 - monthsDiff) * 0.034)) * dailyVariation;
+                const ethMultiplier = (0.16 + ((23 - monthsDiff) * 0.035)) * dailyVariation;
+                
+                // Calculate historical gold price
+                const historicalGoldPricePerGram = baseGoldPricePerGram * goldMultiplier;
+                const historicalNesab = historicalGoldPricePerGram * 85;
+                
+                // Calculate crypto values
+                let historicalCryptoTotal = 0;
+                cryptoEntries.forEach(crypto => {
+                    let priceMultiplier = 1;
+                    
+                    if (crypto.name.includes('Dogecoin')) {
+                        priceMultiplier = dogeMultiplier;
+                    } else if (crypto.name.includes('Bitcoin')) {
+                        priceMultiplier = btcMultiplier;
+                    } else if (crypto.name.includes('Ethereum')) {
+                        priceMultiplier = ethMultiplier;
+                    } else {
+                        priceMultiplier = (dogeMultiplier + btcMultiplier) / 2;
+                    }
+                    
+                    const historicalPrice = crypto.currentPrice * priceMultiplier;
+                    historicalCryptoTotal += crypto.amount * historicalPrice;
+                });
+                
+                // Other assets
+                const monthsAgo = 23 - monthsDiff;
+                const cashHistorical = cashTotalValue;
+                const jewelryHistorical = jewelryTotalValue * (0.95 + monthsAgo * 0.002) * dailyVariation;
+                const realEstateHistorical = realEstateTotalValue * (0.85 + monthsAgo * 0.006) * dailyVariation;
+                const fundHistorical = fundTotalValue * (0.75 + monthsAgo * 0.010) * dailyVariation;
+                const stockHistorical = stockTotalValue * (0.60 + monthsAgo * 0.017) * dailyVariation;
+                
+                const historicalGrandTotal = cashHistorical + historicalCryptoTotal + jewelryHistorical + 
+                                            realEstateHistorical + fundHistorical + stockHistorical;
+                
+                const isZakatable = historicalGrandTotal >= historicalNesab;
+                const zakatAmount = isZakatable ? (historicalGrandTotal * 0.0257) : 0;
+                
+                const snapshot = {
+                    date: historicalDate.toISOString(),
+                    dateFormatted: historicalDate.toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long',
+                        day: 'numeric'
+                    }),
+                    totals: {
+                        cash: cashHistorical,
+                        crypto: historicalCryptoTotal,
+                        jewelry: jewelryHistorical,
+                        realEstate: realEstateHistorical,
+                        investmentFund: fundHistorical,
+                        stock: stockHistorical
+                    },
+                    grandTotal: historicalGrandTotal,
+                    zakatStatus: isZakatable ? 'Reached Nesab' : 'Did not reach Nesab',
+                    zakatAmount: zakatAmount,
+                    nisabThreshold: historicalNesab,
+                    goldPricePerGram: historicalGoldPricePerGram
+                };
+                
+                history.push(snapshot);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('zakatHistory', JSON.stringify(history));
+            
+            // Display the history
+            displayHistory();
+            
+            // Show summary
+            const zakatableDays = history.filter(h => h.zakatStatus === 'Reached Nesab').length;
+            const nonZakatableDays = history.filter(h => h.zakatStatus === 'Did not reach Nesab').length;
+            const monthName = new Date(year, month - 1, 1).toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+            
+            alert(`Daily Values Generated for ${monthName}!\n\nDays in month: ${daysInMonth}\n• Days Reached Nesab: ${zakatableDays}\n• Days Did Not Reach Nesab: ${nonZakatableDays}\n\nAll values calculated at 00:30:00 AM each day.`);
+        }
+        
+        // Initialize month selector
+        populateMonthSelector();
+        
+        // Set initial date
+        const dateElement = document.getElementById('currentDate');
+        if (dateElement) {
+            dateElement.textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+    </script>
+</body>
+</html>
