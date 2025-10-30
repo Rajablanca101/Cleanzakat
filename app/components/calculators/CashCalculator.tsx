@@ -7,6 +7,7 @@ interface CashCalculatorProps {
   onCashEntriesChange?: (entries: CashEntry[]) => void;
   onLoanEntriesChange?: (entries: LoanEntry[]) => void;
   onFeesChange?: (fees: number, feeOption: 'subtract' | 'no-subtract') => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
 export interface CashEntry {
@@ -23,7 +24,7 @@ export interface LoanEntry {
   noLoan?: boolean;
 }
 
-export default function CashCalculator({ onTotalChange, onCashEntriesChange, onLoanEntriesChange, onFeesChange }: CashCalculatorProps) {
+export default function CashCalculator({ onTotalChange, onCashEntriesChange, onLoanEntriesChange, onFeesChange, onValidationChange }: CashCalculatorProps) {
   const [cashEntries, setCashEntries] = useState<CashEntry[]>([
     { id: 1, amount: 0, date: '', noCash: false }
   ]);
@@ -34,8 +35,8 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   const [nextLoanId, setNextLoanId] = useState(2);
   const [fees, setFees] = useState<number>(0);
   const [feeOption, setFeeOption] = useState<'subtract' | 'no-subtract'>('subtract');
-  const [noCashGlobal, setNoCashGlobal] = useState(false);
-  const [noLoanGlobal, setNoLoanGlobal] = useState(false);
+  const [noCashGlobal, setNoCashGlobal] = useState(true);
+  const [noLoanGlobal, setNoLoanGlobal] = useState(true);
 
   useEffect(() => {
     // Cash fields are required - check if any cash entry has empty date or no valid number amount
@@ -80,7 +81,15 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
       if (onFeesChange) {
         onFeesChange(fees, feeOption);
       }
+      if (onValidationChange) {
+        onValidationChange(false);
+      }
       return;
+    }
+
+    // All fields are complete
+    if (onValidationChange) {
+      onValidationChange(true);
     }
     
     // All required fields are filled - calculate normally
@@ -210,28 +219,17 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   return (
     <div className="labeled-box">
       <div className="calculator-box">
-        <span style={{ position: 'absolute', top: '10px', left: '15px', fontSize: '20px', fontWeight: 'bold', color: '#764ba2', background: 'white', padding: '0 5px' }}>
-          A
-        </span>
-        <div className="label" style={{ fontSize: '12px', marginBottom: '6px' }}>Cash & Loans</div>
+        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1e90ff', textTransform: 'uppercase', marginBottom: '10%' }}>
+          Cash & Loans
+        </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', paddingTop: '5%' }}>
           {/* Cash in Bank Rows */}
           <div style={{ margin: '10px 0' }}>
             <div className="label" style={{ fontSize: '11px', marginBottom: '4px', textAlign: 'left', color: '#666' }}>
               Cash in Bank
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                <input
-                  type="radio"
-                  name="cashGlobalOption"
-                  checked={!noCashGlobal}
-                  onChange={() => setNoCashGlobal(false)}
-                  style={{ marginRight: '4px' }}
-                />
-                <span>Has cash</span>
-              </label>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -247,104 +245,110 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 />
                 <span>No cash</span>
               </label>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="cashGlobalOption"
+                  checked={!noCashGlobal}
+                  onChange={() => setNoCashGlobal(false)}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>Has cash</span>
+              </label>
             </div>
-            {cashEntries.map((entry, index) => (
-              <div key={entry.id} style={{ marginBottom: index < cashEntries.length - 1 ? '8px' : '0' }}>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <div style={{ position: 'relative', flex: 1 }}>
-                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
-                    <input
-                      type="number"
-                      value={entry.amount || ''}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        if (value === '' || value === null || value === undefined) {
-                          updateCashEntry(entry.id, 'amount', '');
-                        } else {
-                          updateCashEntry(entry.id, 'amount', parseFloat(value));
-                        }
-                      }}
-                      placeholder="Amount"
-                      step="any"
-                      min="0"
-                      disabled={noCashGlobal}
-                      style={{ 
-                        opacity: noCashGlobal ? 0.5 : 1,
-                        backgroundColor: noCashGlobal ? '#f5f5f5' : 'white'
-                      }}
-                    />
+            {!noCashGlobal && (
+              <>
+                {cashEntries.map((entry, index) => (
+                  <div key={entry.id} style={{ marginBottom: index < cashEntries.length - 1 ? '8px' : '0' }}>
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <div style={{ position: 'relative', flex: 1 }}>
+                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
+                        <input
+                          type="number"
+                          value={entry.amount || ''}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === '' || value === null || value === undefined) {
+                              updateCashEntry(entry.id, 'amount', '');
+                            } else {
+                              updateCashEntry(entry.id, 'amount', parseFloat(value));
+                            }
+                          }}
+                          placeholder="Amount"
+                          step="any"
+                          min="0"
+                        />
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <input
+                          type="date"
+                          value={entry.date}
+                          onChange={(e) => updateCashEntry(entry.id, 'date', e.target.value)}
+                          onClick={(e) => e.currentTarget.showPicker?.()}
+                          required
+                          style={{
+                            width: '100%',
+                            cursor: 'pointer',
+                            padding: '8px 12px'
+                          }}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <input
-                      type="date"
-                      value={entry.date}
-                      onChange={(e) => updateCashEntry(entry.id, 'date', e.target.value)}
-                      onClick={(e) => e.currentTarget.showPicker?.()}
-                      required
-                      disabled={noCashGlobal}
-                      style={{
-                        width: '100%',
-                        cursor: noCashGlobal ? 'not-allowed' : 'pointer',
-                        padding: '8px 12px',
-                        opacity: noCashGlobal ? 0.5 : 1,
-                        backgroundColor: noCashGlobal ? '#f5f5f5' : 'white'
-                      }}
-                    />
+                ))}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+                  <div>
+                    {cashEntries.length > 1 && (
+                      <button
+                        onClick={() => removeCashEntry(cashEntries[cashEntries.length - 1].id)}
+                        style={{
+                          padding: '0',
+                          fontSize: '16px',
+                          background: 'transparent',
+                          color: '#999',
+                          border: '1px solid #ddd',
+                          borderRadius: '50%',
+                          cursor: 'pointer',
+                          fontWeight: 'normal',
+                          lineHeight: '1',
+                          flexShrink: 0,
+                          width: '24px',
+                          height: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                        title="Remove last cash entry"
+                      >
+                        −
+                      </button>
+                    )}
                   </div>
-                </div>
-              </div>
-            ))}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-              <div>
-                {cashEntries.length > 1 && (
                   <button
-                    onClick={() => removeCashEntry(cashEntries[cashEntries.length - 1].id)}
+                    onClick={addCashEntry}
                     style={{
-                      padding: '0',
+                      padding: '4px 8px',
                       fontSize: '16px',
                       background: 'transparent',
-                      color: '#999',
+                      color: '#666',
                       border: '1px solid #ddd',
                       borderRadius: '50%',
                       cursor: 'pointer',
                       fontWeight: 'normal',
                       lineHeight: '1',
-                      flexShrink: 0,
                       width: '24px',
                       height: '24px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center'
                     }}
-                    title="Remove last cash entry"
+                    title="Add another cash entry"
                   >
-                    −
+                    +
                   </button>
-                )}
-              </div>
-              <button
-                onClick={addCashEntry}
-                style={{
-                  padding: '4px 8px',
-                  fontSize: '16px',
-                  background: 'transparent',
-                  color: '#666',
-                  border: '1px solid #ddd',
-                  borderRadius: '50%',
-                  cursor: 'pointer',
-                  fontWeight: 'normal',
-                  lineHeight: '1',
-                  width: '24px',
-                  height: '24px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-                title="Add another cash entry"
-              >
-                +
-              </button>
-            </div>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Credit Card Loans Rows */}
@@ -353,16 +357,6 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
               Credit Card Loans
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                <input
-                  type="radio"
-                  name="loanGlobalOption"
-                  checked={!noLoanGlobal}
-                  onChange={() => setNoLoanGlobal(false)}
-                  style={{ marginRight: '4px' }}
-                />
-                <span>Has loan</span>
-              </label>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -378,148 +372,158 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 />
                 <span>No loan</span>
               </label>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="loanGlobalOption"
+                  checked={!noLoanGlobal}
+                  onChange={() => setNoLoanGlobal(false)}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>Has loan</span>
+              </label>
             </div>
-            {loanEntries.map((entry, index) => (
-              <div key={entry.id} style={{ marginBottom: index < loanEntries.length - 1 ? '8px' : '0' }}>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <div style={{ position: 'relative', flex: 1 }}>
-                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
-                    <input
-                      type="number"
-                      value={entry.amount || ''}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        if (value === '' || value === null || value === undefined) {
-                          updateLoanEntry(entry.id, 'amount', '');
-                        } else {
-                          updateLoanEntry(entry.id, 'amount', parseFloat(value));
-                        }
-                      }}
-                      placeholder="Amount"
-                      step="any"
-                      min="0"
-                      disabled={noLoanGlobal}
-                      style={{ 
-                        opacity: noLoanGlobal ? 0.5 : 1,
-                        backgroundColor: noLoanGlobal ? '#f5f5f5' : 'white'
-                      }}
-                    />
+            {!noLoanGlobal && (
+              <>
+                {loanEntries.map((entry, index) => (
+                  <div key={entry.id} style={{ marginBottom: index < loanEntries.length - 1 ? '8px' : '0' }}>
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <div style={{ position: 'relative', flex: 1 }}>
+                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
+                        <input
+                          type="number"
+                          value={entry.amount || ''}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === '' || value === null || value === undefined) {
+                              updateLoanEntry(entry.id, 'amount', '');
+                            } else {
+                              updateLoanEntry(entry.id, 'amount', parseFloat(value));
+                            }
+                          }}
+                          placeholder="Amount"
+                          step="any"
+                          min="0"
+                        />
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <input
+                          type="date"
+                          value={entry.date}
+                          onChange={(e) => updateLoanEntry(entry.id, 'date', e.target.value)}
+                          onClick={(e) => e.currentTarget.showPicker?.()}
+                          required
+                          style={{
+                            width: '100%',
+                            cursor: 'pointer',
+                            padding: '8px 12px'
+                          }}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <input
-                      type="date"
-                      value={entry.date}
-                      onChange={(e) => updateLoanEntry(entry.id, 'date', e.target.value)}
-                      onClick={(e) => e.currentTarget.showPicker?.()}
-                      required
-                      disabled={noLoanGlobal}
-                      style={{
-                        width: '100%',
-                        cursor: noLoanGlobal ? 'not-allowed' : 'pointer',
-                        padding: '8px 12px',
-                        opacity: noLoanGlobal ? 0.5 : 1,
-                        backgroundColor: noLoanGlobal ? '#f5f5f5' : 'white'
-                      }}
-                    />
+                ))}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+                  <div>
+                    {loanEntries.length > 1 && (
+                      <button
+                        onClick={() => removeLoanEntry(loanEntries[loanEntries.length - 1].id)}
+                        style={{
+                          padding: '0',
+                          fontSize: '16px',
+                          background: 'transparent',
+                          color: '#999',
+                          border: '1px solid #ddd',
+                          borderRadius: '50%',
+                          cursor: 'pointer',
+                          fontWeight: 'normal',
+                          lineHeight: '1',
+                          flexShrink: 0,
+                          width: '24px',
+                          height: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                        title="Remove last loan entry"
+                      >
+                        −
+                      </button>
+                    )}
                   </div>
-                </div>
-              </div>
-            ))}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-              <div>
-                {loanEntries.length > 1 && (
                   <button
-                    onClick={() => removeLoanEntry(loanEntries[loanEntries.length - 1].id)}
+                    onClick={addLoanEntry}
                     style={{
-                      padding: '0',
+                      padding: '4px 8px',
                       fontSize: '16px',
                       background: 'transparent',
-                      color: '#999',
+                      color: '#666',
                       border: '1px solid #ddd',
                       borderRadius: '50%',
                       cursor: 'pointer',
                       fontWeight: 'normal',
                       lineHeight: '1',
-                      flexShrink: 0,
                       width: '24px',
                       height: '24px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center'
                     }}
-                    title="Remove last loan entry"
+                    title="Add another loan entry"
                   >
-                    −
+                    +
                   </button>
-                )}
-              </div>
-              <button
-                onClick={addLoanEntry}
-                style={{
-                  padding: '4px 8px',
-                  fontSize: '16px',
-                  background: 'transparent',
-                  color: '#666',
-                  border: '1px solid #ddd',
-                  borderRadius: '50%',
-                  cursor: 'pointer',
-                  fontWeight: 'normal',
-                  lineHeight: '1',
-                  width: '24px',
-                  height: '24px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-                title="Add another loan entry"
-              >
-                +
-              </button>
-            </div>
+                </div>
+              </>
+            )}
           </div>
 
-          <div style={{ margin: '8px 0', padding: '8px 0' }}>
-            <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '5px', cursor: 'pointer', textAlign: 'left' }}>
-              <input
-                type="radio"
-                name="cashFeeOption"
-                value="subtract"
-                checked={feeOption === 'subtract'}
-                onChange={() => setFeeOption('subtract')}
-                style={{ marginRight: '5px', flexShrink: 0 }}
-              />
-              <span>Penalties, fees and taxes subtracted</span>
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer', textAlign: 'left' }}>
-              <input
-                type="radio"
-                name="cashFeeOption"
-                value="no-subtract"
-                checked={feeOption === 'no-subtract'}
-                onChange={() => setFeeOption('no-subtract')}
-                style={{ marginRight: '5px', flexShrink: 0 }}
-              />
-              <span>Penalties, fees and taxes not subtracted</span>
-            </label>
-          </div>
+          {!(noCashGlobal && noLoanGlobal) && (
+            <>
+              <div style={{ margin: '8px 0', padding: '8px 0' }}>
+                <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '5px', cursor: 'pointer', textAlign: 'left' }}>
+                  <input
+                    type="radio"
+                    name="cashFeeOption"
+                    value="subtract"
+                    checked={feeOption === 'subtract'}
+                    onChange={() => setFeeOption('subtract')}
+                    style={{ marginRight: '5px', flexShrink: 0 }}
+                  />
+                  <span>Penalties, fees and taxes subtracted</span>
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer', textAlign: 'left' }}>
+                  <input
+                    type="radio"
+                    name="cashFeeOption"
+                    value="no-subtract"
+                    checked={feeOption === 'no-subtract'}
+                    onChange={() => setFeeOption('no-subtract')}
+                    style={{ marginRight: '5px', flexShrink: 0 }}
+                  />
+                  <span>Penalties, fees and taxes not subtracted</span>
+                </label>
+              </div>
 
-          {feeOption === 'no-subtract' && (
-            <div style={{ margin: '10px 0', paddingTop: '10px', borderTop: '1px solid #e0e0e0' }}>
-              <div className="label" style={{ fontSize: '11px', marginBottom: '4px', textAlign: 'left', color: '#666' }}>
-                Fees, Tax, and Penalties
-              </div>
-              <div style={{ position: 'relative' }}>
-                <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
-                <input
-                  type="number"
-                  value={fees || ''}
-                  onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
-                  placeholder="Enter total fees"
-                  step="any"
-                  min="0"
-                />
-              </div>
-            </div>
+              {feeOption === 'no-subtract' && (
+                <div style={{ margin: '10px 0', paddingTop: '10px', borderTop: '1px solid #e0e0e0' }}>
+                  <div className="label" style={{ fontSize: '11px', marginBottom: '4px', textAlign: 'left', color: '#666' }}>
+                    Fees, Tax, and Penalties
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
+                    <input
+                      type="number"
+                      value={fees || ''}
+                      onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
+                      placeholder="Enter total fees"
+                      step="any"
+                      min="0"
+                    />
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -527,7 +531,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
           {allFieldsComplete ? (
             <>
               <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#666' }}>Total: </span>
-              <span style={{ color: total < 0 ? '#ff0000' : '#333' }}>
+              <span style={{ color: total < 0 ? '#ff0000' : '#1e90ff' }}>
                 ${total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               </span>
             </>

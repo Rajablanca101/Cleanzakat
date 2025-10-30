@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import {
   generate24MonthHistory,
   saveHistoryToLocalStorage
@@ -10,6 +11,7 @@ interface CryptoEntry {
   name: string;
   amount: number;
   currentPrice: number;
+  date: string;
 }
 
 interface HistoryControlsProps {
@@ -19,11 +21,14 @@ interface HistoryControlsProps {
   fees: number;
   feeOption: 'subtract' | 'no-subtract';
   cryptoEntries: CryptoEntry[];
+  cryptoFees: number;
   jewelryTotal: number;
   realEstateTotal: number;
   fundTotal: number;
   stockTotal: number;
   grandTotal: number;
+  isCashValid: boolean;
+  isCryptoValid: boolean;
 }
 
 export default function HistoryControls({
@@ -33,19 +38,41 @@ export default function HistoryControls({
   fees,
   feeOption,
   cryptoEntries,
+  cryptoFees,
   jewelryTotal,
   realEstateTotal,
   fundTotal,
   stockTotal,
-  grandTotal
+  grandTotal,
+  isCashValid,
+  isCryptoValid
 }: HistoryControlsProps) {
+  const [errorMessage, setErrorMessage] = useState<string>('');
+
   const handleGenerate24MonthHistory = () => {
-    if (cryptoEntries.length === 0 && cashTotal === 0 && jewelryTotal === 0 &&
-        realEstateTotal === 0 && fundTotal === 0 && stockTotal === 0) {
-      alert('Please enter some asset values first before generating historical tracking.');
+    console.log('Generate button clicked');
+    console.log('Crypto entries:', cryptoEntries);
+    console.log('Cash total:', cashTotal);
+    console.log('Grand total:', grandTotal);
+    console.log('Cash valid:', isCashValid);
+    console.log('Crypto valid:', isCryptoValid);
+
+    // Check if all boxes with values have complete fields
+    if (!isCashValid || !isCryptoValid) {
+      setErrorMessage('Please check the boxes above and fill all of them before generating the report.');
       return;
     }
 
+    if (cryptoEntries.length === 0 && cashTotal === 0 && jewelryTotal === 0 &&
+        realEstateTotal === 0 && fundTotal === 0 && stockTotal === 0) {
+      setErrorMessage('Please enter some asset values first before generating historical tracking.');
+      return;
+    }
+
+    // Clear error message if validation passes
+    setErrorMessage('');
+
+    console.log('Generating history...');
     const history = generate24MonthHistory(
       cashTotal,
       cryptoEntries,
@@ -56,9 +83,11 @@ export default function HistoryControls({
       cashEntries,
       loanEntries,
       fees,
-      feeOption
+      feeOption,
+      cryptoFees
     );
 
+    console.log('History generated:', history.length, 'entries');
     saveHistoryToLocalStorage(history);
 
     // Show the history table
@@ -74,10 +103,7 @@ export default function HistoryControls({
     // History generated successfully - no alert needed
   };
 
-  // Don't render the button if grand total is 0
-  if (grandTotal === 0) {
-    return null;
-  }
+  // Always render the button (removed the condition that hid it when grandTotal === 0)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '40px' }}>
@@ -107,6 +133,17 @@ export default function HistoryControls({
       >
         Generate 24-Month History
       </button>
+      {errorMessage && (
+        <div style={{
+          marginTop: '15px',
+          color: '#ffc107',
+          fontSize: '14px',
+          fontWeight: '500',
+          textAlign: 'center'
+        }}>
+          {errorMessage}
+        </div>
+      )}
     </div>
   );
 }

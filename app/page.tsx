@@ -19,11 +19,18 @@ export default function Home() {
   const [fees, setFees] = useState<number>(0);
   const [feeOption, setFeeOption] = useState<'subtract' | 'no-subtract'>('subtract');
   const [cryptoTotal, setCryptoTotal] = useState<number>(0);
+  const [cryptoFees, setCryptoFees] = useState<number>(0);
   const [jewelryTotal, setJewelryTotal] = useState<number>(0);
   const [realEstateTotal, setRealEstateTotal] = useState<number>(0);
   const [fundTotal, setFundTotal] = useState<number>(0);
   const [stockTotal, setStockTotal] = useState<number>(0);
-  const [cryptoEntries, setCryptoEntries] = useState<{ name: string; amount: number; currentPrice: number }[]>([]);
+  const [cryptoEntries, setCryptoEntries] = useState<{ name: string; amount: number; currentPrice: number; date: string }[]>([]);
+  const [isCashValid, setIsCashValid] = useState<boolean>(false);
+  const [isCryptoValid, setIsCryptoValid] = useState<boolean>(false);
+  const [isJewelryValid, setIsJewelryValid] = useState<boolean>(false);
+  const [isRealEstateValid, setIsRealEstateValid] = useState<boolean>(false);
+  const [isFundValid, setIsFundValid] = useState<boolean>(false);
+  const [isStockValid, setIsStockValid] = useState<boolean>(false);
 
   const handleFeesChange = (newFees: number, newFeeOption: 'subtract' | 'no-subtract') => {
     setFees(newFees);
@@ -34,16 +41,19 @@ export default function Home() {
 
   return (
     <div className="main-container">
-      {/* App Title */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '30px' }}>
-        <h1 style={{ color: 'white', fontSize: '48px', fontWeight: 'bold', textAlign: 'center', margin: '0' }}>
-          ZAKATABLE
+      {/* Header with Title and Gold Price Box */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', width: '100%' }}>
+        {/* App Title */}
+        <h1 style={{ color: '#f9c60c', fontSize: '48px', fontWeight: 'bold', margin: '0', display: 'flex', alignItems: 'center', gap: '15px' }}>
+          ✨ CLEAN ZAKAT
         </h1>
+
+        {/* Gold Price Section */}
+        <GoldPriceBox />
       </div>
 
-      {/* Gold Price Section */}
+      {/* Calculator Section */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <GoldPriceBox />
 
         {/* First Row of Calculators */}
         <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'stretch' }}>
@@ -53,13 +63,14 @@ export default function Home() {
               onCashEntriesChange={setCashEntries}
               onLoanEntriesChange={setLoanEntries}
               onFeesChange={handleFeesChange}
+              onValidationChange={setIsCashValid}
             />
           </div>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-            <CryptoCalculator onTotalChange={setCryptoTotal} onEntriesChange={setCryptoEntries} />
+            <CryptoCalculator onTotalChange={setCryptoTotal} onEntriesChange={setCryptoEntries} onFeesChange={setCryptoFees} onValidationChange={setIsCryptoValid} />
           </div>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-            <JewelryCalculator onTotalChange={setJewelryTotal} />
+            <JewelryCalculator onTotalChange={setJewelryTotal} onValidationChange={setIsJewelryValid} />
           </div>
         </div>
       </div>
@@ -67,13 +78,13 @@ export default function Home() {
       {/* Second Row of Calculators */}
       <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'stretch', marginTop: '20px' }}>
         <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-          <RealEstateCalculator onTotalChange={setRealEstateTotal} />
+          <RealEstateCalculator onTotalChange={setRealEstateTotal} onValidationChange={setIsRealEstateValid} />
         </div>
         <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-          <InvestmentFundCalculator onTotalChange={setFundTotal} />
+          <InvestmentFundCalculator onTotalChange={setFundTotal} onValidationChange={setIsFundValid} />
         </div>
         <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-          <StockCalculator onTotalChange={setStockTotal} />
+          <StockCalculator onTotalChange={setStockTotal} onValidationChange={setIsStockValid} />
         </div>
       </div>
 
@@ -81,16 +92,24 @@ export default function Home() {
       <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
           <span style={{ color: 'white', fontSize: '18px' }}>GRAND TOTAL OF ALL ASSETS:</span>
-          <span style={{ color: 'white', fontSize: '32px', fontWeight: 'bold' }}>
-            ${grandTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-          </span>
+          {!isCashValid || !isCryptoValid || !isJewelryValid || !isRealEstateValid || !isFundValid || !isStockValid ? (
+            <span style={{ color: 'white', fontSize: '18px', fontStyle: 'italic' }}>
+              No assets detected, please make sure to fill out all the boxes above
+            </span>
+          ) : (
+            <span style={{ color: 'white', fontSize: '32px', fontWeight: 'bold' }}>
+              ${grandTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+            </span>
+          )}
         </div>
       </div>
 
       {/* Zakat Status */}
       <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '20px', marginBottom: '40px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-          <ZakatStatusBox grandTotal={grandTotal} />
+          {isCashValid && isCryptoValid && isJewelryValid && isRealEstateValid && isFundValid && isStockValid && (
+            <ZakatStatusBox grandTotal={grandTotal} />
+          )}
           <HistoryControls
             cashTotal={cashTotal}
             cashEntries={cashEntries}
@@ -98,11 +117,14 @@ export default function Home() {
             fees={fees}
             feeOption={feeOption}
             cryptoEntries={cryptoEntries}
+            cryptoFees={cryptoFees}
             jewelryTotal={jewelryTotal}
             realEstateTotal={realEstateTotal}
             fundTotal={fundTotal}
             stockTotal={stockTotal}
             grandTotal={grandTotal}
+            isCashValid={isCashValid}
+            isCryptoValid={isCryptoValid}
           />
         </div>
       </div>
@@ -115,6 +137,7 @@ export default function Home() {
         fees={fees}
         feeOption={feeOption}
         cryptoEntries={cryptoEntries}
+        cryptoFees={cryptoFees}
         jewelryTotal={jewelryTotal}
         realEstateTotal={realEstateTotal}
         fundTotal={fundTotal}

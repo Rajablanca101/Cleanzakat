@@ -2,6 +2,7 @@ import { ZakatSnapshot, CryptoEntry, GOLD_PRICE_85_GRAMS, GOLD_PRICE_PER_GRAM, Z
 
 interface CryptoEntryWithPrice extends CryptoEntry {
   currentPrice: number;
+  date: string;
 }
 
 interface CashEntry {
@@ -26,7 +27,8 @@ export function generate24MonthHistory(
   cashEntries?: CashEntry[],
   loanEntries?: LoanEntry[],
   fees?: number,
-  feeOption?: 'subtract' | 'no-subtract'
+  feeOption?: 'subtract' | 'no-subtract',
+  cryptoFees?: number
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
@@ -41,6 +43,11 @@ export function generate24MonthHistory(
     historicalDate.setMonth(currentDate.getMonth() - i);
     historicalDate.setDate(1); // Set to 1st of the month
     historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
+
+    // Don't generate entries for dates after today
+    if (historicalDate > currentDate) {
+      continue;
+    }
 
     const monthsAgo = monthsFromStart - i;
 
@@ -64,38 +71,46 @@ export function generate24MonthHistory(
     const historicalGoldPricePerGram = baseGoldPricePerGram * goldMultiplier;
     const historicalNesab = historicalGoldPricePerGram * 85;
 
-    // Calculate crypto values at historical prices (fixed for each date)
+    // Calculate the last day of this historical month (needed for date filtering)
+    const lastDayOfMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+
+    // Calculate crypto values at historical prices (showing price changes over time)
+    // Only include crypto entries where the investment date is on or before the last day of this month
     let historicalCryptoTotal = 0;
     const cryptoBreakdown: CryptoEntry[] = [];
 
     cryptoEntries.forEach(crypto => {
-      let priceMultiplier = 1;
+      // Check if this crypto entry's date is on or before the last day of this historical month
+      if (crypto.date && crypto.date.trim() !== '') {
+        const cryptoDate = new Date(crypto.date);
+        if (cryptoDate <= lastDayOfMonth) {
+          let priceMultiplier = 1;
 
-      // Use fixed multipliers based on crypto type
-      if (crypto.name.includes('Dogecoin')) {
-        priceMultiplier = dogeMultiplier;
-      } else if (crypto.name.includes('Bitcoin')) {
-        priceMultiplier = btcMultiplier;
-      } else if (crypto.name.includes('Ethereum')) {
-        priceMultiplier = ethMultiplier;
-      } else {
-        // For other cryptos, use average of BTC and DOGE
-        priceMultiplier = (dogeMultiplier + btcMultiplier) / 2;
+          // Use fixed multipliers based on crypto type to show historical prices
+          if (crypto.name.includes('Dogecoin')) {
+            priceMultiplier = dogeMultiplier;
+          } else if (crypto.name.includes('Bitcoin')) {
+            priceMultiplier = btcMultiplier;
+          } else if (crypto.name.includes('Ethereum')) {
+            priceMultiplier = ethMultiplier;
+          } else {
+            // For other cryptos, use average of BTC and DOGE
+            priceMultiplier = (dogeMultiplier + btcMultiplier) / 2;
+          }
+
+          const historicalValue = crypto.amount * crypto.currentPrice * priceMultiplier;
+          historicalCryptoTotal += historicalValue;
+
+          cryptoBreakdown.push({
+            name: crypto.name,
+            amount: crypto.amount,
+            currentPrice: historicalValue
+          });
+        }
       }
-
-      const historicalValue = crypto.amount * crypto.currentPrice * priceMultiplier;
-      historicalCryptoTotal += historicalValue;
-
-      cryptoBreakdown.push({
-        name: crypto.name,
-        amount: crypto.amount,
-        currentPrice: historicalValue
-      });
     });
 
     // Calculate cash based on date filtering (as of the last day of the month)
-    const lastDayOfMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
-    
     let cashHistorical = 0;
     if (cashEntries && cashEntries.length > 0) {
       cashEntries.forEach(entry => {
@@ -123,30 +138,32 @@ export function generate24MonthHistory(
       });
     }
 
-    // Add fees to liabilities if the option is "no-subtract"
+    // Only include fees and crypto fees for the current month (not historical months)
+    const isCurrentMonth = (historicalDate.getFullYear() === currentDate.getFullYear() &&
+                            historicalDate.getMonth() === currentDate.getMonth());
+
+    // Add fees to liabilities if the option is "no-subtract" and it's current month
     let feesAsLiability = 0;
-    if (fees && feeOption === 'no-subtract') {
+    if (fees && feeOption === 'no-subtract' && isCurrentMonth) {
       feesAsLiability = fees;
     }
 
-    // Calculate total liabilities (loans + fees if applicable)
-    const totalLiabilities = loanHistorical + feesAsLiability;
+    // Add crypto fees to liabilities (only for current month)
+    const cryptoFeesAsLiability = isCurrentMonth ? (cryptoFees || 0) : 0;
+
+    // Calculate total liabilities (loans + fees if applicable + crypto fees)
+    const totalLiabilities = loanHistorical + feesAsLiability + cryptoFeesAsLiability;
 
     // Calculate net cash (cash minus loans)
     const netCashHistorical = cashHistorical - loanHistorical;
     
-    // Calculate appreciation based on the actual time elapsed
-    const jewelryMultiplier = monthsFromStart > 0 ? (0.95 + progressRatio * 0.05) : 1;
-    const realEstateMultiplier = monthsFromStart > 0 ? (0.85 + progressRatio * 0.15) : 1;
-    const fundMultiplier = monthsFromStart > 0 ? (0.75 + progressRatio * 0.25) : 1;
-    const stockMultiplier = monthsFromStart > 0 ? (0.60 + progressRatio * 0.40) : 1;
-    
-    const jewelryHistorical = jewelryTotal * jewelryMultiplier;
-    const realEstateHistorical = realEstateTotal * realEstateMultiplier;
-    const fundHistorical = fundTotal * fundMultiplier;
-    const stockHistorical = stockTotal * stockMultiplier;
+    // Use today's actual values for all assets (no historical appreciation)
+    const jewelryHistorical = jewelryTotal;
+    const realEstateHistorical = realEstateTotal;
+    const fundHistorical = fundTotal;
+    const stockHistorical = stockTotal;
 
-    // Calculate total assets (what you own)
+    // Calculate total assets (what you own) - use today's values
     const totalAssets = cashHistorical + historicalCryptoTotal + jewelryHistorical +
                        realEstateHistorical + fundHistorical + stockHistorical;
     
@@ -226,11 +243,23 @@ export function generate24MonthHistory(
     currentFeesAsLiability = fees;
   }
 
-  // Calculate total current liabilities (loans + fees if applicable)
-  const currentTotalLiabilities = currentLoanTotal + currentFeesAsLiability;
+  // Add current crypto fees to liabilities (always included)
+  const currentCryptoFeesAsLiability = cryptoFees || 0;
+
+  // Calculate total current liabilities (loans + fees if applicable + crypto fees)
+  const currentTotalLiabilities = currentLoanTotal + currentFeesAsLiability + currentCryptoFeesAsLiability;
 
   // Calculate current crypto total
-  const currentCryptoTotal = cryptoEntries.reduce((sum, c) => sum + (c.amount * c.currentPrice), 0);
+  // Only include crypto entries where the investment date is on or before the last day of current month
+  const currentCryptoTotal = cryptoEntries.reduce((sum, c) => {
+    if (c.date && c.date.trim() !== '') {
+      const cryptoDate = new Date(c.date);
+      if (cryptoDate <= lastDayOfCurrentMonth) {
+        return sum + (c.amount * c.currentPrice);
+      }
+    }
+    return sum;
+  }, 0);
   
   // Calculate total current assets (what you own)
   const currentTotalAssets = currentCashTotal + currentCryptoTotal + jewelryTotal +
@@ -239,6 +268,15 @@ export function generate24MonthHistory(
   // Calculate net current total (assets minus liabilities)
   const currentNetCash = currentCashTotal - currentLoanTotal;
   const currentGrandTotal = currentTotalAssets - currentTotalLiabilities;
+
+  // Filter crypto entries to only include those on or before the last day of current month
+  const currentCryptoBreakdown = cryptoEntries.filter(c => {
+    if (c.date && c.date.trim() !== '') {
+      const cryptoDate = new Date(c.date);
+      return cryptoDate <= lastDayOfCurrentMonth;
+    }
+    return false;
+  });
 
   const currentSnapshot: ZakatSnapshot = {
     date: currentDate1st.toISOString(),
@@ -262,7 +300,7 @@ export function generate24MonthHistory(
     zakatAmount: currentGrandTotal >= GOLD_PRICE_85_GRAMS ? (currentGrandTotal * ZAKAT_RATE) : 0,
     nisabThreshold: GOLD_PRICE_85_GRAMS,
     goldPricePerGram: GOLD_PRICE_PER_GRAM,
-    cryptoBreakdown: cryptoEntries
+    cryptoBreakdown: currentCryptoBreakdown
   };
 
   history.push(currentSnapshot);
@@ -282,7 +320,8 @@ export function generateMonthlyDailyValues(
   cashEntries?: CashEntry[],
   loanEntries?: LoanEntry[],
   fees?: number,
-  feeOption?: 'subtract' | 'no-subtract'
+  feeOption?: 'subtract' | 'no-subtract',
+  cryptoFees?: number
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
@@ -302,6 +341,11 @@ export function generateMonthlyDailyValues(
     const historicalDate = new Date(year, month - 1, day);
     historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
 
+    // Don't generate entries for dates after today
+    if (historicalDate > currentDate) {
+      break;
+    }
+
     // Calculate multipliers based on how many months ago
     // Add small daily variations within the month (±2% range)
     const dailyVariation = 0.98 + (day / daysInMonth) * 0.04;
@@ -316,32 +360,49 @@ export function generateMonthlyDailyValues(
     const historicalGoldPricePerGram = baseGoldPricePerGram * goldMultiplier;
     const historicalNesab = historicalGoldPricePerGram * 85;
 
-    // Calculate crypto values
+    // Calculate crypto values at historical prices (showing price changes over time)
+    // Only include crypto entries where the investment date is on or before this historical date
     let historicalCryptoTotal = 0;
     const cryptoBreakdown: CryptoEntry[] = [];
 
     cryptoEntries.forEach(crypto => {
-      let priceMultiplier = 1;
+      // Check if this crypto entry's date is on or before this historical date
+      if (crypto.date && crypto.date.trim() !== '') {
+        const cryptoDate = new Date(crypto.date);
 
-      if (crypto.name.includes('Dogecoin')) {
-        priceMultiplier = dogeMultiplier;
-      } else if (crypto.name.includes('Bitcoin')) {
-        priceMultiplier = btcMultiplier;
-      } else if (crypto.name.includes('Ethereum')) {
-        priceMultiplier = ethMultiplier;
-      } else {
-        priceMultiplier = (dogeMultiplier + btcMultiplier) / 2;
+        // For the 1st day of the month, use end-of-month logic to match monthly view
+        let compareDate: Date;
+        if (historicalDate.getDate() === 1) {
+          compareDate = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+        } else {
+          compareDate = historicalDate;
+        }
+
+        if (cryptoDate <= compareDate) {
+          let priceMultiplier = 1;
+
+          // Use multipliers to show historical prices
+          if (crypto.name.includes('Dogecoin')) {
+            priceMultiplier = dogeMultiplier;
+          } else if (crypto.name.includes('Bitcoin')) {
+            priceMultiplier = btcMultiplier;
+          } else if (crypto.name.includes('Ethereum')) {
+            priceMultiplier = ethMultiplier;
+          } else {
+            priceMultiplier = (dogeMultiplier + btcMultiplier) / 2;
+          }
+
+          const historicalPrice = crypto.currentPrice * priceMultiplier;
+          const historicalValue = crypto.amount * historicalPrice;
+          historicalCryptoTotal += historicalValue;
+
+          cryptoBreakdown.push({
+            name: crypto.name,
+            amount: crypto.amount,
+            currentPrice: historicalValue
+          });
+        }
       }
-
-      const historicalPrice = crypto.currentPrice * priceMultiplier;
-      const historicalValue = crypto.amount * historicalPrice;
-      historicalCryptoTotal += historicalValue;
-
-      cryptoBreakdown.push({
-        name: crypto.name,
-        amount: crypto.amount,
-        currentPrice: historicalValue
-      });
     });
 
     // Calculate cash based on date filtering for daily values
@@ -410,23 +471,30 @@ export function generateMonthlyDailyValues(
       });
     }
 
-    // Add fees to liabilities if the option is "no-subtract"
+    // Only include fees and crypto fees for the current month (not historical months)
+    const isCurrentMonth = (historicalDate.getFullYear() === currentDate.getFullYear() &&
+                            historicalDate.getMonth() === currentDate.getMonth() &&
+                            historicalDate.getDate() === currentDate.getDate());
+
+    // Add fees to liabilities if the option is "no-subtract" and it's current date
     let feesAsLiability = 0;
-    if (fees && feeOption === 'no-subtract') {
+    if (fees && feeOption === 'no-subtract' && isCurrentMonth) {
       feesAsLiability = fees;
     }
 
-    // Calculate total liabilities (loans + fees if applicable)
-    const totalLiabilities = loanHistorical + feesAsLiability;
+    // Add crypto fees to liabilities (only for current date)
+    const cryptoFeesAsLiability = isCurrentMonth ? (cryptoFees || 0) : 0;
 
-    // Other assets
-    const monthsAgo = 23 - monthsDiff;
-    const jewelryHistorical = jewelryTotal * (0.95 + monthsAgo * 0.002) * dailyVariation;
-    const realEstateHistorical = realEstateTotal * (0.85 + monthsAgo * 0.006) * dailyVariation;
-    const fundHistorical = fundTotal * (0.75 + monthsAgo * 0.010) * dailyVariation;
-    const stockHistorical = stockTotal * (0.60 + monthsAgo * 0.017) * dailyVariation;
+    // Calculate total liabilities (loans + fees if applicable + crypto fees)
+    const totalLiabilities = loanHistorical + feesAsLiability + cryptoFeesAsLiability;
 
-    // Calculate total assets (what you own)
+    // Other assets - use today's actual values (no historical variation)
+    const jewelryHistorical = jewelryTotal;
+    const realEstateHistorical = realEstateTotal;
+    const fundHistorical = fundTotal;
+    const stockHistorical = stockTotal;
+
+    // Calculate total assets (what you own) - use today's values
     const totalAssets = cashHistorical + historicalCryptoTotal + jewelryHistorical +
                        realEstateHistorical + fundHistorical + stockHistorical;
     

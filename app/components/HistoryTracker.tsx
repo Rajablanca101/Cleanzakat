@@ -9,6 +9,7 @@ interface CryptoEntry {
   name: string;
   amount: number;
   currentPrice: number;
+  date: string;
 }
 
 interface HistoryTrackerProps {
@@ -18,6 +19,7 @@ interface HistoryTrackerProps {
   fees: number;
   feeOption: 'subtract' | 'no-subtract';
   cryptoEntries: CryptoEntry[];
+  cryptoFees: number;
   jewelryTotal: number;
   realEstateTotal: number;
   fundTotal: number;
@@ -32,6 +34,7 @@ export default function HistoryTracker({
   fees,
   feeOption,
   cryptoEntries,
+  cryptoFees,
   jewelryTotal,
   realEstateTotal,
   fundTotal,
@@ -109,7 +112,8 @@ export default function HistoryTracker({
       cashEntries,
       loanEntries,
       fees,
-      feeOption
+      feeOption,
+      cryptoFees
     );
 
     // Load existing history and merge with new daily data
@@ -185,7 +189,7 @@ export default function HistoryTracker({
       <h3 style={{ color: 'white', textAlign: 'center', marginBottom: '20px', fontSize: '20px' }}>
         Asset Tracking History
       </h3>
-      <div style={{ background: 'rgba(255, 255, 255, 0.95)', borderRadius: '15px', padding: '20px', boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)' }}>
+      <div style={{ background: 'rgba(255, 255, 255, 0.95)', borderRadius: '5px', padding: '20px', boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
           <thead>
             <tr style={{ borderBottom: '2px solid #e0e0e0' }}>
@@ -241,8 +245,8 @@ export default function HistoryTracker({
                       onClick={() => handleGenerateDaily(snapshot.date)}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ 
-                          fontSize: '12px', 
+                        <span style={{
+                          fontSize: '12px',
                           color: '#666',
                           transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
                           transition: 'transform 0.2s ease',
@@ -251,7 +255,12 @@ export default function HistoryTracker({
                         }}>
                           ▶
                         </span>
-                        <span>{snapshot.dateFormatted}</span>
+                        <span>
+                          {new Date(snapshot.date).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long'
+                          })}
+                        </span>
                       </div>
                     </td>
                     <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold', color: '#2f9e44' }}>
@@ -261,7 +270,7 @@ export default function HistoryTracker({
                       ${(snapshot.totalLiabilities || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold' }}>
-                      ${((snapshot.totalAssets || snapshot.grandTotal || 0) - (snapshot.totalLiabilities || 0)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                      ${(snapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px', textAlign: 'left' }}>
                       ${snapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
@@ -289,7 +298,7 @@ export default function HistoryTracker({
                           ${(dailySnapshot.totalLiabilities || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
                         <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px' }}>
-                          ${((dailySnapshot.totalAssets || dailySnapshot.grandTotal || 0) - (dailySnapshot.totalLiabilities || 0)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                          ${(dailySnapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
                         <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px' }}>
                           ${dailySnapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
