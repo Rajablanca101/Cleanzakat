@@ -23,6 +23,8 @@ export interface ZakatSnapshot {
   dateFormatted: string;
   totals: AssetTotals;
   grandTotal: number;
+  totalAssets: number;  // What you own
+  totalLiabilities: number;  // What you owe
   zakatStatus: string;
   zakatAmount: number;
   nisabThreshold: number;

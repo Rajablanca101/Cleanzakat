@@ -10,6 +10,12 @@ interface CashEntry {
   date: string;
 }
 
+interface LoanEntry {
+  id: number;
+  amount: number;
+  date: string;
+}
+
 export function generate24MonthHistory(
   cashTotal: number,
   cryptoEntries: CryptoEntryWithPrice[],
@@ -17,34 +23,19 @@ export function generate24MonthHistory(
   realEstateTotal: number,
   fundTotal: number,
   stockTotal: number,
-  cashEntries?: CashEntry[]
+  cashEntries?: CashEntry[],
+  loanEntries?: LoanEntry[],
+  fees?: number,
+  feeOption?: 'subtract' | 'no-subtract'
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
   const baseGoldPricePerGram = GOLD_PRICE_PER_GRAM;
 
-  // Find the earliest cash date if cash entries are provided
-  let startDate = new Date(currentDate);
-  startDate.setMonth(currentDate.getMonth() - 23); // Default to 24 months ago
-
-  if (cashEntries && cashEntries.length > 0) {
-    // Filter out cash entries without dates and find the earliest date
-    const cashDates = cashEntries
-      .filter(entry => entry.date && entry.amount > 0)
-      .map(entry => new Date(entry.date));
-    
-    if (cashDates.length > 0) {
-      const earliestCashDate = new Date(Math.min(...cashDates.map(date => date.getTime())));
-      // Use the earliest cash date as the start date
-      startDate = earliestCashDate;
-    }
-  }
-
-  // Calculate how many months from the start date to now
-  const monthsFromStart = (currentDate.getFullYear() - startDate.getFullYear()) * 12 + 
-                         (currentDate.getMonth() - startDate.getMonth());
+  // Always generate 24 months of history
+  const monthsFromStart = 23;
   
-  // Generate history from the start date to current date
+  // Generate history for the past 24 months
   for (let i = monthsFromStart; i >= 0; i--) {
     const historicalDate = new Date(currentDate);
     historicalDate.setMonth(currentDate.getMonth() - i);
@@ -102,8 +93,47 @@ export function generate24MonthHistory(
       });
     });
 
-    // Other assets with appreciation rates based on actual time range
-    const cashHistorical = cashTotal; // Cash stays constant
+    // Calculate cash based on date filtering (as of the last day of the month)
+    const lastDayOfMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+    
+    let cashHistorical = 0;
+    if (cashEntries && cashEntries.length > 0) {
+      cashEntries.forEach(entry => {
+        if (entry.date && entry.amount > 0) {
+          const entryDate = new Date(entry.date);
+          // Include cash entries that occurred on or before the last day of this month
+          if (entryDate <= lastDayOfMonth) {
+            cashHistorical += entry.amount;
+          }
+        }
+      });
+    }
+
+    // Calculate loans based on date filtering (as of the last day of the month)
+    let loanHistorical = 0;
+    if (loanEntries && loanEntries.length > 0) {
+      loanEntries.forEach(entry => {
+        if (entry.date && entry.amount > 0) {
+          const entryDate = new Date(entry.date);
+          // Include loan entries that occurred on or before the last day of this month
+          if (entryDate <= lastDayOfMonth) {
+            loanHistorical += entry.amount;
+          }
+        }
+      });
+    }
+
+    // Add fees to liabilities if the option is "no-subtract"
+    let feesAsLiability = 0;
+    if (fees && feeOption === 'no-subtract') {
+      feesAsLiability = fees;
+    }
+
+    // Calculate total liabilities (loans + fees if applicable)
+    const totalLiabilities = loanHistorical + feesAsLiability;
+
+    // Calculate net cash (cash minus loans)
+    const netCashHistorical = cashHistorical - loanHistorical;
     
     // Calculate appreciation based on the actual time elapsed
     const jewelryMultiplier = monthsFromStart > 0 ? (0.95 + progressRatio * 0.05) : 1;
@@ -116,8 +146,12 @@ export function generate24MonthHistory(
     const fundHistorical = fundTotal * fundMultiplier;
     const stockHistorical = stockTotal * stockMultiplier;
 
-    const historicalGrandTotal = cashHistorical + historicalCryptoTotal + jewelryHistorical +
-                                realEstateHistorical + fundHistorical + stockHistorical;
+    // Calculate total assets (what you own)
+    const totalAssets = cashHistorical + historicalCryptoTotal + jewelryHistorical +
+                       realEstateHistorical + fundHistorical + stockHistorical;
+    
+    // Calculate net total (assets minus liabilities)
+    const historicalGrandTotal = totalAssets - totalLiabilities;
 
     const isZakatable = historicalGrandTotal >= historicalNesab;
     const zakatAmount = isZakatable ? (historicalGrandTotal * ZAKAT_RATE) : 0;
@@ -130,7 +164,7 @@ export function generate24MonthHistory(
         day: 'numeric'
       }),
       totals: {
-        cash: cashHistorical,
+        cash: netCashHistorical,
         crypto: historicalCryptoTotal,
         jewelry: jewelryHistorical,
         realEstate: realEstateHistorical,
@@ -138,6 +172,8 @@ export function generate24MonthHistory(
         stock: stockHistorical
       },
       grandTotal: historicalGrandTotal,
+      totalAssets: totalAssets,
+      totalLiabilities: totalLiabilities,
       zakatStatus: isZakatable ? 'Reached Nesab' : 'Did not reach Nesab',
       zakatAmount: zakatAmount,
       nisabThreshold: historicalNesab,
@@ -151,9 +187,58 @@ export function generate24MonthHistory(
   // Add current values as the most recent entry
   const currentDate1st = new Date(currentDate);
   currentDate1st.setDate(1); // Set to 1st of current month
+  
+  // Calculate current cash based on date filtering (as of the last day of current month)
+  const lastDayOfCurrentMonth = new Date(currentDate1st.getFullYear(), currentDate1st.getMonth() + 1, 0);
+  
+  let currentCashTotal = 0;
+  if (cashEntries && cashEntries.length > 0) {
+    cashEntries.forEach(entry => {
+      if (entry.date && entry.amount > 0) {
+        const entryDate = new Date(entry.date);
+        // Include cash entries that occurred on or before the last day of current month
+        if (entryDate <= lastDayOfCurrentMonth) {
+          currentCashTotal += entry.amount;
+        }
+      }
+    });
+  }
+  // Note: Don't use cashTotal as fallback when cashEntries exist,
+  // because cashTotal is net amount but we need to calculate gross amounts here
+
+  // Calculate current loans based on date filtering (as of the last day of current month)
+  let currentLoanTotal = 0;
+  if (loanEntries && loanEntries.length > 0) {
+    loanEntries.forEach(entry => {
+      if (entry.date && entry.amount > 0) {
+        const entryDate = new Date(entry.date);
+        // Include loan entries that occurred on or before the last day of current month
+        if (entryDate <= lastDayOfCurrentMonth) {
+          currentLoanTotal += entry.amount;
+        }
+      }
+    });
+  }
+
+  // Add current fees to liabilities if the option is "no-subtract"
+  let currentFeesAsLiability = 0;
+  if (fees && feeOption === 'no-subtract') {
+    currentFeesAsLiability = fees;
+  }
+
+  // Calculate total current liabilities (loans + fees if applicable)
+  const currentTotalLiabilities = currentLoanTotal + currentFeesAsLiability;
+
+  // Calculate current crypto total
   const currentCryptoTotal = cryptoEntries.reduce((sum, c) => sum + (c.amount * c.currentPrice), 0);
-  const currentGrandTotal = cashTotal + currentCryptoTotal + jewelryTotal +
-                           realEstateTotal + fundTotal + stockTotal;
+  
+  // Calculate total current assets (what you own)
+  const currentTotalAssets = currentCashTotal + currentCryptoTotal + jewelryTotal +
+                            realEstateTotal + fundTotal + stockTotal;
+  
+  // Calculate net current total (assets minus liabilities)
+  const currentNetCash = currentCashTotal - currentLoanTotal;
+  const currentGrandTotal = currentTotalAssets - currentTotalLiabilities;
 
   const currentSnapshot: ZakatSnapshot = {
     date: currentDate1st.toISOString(),
@@ -163,7 +248,7 @@ export function generate24MonthHistory(
       day: 'numeric'
     }),
     totals: {
-      cash: cashTotal,
+      cash: currentNetCash,
       crypto: currentCryptoTotal,
       jewelry: jewelryTotal,
       realEstate: realEstateTotal,
@@ -171,6 +256,8 @@ export function generate24MonthHistory(
       stock: stockTotal
     },
     grandTotal: currentGrandTotal,
+    totalAssets: currentTotalAssets,
+    totalLiabilities: currentTotalLiabilities,
     zakatStatus: currentGrandTotal >= GOLD_PRICE_85_GRAMS ? 'Reached Nesab' : 'Did not reach Nesab',
     zakatAmount: currentGrandTotal >= GOLD_PRICE_85_GRAMS ? (currentGrandTotal * ZAKAT_RATE) : 0,
     nisabThreshold: GOLD_PRICE_85_GRAMS,
@@ -192,23 +279,15 @@ export function generateMonthlyDailyValues(
   realEstateTotal: number,
   fundTotal: number,
   stockTotal: number,
-  cashEntries?: CashEntry[]
+  cashEntries?: CashEntry[],
+  loanEntries?: LoanEntry[],
+  fees?: number,
+  feeOption?: 'subtract' | 'no-subtract'
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
   const baseGoldPricePerGram = GOLD_PRICE_PER_GRAM;
 
-  // Find the earliest cash date if cash entries are provided
-  let earliestCashDate: Date | null = null;
-  if (cashEntries && cashEntries.length > 0) {
-    const cashDates = cashEntries
-      .filter(entry => entry.date && entry.amount > 0)
-      .map(entry => new Date(entry.date));
-    
-    if (cashDates.length > 0) {
-      earliestCashDate = new Date(Math.min(...cashDates.map(date => date.getTime())));
-    }
-  }
 
   // Calculate how many months ago this was
   const selectedDate = new Date(year, month - 1, 1);
@@ -221,12 +300,6 @@ export function generateMonthlyDailyValues(
   // Generate daily values for the selected month
   for (let day = 1; day <= daysInMonth; day++) {
     const historicalDate = new Date(year, month - 1, day);
-    
-    // Skip days before the earliest cash date
-    if (earliestCashDate && historicalDate < earliestCashDate) {
-      continue;
-    }
-    
     historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
 
     // Calculate multipliers based on how many months ago
@@ -271,16 +344,97 @@ export function generateMonthlyDailyValues(
       });
     });
 
+    // Calculate cash based on date filtering for daily values
+    let cashHistorical = 0;
+    if (cashEntries && cashEntries.length > 0) {
+      cashEntries.forEach(entry => {
+        // Check if entry has valid date and amount
+        if (entry.date && entry.date.trim() !== '' && entry.amount > 0) {
+          const entryDate = new Date(entry.date);
+          
+          // Skip invalid dates
+          if (isNaN(entryDate.getTime())) {
+            return;
+          }
+          
+          // For the 1st day of the month, use end-of-month logic to match monthly view
+          if (historicalDate.getDate() === 1) {
+            const lastDayOfMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+            if (entryDate <= lastDayOfMonth) {
+              cashHistorical += entry.amount;
+            }
+          } else {
+            // For other days, use exact date comparison
+            // Compare dates as strings to avoid timezone issues
+            const entryDateStr = entryDate.toISOString().substring(0, 10); // YYYY-MM-DD
+            const historicalDateStr = historicalDate.toISOString().substring(0, 10); // YYYY-MM-DD
+            
+            if (entryDateStr <= historicalDateStr) {
+              cashHistorical += entry.amount;
+            }
+          }
+        }
+      });
+    }
+
+    // Calculate loans based on date filtering for daily values
+    let loanHistorical = 0;
+    if (loanEntries && loanEntries.length > 0) {
+      loanEntries.forEach(entry => {
+        // Check if entry has valid date and amount
+        if (entry.date && entry.date.trim() !== '' && entry.amount > 0) {
+          const entryDate = new Date(entry.date);
+          
+          // Skip invalid dates
+          if (isNaN(entryDate.getTime())) {
+            return;
+          }
+          
+          // For the 1st day of the month, use end-of-month logic to match monthly view
+          if (historicalDate.getDate() === 1) {
+            const lastDayOfMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+            if (entryDate <= lastDayOfMonth) {
+              loanHistorical += entry.amount;
+            }
+          } else {
+            // For other days, use exact date comparison
+            // Compare dates as strings to avoid timezone issues
+            const entryDateStr = entryDate.toISOString().substring(0, 10); // YYYY-MM-DD
+            const historicalDateStr = historicalDate.toISOString().substring(0, 10); // YYYY-MM-DD
+            
+            if (entryDateStr <= historicalDateStr) {
+              loanHistorical += entry.amount;
+            }
+          }
+        }
+      });
+    }
+
+    // Add fees to liabilities if the option is "no-subtract"
+    let feesAsLiability = 0;
+    if (fees && feeOption === 'no-subtract') {
+      feesAsLiability = fees;
+    }
+
+    // Calculate total liabilities (loans + fees if applicable)
+    const totalLiabilities = loanHistorical + feesAsLiability;
+
     // Other assets
     const monthsAgo = 23 - monthsDiff;
-    const cashHistorical = cashTotal;
     const jewelryHistorical = jewelryTotal * (0.95 + monthsAgo * 0.002) * dailyVariation;
     const realEstateHistorical = realEstateTotal * (0.85 + monthsAgo * 0.006) * dailyVariation;
     const fundHistorical = fundTotal * (0.75 + monthsAgo * 0.010) * dailyVariation;
     const stockHistorical = stockTotal * (0.60 + monthsAgo * 0.017) * dailyVariation;
 
-    const historicalGrandTotal = cashHistorical + historicalCryptoTotal + jewelryHistorical +
-                                realEstateHistorical + fundHistorical + stockHistorical;
+    // Calculate total assets (what you own)
+    const totalAssets = cashHistorical + historicalCryptoTotal + jewelryHistorical +
+                       realEstateHistorical + fundHistorical + stockHistorical;
+    
+    // Calculate net total (assets minus liabilities)
+    const historicalGrandTotal = totalAssets - totalLiabilities;
+    
+    // Calculate net cash for display (cash minus loans)
+    const netCashHistorical = cashHistorical - loanHistorical;
 
     const isZakatable = historicalGrandTotal >= historicalNesab;
     const zakatAmount = isZakatable ? (historicalGrandTotal * ZAKAT_RATE) : 0;
@@ -293,7 +447,7 @@ export function generateMonthlyDailyValues(
         day: 'numeric'
       }),
       totals: {
-        cash: cashHistorical,
+        cash: netCashHistorical,
         crypto: historicalCryptoTotal,
         jewelry: jewelryHistorical,
         realEstate: realEstateHistorical,
@@ -301,6 +455,8 @@ export function generateMonthlyDailyValues(
         stock: stockHistorical
       },
       grandTotal: historicalGrandTotal,
+      totalAssets: totalAssets,
+      totalLiabilities: totalLiabilities,
       zakatStatus: isZakatable ? 'Reached Nesab' : 'Did not reach Nesab',
       zakatAmount: zakatAmount,
       nisabThreshold: historicalNesab,

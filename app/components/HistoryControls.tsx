@@ -16,6 +16,8 @@ interface HistoryControlsProps {
   cashTotal: number;
   cashEntries: CashEntry[];
   loanEntries: LoanEntry[];
+  fees: number;
+  feeOption: 'subtract' | 'no-subtract';
   cryptoEntries: CryptoEntry[];
   jewelryTotal: number;
   realEstateTotal: number;
@@ -27,6 +29,8 @@ export default function HistoryControls({
   cashTotal,
   cashEntries,
   loanEntries,
+  fees,
+  feeOption,
   cryptoEntries,
   jewelryTotal,
   realEstateTotal,
@@ -47,7 +51,10 @@ export default function HistoryControls({
       realEstateTotal,
       fundTotal,
       stockTotal,
-      cashEntries
+      cashEntries,
+      loanEntries,
+      fees,
+      feeOption
     );
 
     saveHistoryToLocalStorage(history);

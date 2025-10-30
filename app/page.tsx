@@ -16,6 +16,8 @@ export default function Home() {
   const [cashTotal, setCashTotal] = useState<number>(0);
   const [cashEntries, setCashEntries] = useState<CashEntry[]>([]);
   const [loanEntries, setLoanEntries] = useState<LoanEntry[]>([]);
+  const [fees, setFees] = useState<number>(0);
+  const [feeOption, setFeeOption] = useState<'subtract' | 'no-subtract'>('subtract');
   const [cryptoTotal, setCryptoTotal] = useState<number>(0);
   const [jewelryTotal, setJewelryTotal] = useState<number>(0);
   const [realEstateTotal, setRealEstateTotal] = useState<number>(0);
@@ -23,10 +25,22 @@ export default function Home() {
   const [stockTotal, setStockTotal] = useState<number>(0);
   const [cryptoEntries, setCryptoEntries] = useState<{ name: string; amount: number; currentPrice: number }[]>([]);
 
+  const handleFeesChange = (newFees: number, newFeeOption: 'subtract' | 'no-subtract') => {
+    setFees(newFees);
+    setFeeOption(newFeeOption);
+  };
+
   const grandTotal = cashTotal + cryptoTotal + jewelryTotal + realEstateTotal + fundTotal + stockTotal;
 
   return (
     <div className="main-container">
+      {/* App Title */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '30px' }}>
+        <h1 style={{ color: 'white', fontSize: '48px', fontWeight: 'bold', textAlign: 'center', margin: '0' }}>
+          ZAKATABLE
+        </h1>
+      </div>
+
       {/* Gold Price Section */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <GoldPriceBox />
@@ -38,6 +52,7 @@ export default function Home() {
               onTotalChange={setCashTotal}
               onCashEntriesChange={setCashEntries}
               onLoanEntriesChange={setLoanEntries}
+              onFeesChange={handleFeesChange}
             />
           </div>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
@@ -80,6 +95,8 @@ export default function Home() {
             cashTotal={cashTotal}
             cashEntries={cashEntries}
             loanEntries={loanEntries}
+            fees={fees}
+            feeOption={feeOption}
             cryptoEntries={cryptoEntries}
             jewelryTotal={jewelryTotal}
             realEstateTotal={realEstateTotal}
@@ -94,6 +111,8 @@ export default function Home() {
         cashTotal={cashTotal}
         cashEntries={cashEntries}
         loanEntries={loanEntries}
+        fees={fees}
+        feeOption={feeOption}
         cryptoEntries={cryptoEntries}
         jewelryTotal={jewelryTotal}
         realEstateTotal={realEstateTotal}

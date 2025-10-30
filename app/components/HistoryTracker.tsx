@@ -15,6 +15,8 @@ interface HistoryTrackerProps {
   cashTotal: number;
   cashEntries: CashEntry[];
   loanEntries: LoanEntry[];
+  fees: number;
+  feeOption: 'subtract' | 'no-subtract';
   cryptoEntries: CryptoEntry[];
   jewelryTotal: number;
   realEstateTotal: number;
@@ -26,6 +28,8 @@ export default function HistoryTracker({
   cashTotal,
   cashEntries,
   loanEntries,
+  fees,
+  feeOption,
   cryptoEntries,
   jewelryTotal,
   realEstateTotal,
@@ -90,23 +94,36 @@ export default function HistoryTracker({
       realEstateTotal,
       fundTotal,
       stockTotal,
-      cashEntries
+      cashEntries,
+      loanEntries,
+      fees,
+      feeOption
     );
 
     // Load existing history and merge with new daily data
     const existingHistory = loadHistoryFromLocalStorage();
 
-    // Filter out ALL entries for this specific month (including the 1st)
-    // The daily generation will include all days including the 1st
-    const monthStart = new Date(year, month - 1, 1).toISOString().substring(0, 7); // YYYY-MM
+    // Find the existing monthly entry (1st of the month) to preserve it
+    const monthStart = new Date(year, month - 1, 1).toISOString().substring(0, 10); // YYYY-MM-DD
+    const existingMonthlyEntry = existingHistory.find(entry => entry.date.substring(0, 10) === monthStart);
+
+    // Filter out all entries for this specific month EXCEPT the 1st
+    // We want to preserve the original monthly entry (1st day) that has correct loan calculation
+    const monthYearKey = new Date(year, month - 1, 1).toISOString().substring(0, 7); // YYYY-MM
     const filteredHistory = existingHistory.filter(entry => {
       const entryMonth = entry.date.substring(0, 7);
-      // Keep only entries that are NOT in this month
-      return entryMonth !== monthStart;
+      const entryDay = new Date(entry.date).getDate();
+      // Keep entries that are NOT in this month, OR are the 1st day of this month
+      return entryMonth !== monthYearKey || entryDay === 1;
     });
 
-    // Add the new daily entries
-    const mergedHistory = [...filteredHistory, ...dailyHistory];
+    // Add daily entries for days 2-31 only (preserve the original 1st day)
+    const dailyHistoryToAdd = existingMonthlyEntry 
+      ? dailyHistory.filter(entry => new Date(entry.date).getDate() !== 1)
+      : dailyHistory;
+
+    // Add the filtered daily entries
+    const mergedHistory = [...filteredHistory, ...dailyHistoryToAdd];
 
     // Sort by date
     mergedHistory.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -172,7 +189,9 @@ export default function HistoryTracker({
           <thead>
             <tr style={{ borderBottom: '2px solid #e0e0e0' }}>
               <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Date</th>
-              <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Total Assets</th>
+              <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Assets (Own)</th>
+              <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Liabilities (Owe)</th>
+              <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Net Total</th>
               <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Nesab Threshold</th>
               <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Reached Nesab</th>
               <th style={{ padding: '10px', textAlign: 'center', color: '#666' }}>Actions</th>
@@ -213,8 +232,14 @@ export default function HistoryTracker({
                 <>
                   <tr key={`monthly-${snapshot.date}`} style={{ borderBottom: '1px solid #f0f0f0', ...(rowBackground ? { backgroundColor: '#ffeb3b' } : {}) }}>
                     <td style={{ padding: '10px', textAlign: 'left' }}>{snapshot.dateFormatted}</td>
+                    <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold', color: '#2f9e44' }}>
+                      ${(snapshot.totalAssets || snapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                    </td>
+                    <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold', color: '#c92a2a' }}>
+                      ${(snapshot.totalLiabilities || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                    </td>
                     <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold' }}>
-                      ${snapshot.grandTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                      ${((snapshot.totalAssets || snapshot.grandTotal || 0) - (snapshot.totalLiabilities || 0)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px', textAlign: 'left' }}>
                       ${snapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
@@ -280,8 +305,14 @@ export default function HistoryTracker({
                         <td style={{ padding: '10px', textAlign: 'left', paddingLeft: '30px', fontSize: '13px', color: '#666' }}>
                           {dailySnapshot.dateFormatted}
                         </td>
+                        <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px', color: '#2f9e44' }}>
+                          ${(dailySnapshot.totalAssets || dailySnapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                        </td>
+                        <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px', color: '#c92a2a' }}>
+                          ${(dailySnapshot.totalLiabilities || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                        </td>
                         <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px' }}>
-                          ${dailySnapshot.grandTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                          ${((dailySnapshot.totalAssets || dailySnapshot.grandTotal || 0) - (dailySnapshot.totalLiabilities || 0)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
                         <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px' }}>
                           ${dailySnapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
