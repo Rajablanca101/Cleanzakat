@@ -194,7 +194,6 @@ export default function HistoryTracker({
               <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Net Total</th>
               <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Nesab Threshold</th>
               <th style={{ padding: '10px', textAlign: 'left', color: '#666' }}>Reached Nesab</th>
-              <th style={{ padding: '10px', textAlign: 'center', color: '#666' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -225,13 +224,35 @@ export default function HistoryTracker({
               const hasAssetValues = !(cryptoEntries.length === 0 && cashTotal === 0 && jewelryTotal === 0 &&
                 realEstateTotal === 0 && fundTotal === 0 && stockTotal === 0);
 
-              // Button should be enabled if daily data exists OR if we have asset values to generate it
-              const isButtonEnabled = hasDailyData || hasAssetValues;
+              // All months should be expandable
+              const isButtonEnabled = true;
 
               return (
                 <>
                   <tr key={`monthly-${snapshot.date}`} style={{ borderBottom: '1px solid #f0f0f0', ...(rowBackground ? { backgroundColor: '#ffeb3b' } : {}) }}>
-                    <td style={{ padding: '10px', textAlign: 'left' }}>{snapshot.dateFormatted}</td>
+                    <td 
+                      style={{ 
+                        padding: '10px', 
+                        textAlign: 'left', 
+                        cursor: 'pointer',
+                        userSelect: 'none'
+                      }}
+                      onClick={() => handleGenerateDaily(snapshot.date)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ 
+                          fontSize: '12px', 
+                          color: '#666',
+                          transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.2s ease',
+                          width: '12px',
+                          textAlign: 'center'
+                        }}>
+                          ▶
+                        </span>
+                        <span>{snapshot.dateFormatted}</span>
+                      </div>
+                    </td>
                     <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold', color: '#2f9e44' }}>
                       ${(snapshot.totalAssets || snapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
@@ -245,52 +266,7 @@ export default function HistoryTracker({
                       ${snapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px', textAlign: 'left', color: statusColor, fontWeight: 'bold' }}>
-                      {snapshot.zakatStatus}{yellowHighlightRows.has(originalIndex) ? ' (12 months!)' : ''}
-                    </td>
-                    <td style={{ padding: '10px', textAlign: 'center' }}>
-                      <button
-                        onClick={() => handleGenerateDaily(snapshot.date)}
-                        disabled={!isButtonEnabled}
-                        style={{
-                          background: isExpanded
-                            ? 'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)'
-                            : isButtonEnabled
-                            ? 'linear-gradient(135deg, #20c997 0%, #12b886 100%)'
-                            : 'linear-gradient(135deg, #999 0%, #777 100%)',
-                          color: 'white',
-                          border: 'none',
-                          padding: '6px 12px',
-                          fontSize: '12px',
-                          fontWeight: 'bold',
-                          borderRadius: '15px',
-                          cursor: isButtonEnabled ? 'pointer' : 'not-allowed',
-                          boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)',
-                          transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                          whiteSpace: 'nowrap',
-                          opacity: isButtonEnabled ? 1 : 0.6
-                        }}
-                        onMouseOver={(e) => {
-                          if (isButtonEnabled) {
-                            e.currentTarget.style.transform = 'scale(1.05)';
-                            e.currentTarget.style.boxShadow = '0 3px 8px rgba(0, 0, 0, 0.3)';
-                          }
-                        }}
-                        onMouseOut={(e) => {
-                          if (isButtonEnabled) {
-                            e.currentTarget.style.transform = 'scale(1)';
-                            e.currentTarget.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.2)';
-                          }
-                        }}
-                        title={
-                          !isButtonEnabled
-                            ? "Enter asset values to generate daily data"
-                            : isExpanded
-                            ? "Hide daily values"
-                            : "Show daily values"
-                        }
-                      >
-                        {isExpanded ? 'Hide Daily' : 'Show Daily'}
-                      </button>
+                      {snapshot.zakatStatus === 'Did not reach Nesab' ? 'NO NESAB' : snapshot.zakatStatus}{yellowHighlightRows.has(originalIndex) ? ' (12 months!)' : ''}
                     </td>
                   </tr>
 
@@ -318,10 +294,7 @@ export default function HistoryTracker({
                           ${dailySnapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
                         <td style={{ padding: '10px', textAlign: 'left', color: dailyStatusColor, fontSize: '13px' }}>
-                          {dailySnapshot.zakatStatus}
-                        </td>
-                        <td style={{ padding: '10px', textAlign: 'center' }}>
-                          {/* Empty cell for daily rows */}
+                          {dailySnapshot.zakatStatus === 'Did not reach Nesab' ? 'NO NESAB' : dailySnapshot.zakatStatus}
                         </td>
                       </tr>
                     );
