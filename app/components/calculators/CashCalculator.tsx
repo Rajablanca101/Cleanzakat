@@ -34,26 +34,35 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   const [nextLoanId, setNextLoanId] = useState(2);
   const [fees, setFees] = useState<number>(0);
   const [feeOption, setFeeOption] = useState<'subtract' | 'no-subtract'>('subtract');
+  const [noCashGlobal, setNoCashGlobal] = useState(false);
+  const [noLoanGlobal, setNoLoanGlobal] = useState(false);
 
   useEffect(() => {
     // Cash fields are required - check if any cash entry has empty date or no valid number amount
-    // Exclude entries marked as "No cash"
-    const activeCashEntries = cashEntries.filter(entry => !entry.noCash);
-    const hasEmptyCashDate = activeCashEntries.some(entry => !entry.date || entry.date.trim() === '');
-    const hasEmptyCashAmount = activeCashEntries.some(entry => 
-      entry.amount === '' || entry.amount === null || entry.amount === undefined || 
-      (!entry.amount && entry.amount !== 0)
-    );
+    // Exclude if "No cash" global option is selected
+    let hasEmptyCashDate = false;
+    let hasEmptyCashAmount = false;
+    
+    if (!noCashGlobal) {
+      hasEmptyCashDate = cashEntries.some(entry => !entry.date || entry.date.trim() === '');
+      hasEmptyCashAmount = cashEntries.some(entry => 
+        entry.amount === '' || entry.amount === null || entry.amount === undefined || 
+        (!entry.amount && entry.amount !== 0)
+      );
+    }
     
     // Loan fields are optional - only validate if they have values
-    // Exclude entries marked as "No loan"
-    const activeLoanEntries = loanEntries.filter(entry => !entry.noLoan);
-    const hasIncompleteLoanEntries = activeLoanEntries.some(entry => {
-      const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
-      const hasDate = entry.date && entry.date.trim() !== '';
-      // If either amount or date is filled, both must be filled
-      return (hasAmount && !hasDate) || (!hasAmount && hasDate);
-    });
+    // Exclude if "No loan" global option is selected
+    let hasIncompleteLoanEntries = false;
+    
+    if (!noLoanGlobal) {
+      hasIncompleteLoanEntries = loanEntries.some(entry => {
+        const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
+        const hasDate = entry.date && entry.date.trim() !== '';
+        // If either amount or date is filled, both must be filled
+        return (hasAmount && !hasDate) || (!hasAmount && hasDate);
+      });
+    }
     
     // Check if fees field is required but empty
     const isFeesRequired = feeOption === 'no-subtract';
@@ -75,14 +84,12 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     }
     
     // All required fields are filled - calculate normally
-    // Only include active cash entries (not marked as "No cash")
-    const totalCash = cashEntries
-      .filter(entry => !entry.noCash)
+    // Only include cash if not globally disabled
+    const totalCash = noCashGlobal ? 0 : cashEntries
       .reduce((sum, entry) => sum + (typeof entry.amount === 'number' ? entry.amount : 0), 0);
     
-    // Only include loan entries that have both amount and date filled and are not marked as "No loan"
-    const validLoanEntries = loanEntries.filter(entry => {
-      if (entry.noLoan) return false;
+    // Only include loan entries if not globally disabled
+    const validLoanEntries = noLoanGlobal ? [] : loanEntries.filter(entry => {
       const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
       const hasDate = entry.date && entry.date.trim() !== '';
       return hasAmount && hasDate;
@@ -153,37 +160,42 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   };
 
   // Calculate display totals and check if all required fields are complete
-  // Exclude entries marked as "No cash"
-  const activeCashEntriesForDisplay = cashEntries.filter(entry => !entry.noCash);
-  const hasEmptyCashDate = activeCashEntriesForDisplay.some(entry => !entry.date || entry.date.trim() === '');
-  const hasEmptyCashAmount = activeCashEntriesForDisplay.some(entry => 
-    entry.amount === '' || entry.amount === null || entry.amount === undefined || 
-    (!entry.amount && entry.amount !== 0)
-  );
+  // Use global state instead of individual entry state
+  let hasEmptyCashDateDisplay = false;
+  let hasEmptyCashAmountDisplay = false;
+  
+  if (!noCashGlobal) {
+    hasEmptyCashDateDisplay = cashEntries.some(entry => !entry.date || entry.date.trim() === '');
+    hasEmptyCashAmountDisplay = cashEntries.some(entry => 
+      entry.amount === '' || entry.amount === null || entry.amount === undefined || 
+      (!entry.amount && entry.amount !== 0)
+    );
+  }
   
   // Loan fields are optional - only validate if they have values
-  // Exclude entries marked as "No loan"
-  const activeLoanEntriesForDisplay = loanEntries.filter(entry => !entry.noLoan);
-  const hasIncompleteLoanEntries = activeLoanEntriesForDisplay.some(entry => {
-    const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
-    const hasDate = entry.date && entry.date.trim() !== '';
-    // If either amount or date is filled, both must be filled
-    return (hasAmount && !hasDate) || (!hasAmount && hasDate);
-  });
+  // Use global state instead of individual entry state
+  let hasIncompleteLoanEntriesDisplay = false;
+  
+  if (!noLoanGlobal) {
+    hasIncompleteLoanEntriesDisplay = loanEntries.some(entry => {
+      const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
+      const hasDate = entry.date && entry.date.trim() !== '';
+      // If either amount or date is filled, both must be filled
+      return (hasAmount && !hasDate) || (!hasAmount && hasDate);
+    });
+  }
   
   const isFeesRequired = feeOption === 'no-subtract';
   const hasEmptyFees = isFeesRequired && (!fees || fees === 0);
-  const allFieldsComplete = !hasEmptyCashDate && !hasEmptyCashAmount && !hasIncompleteLoanEntries && !hasEmptyFees;
+  const allFieldsComplete = !hasEmptyCashDateDisplay && !hasEmptyCashAmountDisplay && !hasIncompleteLoanEntriesDisplay && !hasEmptyFees;
   
   let total = 0;
   if (allFieldsComplete) {
-    const totalCash = cashEntries
-      .filter(entry => !entry.noCash)
+    const totalCash = noCashGlobal ? 0 : cashEntries
       .reduce((sum, entry) => sum + (typeof entry.amount === 'number' ? entry.amount : 0), 0);
     
-    // Only include loan entries that have both amount and date filled and are not marked as "No loan"
-    const validLoanEntries = loanEntries.filter(entry => {
-      if (entry.noLoan) return false;
+    // Only include loan entries if not globally disabled
+    const validLoanEntries = noLoanGlobal ? [] : loanEntries.filter(entry => {
       const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
       const hasDate = entry.date && entry.date.trim() !== '';
       return hasAmount && hasDate;
@@ -209,30 +221,35 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             <div className="label" style={{ fontSize: '11px', marginBottom: '4px', textAlign: 'left', color: '#666' }}>
               Cash in Bank
             </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="cashGlobalOption"
+                  checked={!noCashGlobal}
+                  onChange={() => setNoCashGlobal(false)}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>Has cash</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="cashGlobalOption"
+                  checked={noCashGlobal}
+                  onChange={() => {
+                    setNoCashGlobal(true);
+                    // Keep only one entry and clear it when "No cash" is selected
+                    setCashEntries([{ id: 1, amount: '', date: '', noCash: false }]);
+                    setNextCashId(2);
+                  }}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>No cash</span>
+              </label>
+            </div>
             {cashEntries.map((entry, index) => (
               <div key={entry.id} style={{ marginBottom: index < cashEntries.length - 1 ? '8px' : '0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name={`cashOption-${entry.id}`}
-                      checked={!entry.noCash}
-                      onChange={() => updateCashEntry(entry.id, 'noCash', false)}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>Has cash</span>
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name={`cashOption-${entry.id}`}
-                      checked={entry.noCash}
-                      onChange={() => updateCashEntry(entry.id, 'noCash', true)}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>No cash</span>
-                  </label>
-                </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <div style={{ position: 'relative', flex: 1 }}>
                     <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
@@ -250,10 +267,10 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       placeholder="Amount"
                       step="any"
                       min="0"
-                      disabled={entry.noCash}
+                      disabled={noCashGlobal}
                       style={{ 
-                        opacity: entry.noCash ? 0.5 : 1,
-                        backgroundColor: entry.noCash ? '#f5f5f5' : 'white'
+                        opacity: noCashGlobal ? 0.5 : 1,
+                        backgroundColor: noCashGlobal ? '#f5f5f5' : 'white'
                       }}
                     />
                   </div>
@@ -264,13 +281,13 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       onChange={(e) => updateCashEntry(entry.id, 'date', e.target.value)}
                       onClick={(e) => e.currentTarget.showPicker?.()}
                       required
-                      disabled={entry.noCash}
+                      disabled={noCashGlobal}
                       style={{
                         width: '100%',
-                        cursor: entry.noCash ? 'not-allowed' : 'pointer',
+                        cursor: noCashGlobal ? 'not-allowed' : 'pointer',
                         padding: '8px 12px',
-                        opacity: entry.noCash ? 0.5 : 1,
-                        backgroundColor: entry.noCash ? '#f5f5f5' : 'white'
+                        opacity: noCashGlobal ? 0.5 : 1,
+                        backgroundColor: noCashGlobal ? '#f5f5f5' : 'white'
                       }}
                     />
                   </div>
@@ -335,30 +352,35 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             <div className="label" style={{ fontSize: '11px', marginBottom: '4px', textAlign: 'left', color: '#666' }}>
               Credit Card Loans
             </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="loanGlobalOption"
+                  checked={!noLoanGlobal}
+                  onChange={() => setNoLoanGlobal(false)}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>Has loan</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="loanGlobalOption"
+                  checked={noLoanGlobal}
+                  onChange={() => {
+                    setNoLoanGlobal(true);
+                    // Keep only one entry and clear it when "No loan" is selected
+                    setLoanEntries([{ id: 1, amount: '', date: '', noLoan: false }]);
+                    setNextLoanId(2);
+                  }}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>No loan</span>
+              </label>
+            </div>
             {loanEntries.map((entry, index) => (
               <div key={entry.id} style={{ marginBottom: index < loanEntries.length - 1 ? '8px' : '0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name={`loanOption-${entry.id}`}
-                      checked={!entry.noLoan}
-                      onChange={() => updateLoanEntry(entry.id, 'noLoan', false)}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>Has loan</span>
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name={`loanOption-${entry.id}`}
-                      checked={entry.noLoan}
-                      onChange={() => updateLoanEntry(entry.id, 'noLoan', true)}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>No loan</span>
-                  </label>
-                </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <div style={{ position: 'relative', flex: 1 }}>
                     <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
@@ -376,10 +398,10 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       placeholder="Amount"
                       step="any"
                       min="0"
-                      disabled={entry.noLoan}
+                      disabled={noLoanGlobal}
                       style={{ 
-                        opacity: entry.noLoan ? 0.5 : 1,
-                        backgroundColor: entry.noLoan ? '#f5f5f5' : 'white'
+                        opacity: noLoanGlobal ? 0.5 : 1,
+                        backgroundColor: noLoanGlobal ? '#f5f5f5' : 'white'
                       }}
                     />
                   </div>
@@ -390,13 +412,13 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       onChange={(e) => updateLoanEntry(entry.id, 'date', e.target.value)}
                       onClick={(e) => e.currentTarget.showPicker?.()}
                       required
-                      disabled={entry.noLoan}
+                      disabled={noLoanGlobal}
                       style={{
                         width: '100%',
-                        cursor: entry.noLoan ? 'not-allowed' : 'pointer',
+                        cursor: noLoanGlobal ? 'not-allowed' : 'pointer',
                         padding: '8px 12px',
-                        opacity: entry.noLoan ? 0.5 : 1,
-                        backgroundColor: entry.noLoan ? '#f5f5f5' : 'white'
+                        opacity: noLoanGlobal ? 0.5 : 1,
+                        backgroundColor: noLoanGlobal ? '#f5f5f5' : 'white'
                       }}
                     />
                   </div>

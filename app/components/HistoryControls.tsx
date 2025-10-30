@@ -23,6 +23,7 @@ interface HistoryControlsProps {
   realEstateTotal: number;
   fundTotal: number;
   stockTotal: number;
+  grandTotal: number;
 }
 
 export default function HistoryControls({
@@ -35,7 +36,8 @@ export default function HistoryControls({
   jewelryTotal,
   realEstateTotal,
   fundTotal,
-  stockTotal
+  stockTotal,
+  grandTotal
 }: HistoryControlsProps) {
   const handleGenerate24MonthHistory = () => {
     if (cryptoEntries.length === 0 && cashTotal === 0 && jewelryTotal === 0 &&
@@ -59,6 +61,11 @@ export default function HistoryControls({
 
     saveHistoryToLocalStorage(history);
 
+    // Show the history table
+    if ((window as any).showHistoryTable) {
+      (window as any).showHistoryTable();
+    }
+
     // Refresh the history tracker
     if ((window as any).refreshHistoryTracker) {
       (window as any).refreshHistoryTracker();
@@ -66,6 +73,11 @@ export default function HistoryControls({
 
     // History generated successfully - no alert needed
   };
+
+  // Don't render the button if grand total is 0
+  if (grandTotal === 0) {
+    return null;
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '40px' }}>

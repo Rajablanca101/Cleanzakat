@@ -102,6 +102,7 @@ export default function Home() {
             realEstateTotal={realEstateTotal}
             fundTotal={fundTotal}
             stockTotal={stockTotal}
+            grandTotal={grandTotal}
           />
         </div>
       </div>
@@ -118,6 +119,7 @@ export default function Home() {
         realEstateTotal={realEstateTotal}
         fundTotal={fundTotal}
         stockTotal={stockTotal}
+        grandTotal={grandTotal}
       />
     </div>
   );

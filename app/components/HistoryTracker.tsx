@@ -22,6 +22,7 @@ interface HistoryTrackerProps {
   realEstateTotal: number;
   fundTotal: number;
   stockTotal: number;
+  grandTotal: number;
 }
 
 export default function HistoryTracker({
@@ -34,28 +35,39 @@ export default function HistoryTracker({
   jewelryTotal,
   realEstateTotal,
   fundTotal,
-  stockTotal
+  stockTotal,
+  grandTotal
 }: HistoryTrackerProps) {
   const [history, setHistory] = useState<ZakatSnapshot[]>([]);
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
+  const [showTable, setShowTable] = useState(false);
 
   useEffect(() => {
     // Load history from localStorage on mount
     const savedHistory = loadHistoryFromLocalStorage();
     setHistory(savedHistory);
+    // Don't automatically show table on mount - only show when button is clicked
   }, []);
 
   // Refresh the history when localStorage changes
   const refreshHistory = () => {
     const savedHistory = loadHistoryFromLocalStorage();
     setHistory(savedHistory);
+    // Don't automatically show table when refreshing - only show when explicitly requested
   };
 
-  // Expose refresh function globally so it can be called from other components
+  // Function to show the table
+  const showHistoryTable = () => {
+    setShowTable(true);
+  };
+
+  // Expose refresh and show functions globally so they can be called from other components
   useEffect(() => {
     (window as any).refreshHistoryTracker = refreshHistory;
+    (window as any).showHistoryTable = showHistoryTable;
     return () => {
       delete (window as any).refreshHistoryTracker;
+      delete (window as any).showHistoryTable;
     };
   }, []);
 
@@ -135,19 +147,8 @@ export default function HistoryTracker({
     setExpandedMonth(monthKey);
   };
 
-  if (history.length === 0) {
-    return (
-      <div id="historySection" style={{ marginTop: '40px', width: '70%', marginLeft: 'auto', marginRight: 'auto', marginBottom: '40px' }}>
-        <h3 style={{ color: 'white', textAlign: 'center', marginBottom: '20px', fontSize: '20px' }}>
-          Asset Tracking History
-        </h3>
-        <div style={{ background: 'rgba(255, 255, 255, 0.95)', borderRadius: '15px', padding: '20px', boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)' }}>
-          <p style={{ textAlign: 'center', color: '#666' }}>
-            No saved history yet. Click &quot;Generate 24-Month History&quot; to start tracking.
-          </p>
-        </div>
-      </div>
-    );
+  if (!showTable || grandTotal === 0) {
+    return null;
   }
 
   // Filter to only show monthly entries (1st of each month) and deduplicate
@@ -266,7 +267,7 @@ export default function HistoryTracker({
                       ${snapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px', textAlign: 'left', color: statusColor, fontWeight: 'bold' }}>
-                      {snapshot.zakatStatus === 'Did not reach Nesab' ? 'NO NESAB' : snapshot.zakatStatus}{yellowHighlightRows.has(originalIndex) ? ' (12 months!)' : ''}
+                      {snapshot.zakatStatus === 'Did not reach Nesab' ? 'NO NESAB' : 'NESAB REACHED'}{yellowHighlightRows.has(originalIndex) ? ' (12 months!)' : ''}
                     </td>
                   </tr>
 
@@ -294,7 +295,7 @@ export default function HistoryTracker({
                           ${dailySnapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
                         <td style={{ padding: '10px', textAlign: 'left', color: dailyStatusColor, fontSize: '13px' }}>
-                          {dailySnapshot.zakatStatus === 'Did not reach Nesab' ? 'NO NESAB' : dailySnapshot.zakatStatus}
+                          {dailySnapshot.zakatStatus === 'Did not reach Nesab' ? 'NO NESAB' : 'NESAB REACHED'}
                         </td>
                       </tr>
                     );
