@@ -46,7 +46,8 @@ export default function HistoryControls({
       jewelryTotal,
       realEstateTotal,
       fundTotal,
-      stockTotal
+      stockTotal,
+      cashEntries
     );
 
     saveHistoryToLocalStorage(history);

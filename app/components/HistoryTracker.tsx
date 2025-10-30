@@ -89,7 +89,8 @@ export default function HistoryTracker({
       jewelryTotal,
       realEstateTotal,
       fundTotal,
-      stockTotal
+      stockTotal,
+      cashEntries
     );
 
     // Load existing history and merge with new daily data

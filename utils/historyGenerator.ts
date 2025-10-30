@@ -4,39 +4,70 @@ interface CryptoEntryWithPrice extends CryptoEntry {
   currentPrice: number;
 }
 
+interface CashEntry {
+  id: number;
+  amount: number;
+  date: string;
+}
+
 export function generate24MonthHistory(
   cashTotal: number,
   cryptoEntries: CryptoEntryWithPrice[],
   jewelryTotal: number,
   realEstateTotal: number,
   fundTotal: number,
-  stockTotal: number
+  stockTotal: number,
+  cashEntries?: CashEntry[]
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
   const baseGoldPricePerGram = GOLD_PRICE_PER_GRAM;
 
-  // Generate 24 months (2 years) of historical data
-  for (let i = 23; i >= 0; i--) {
+  // Find the earliest cash date if cash entries are provided
+  let startDate = new Date(currentDate);
+  startDate.setMonth(currentDate.getMonth() - 23); // Default to 24 months ago
+
+  if (cashEntries && cashEntries.length > 0) {
+    // Filter out cash entries without dates and find the earliest date
+    const cashDates = cashEntries
+      .filter(entry => entry.date && entry.amount > 0)
+      .map(entry => new Date(entry.date));
+    
+    if (cashDates.length > 0) {
+      const earliestCashDate = new Date(Math.min(...cashDates.map(date => date.getTime())));
+      // Use the earliest cash date as the start date
+      startDate = earliestCashDate;
+    }
+  }
+
+  // Calculate how many months from the start date to now
+  const monthsFromStart = (currentDate.getFullYear() - startDate.getFullYear()) * 12 + 
+                         (currentDate.getMonth() - startDate.getMonth());
+  
+  // Generate history from the start date to current date
+  for (let i = monthsFromStart; i >= 0; i--) {
     const historicalDate = new Date(currentDate);
     historicalDate.setMonth(currentDate.getMonth() - i);
     historicalDate.setDate(1); // Set to 1st of the month
     historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
 
-    const monthsAgo = 23 - i;
+    const monthsAgo = monthsFromStart - i;
 
     // Fixed multipliers for each month (no random variation)
+    // Calculate multipliers based on the actual time range
+    const progressRatio = monthsFromStart > 0 ? monthsAgo / monthsFromStart : 0;
+    
     // Gold price: steady increase from 70% to 100% of current
-    const goldMultiplier = 0.7 + (monthsAgo * 0.013);
+    const goldMultiplier = 0.7 + (progressRatio * 0.3);
 
     // Dogecoin: from 25% to 100% of current price
-    const dogeMultiplier = 0.25 + (monthsAgo * 0.031);
+    const dogeMultiplier = 0.25 + (progressRatio * 0.75);
 
     // Bitcoin: from 17.5% to 100% of current price
-    const btcMultiplier = 0.175 + (monthsAgo * 0.034);
+    const btcMultiplier = 0.175 + (progressRatio * 0.825);
 
     // Ethereum: similar to Bitcoin but slightly different pattern
-    const ethMultiplier = 0.16 + (monthsAgo * 0.035);
+    const ethMultiplier = 0.16 + (progressRatio * 0.84);
 
     // Calculate historical gold price (fixed for each date)
     const historicalGoldPricePerGram = baseGoldPricePerGram * goldMultiplier;
@@ -71,12 +102,19 @@ export function generate24MonthHistory(
       });
     });
 
-    // Other assets with fixed historical appreciation rates
+    // Other assets with appreciation rates based on actual time range
     const cashHistorical = cashTotal; // Cash stays constant
-    const jewelryHistorical = jewelryTotal * (0.95 + monthsAgo * 0.002); // Fixed 0.2% monthly appreciation
-    const realEstateHistorical = realEstateTotal * (0.85 + monthsAgo * 0.006); // Fixed 0.6% monthly appreciation
-    const fundHistorical = fundTotal * (0.75 + monthsAgo * 0.010); // Fixed 1% monthly growth
-    const stockHistorical = stockTotal * (0.60 + monthsAgo * 0.017); // Fixed 1.7% monthly growth
+    
+    // Calculate appreciation based on the actual time elapsed
+    const jewelryMultiplier = monthsFromStart > 0 ? (0.95 + progressRatio * 0.05) : 1;
+    const realEstateMultiplier = monthsFromStart > 0 ? (0.85 + progressRatio * 0.15) : 1;
+    const fundMultiplier = monthsFromStart > 0 ? (0.75 + progressRatio * 0.25) : 1;
+    const stockMultiplier = monthsFromStart > 0 ? (0.60 + progressRatio * 0.40) : 1;
+    
+    const jewelryHistorical = jewelryTotal * jewelryMultiplier;
+    const realEstateHistorical = realEstateTotal * realEstateMultiplier;
+    const fundHistorical = fundTotal * fundMultiplier;
+    const stockHistorical = stockTotal * stockMultiplier;
 
     const historicalGrandTotal = cashHistorical + historicalCryptoTotal + jewelryHistorical +
                                 realEstateHistorical + fundHistorical + stockHistorical;
@@ -153,11 +191,24 @@ export function generateMonthlyDailyValues(
   jewelryTotal: number,
   realEstateTotal: number,
   fundTotal: number,
-  stockTotal: number
+  stockTotal: number,
+  cashEntries?: CashEntry[]
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
   const baseGoldPricePerGram = GOLD_PRICE_PER_GRAM;
+
+  // Find the earliest cash date if cash entries are provided
+  let earliestCashDate: Date | null = null;
+  if (cashEntries && cashEntries.length > 0) {
+    const cashDates = cashEntries
+      .filter(entry => entry.date && entry.amount > 0)
+      .map(entry => new Date(entry.date));
+    
+    if (cashDates.length > 0) {
+      earliestCashDate = new Date(Math.min(...cashDates.map(date => date.getTime())));
+    }
+  }
 
   // Calculate how many months ago this was
   const selectedDate = new Date(year, month - 1, 1);
@@ -170,6 +221,12 @@ export function generateMonthlyDailyValues(
   // Generate daily values for the selected month
   for (let day = 1; day <= daysInMonth; day++) {
     const historicalDate = new Date(year, month - 1, day);
+    
+    // Skip days before the earliest cash date
+    if (earliestCashDate && historicalDate < earliestCashDate) {
+      continue;
+    }
+    
     historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
 
     // Calculate multipliers based on how many months ago
