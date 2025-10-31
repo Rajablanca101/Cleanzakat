@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import DatePicker from '../DatePicker';
 
 interface InvestmentFundCalculatorProps {
   onTotalChange: (total: number) => void;
@@ -83,8 +84,8 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
 
   return (
     <div className="labeled-box">
-      <div className="calculator-box">
-        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1e90ff', textTransform: 'uppercase', marginBottom: '10%' }}>
+      <div className="calculator-box" style={{ borderRadius: '12px' }}>
+        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1773cc', textTransform: 'uppercase', marginBottom: '10%' }}>
           Investment Funds
         </div>
         <div style={{ position: 'absolute', top: '32px', left: '5%', fontSize: '9px', color: '#333', fontWeight: 'bold' }}>
@@ -94,7 +95,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '5%' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="fundGlobalOption"
@@ -110,7 +111,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                 />
                 <span>I do not have</span>
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="fundGlobalOption"
@@ -125,7 +126,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
             {!noFundGlobal && (
               <>
                 <div style={{ margin: '10px 0 15px 0' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="fundOption"
@@ -136,7 +137,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                     />
                     <span>You voluntarily signed up for the fund</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="fundOption"
@@ -147,7 +148,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                     />
                     <span>You can access it by completing some paperwork, such as showing hardship, but you can still withdraw it if you choose</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="fundOption"
@@ -163,16 +164,16 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                 {showInputs && (
                   <>
                     <div style={{ margin: '10px 0' }}>
-                      <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
+                      <div className="label" style={{ fontSize: '13.2px', marginBottom: '8px', textAlign: 'left', color: '#525252' }}>
                         Investment Funds value as if you would cash it out today
                       </div>
                       <div style={{ position: 'relative' }}>
-                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
+                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
                           type="number"
                           value={fundValue || ''}
                           onChange={(e) => setFundValue(parseFloat(e.target.value) || 0)}
-                          placeholder="Enter value if cashed out today"
+                          placeholder="Value if cashed out today"
                           step="any"
                           min="0"
                         />
@@ -180,16 +181,16 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                     </div>
 
                     <div style={{ margin: '10px 0' }}>
-                      <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
+                      <div className="label" style={{ fontSize: '13.2px', marginBottom: '8px', textAlign: 'left', color: '#525252' }}>
                         Fees, Tax, and Penalties as if you would cash it today
                       </div>
                       <div style={{ position: 'relative' }}>
-                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
+                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
                           type="number"
                           value={fees || ''}
                           onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
-                          placeholder="Enter fees and taxes if cashed today"
+                          placeholder="Fees and taxes if cashed today"
                           step="any"
                           min="0"
                         />
@@ -208,8 +209,8 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
               </span>
             ) : (
               <>
-                <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#666' }}>Total: </span>
-                <span style={{ color: total < 0 ? '#ff0000' : '#1e90ff' }}>
+                <span style={{ fontSize: '16.8px', fontWeight: 'normal', color: '#525252' }}>Total: </span>
+                <span style={{ color: total < 0 ? '#ff0000' : '#006400' }}>
                   ${(allFieldsComplete && !noFundGlobal) ? total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '0.00'}
                 </span>
               </>

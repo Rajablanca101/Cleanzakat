@@ -67,7 +67,7 @@ export default function Home() {
             />
           </div>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-            <CryptoCalculator onTotalChange={setCryptoTotal} onEntriesChange={setCryptoEntries} onFeesChange={setCryptoFees} onValidationChange={setIsCryptoValid} />
+            <RealEstateCalculator onTotalChange={setRealEstateTotal} onValidationChange={setIsRealEstateValid} />
           </div>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
             <JewelryCalculator onTotalChange={setJewelryTotal} onValidationChange={setIsJewelryValid} />
@@ -78,7 +78,7 @@ export default function Home() {
       {/* Second Row of Calculators */}
       <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'stretch', marginTop: '20px' }}>
         <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
-          <RealEstateCalculator onTotalChange={setRealEstateTotal} onValidationChange={setIsRealEstateValid} />
+          <CryptoCalculator onTotalChange={setCryptoTotal} onEntriesChange={setCryptoEntries} onFeesChange={setCryptoFees} onValidationChange={setIsCryptoValid} />
         </div>
         <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
           <InvestmentFundCalculator onTotalChange={setFundTotal} onValidationChange={setIsFundValid} />

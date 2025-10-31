@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import DatePicker from '../DatePicker';
 
 interface StockCalculatorProps {
   onTotalChange: (total: number) => void;
@@ -83,13 +84,13 @@ export default function StockCalculator({ onTotalChange, onValidationChange }: S
 
   return (
     <div className="labeled-box">
-      <div className="calculator-box">
-        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1e90ff', textTransform: 'uppercase', marginBottom: '10%' }}>
+      <div className="calculator-box" style={{ borderRadius: '12px' }}>
+        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1773cc', textTransform: 'uppercase', marginBottom: '10%' }}>
           Stock Exchange
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', paddingTop: '5%' }}>
-          <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
             <input
               type="radio"
               name="stockGlobalOption"
@@ -105,7 +106,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange }: S
             />
             <span>I do not own stock</span>
           </label>
-          <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
             <input
               type="radio"
               name="stockGlobalOption"
@@ -119,7 +120,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange }: S
 
         {!noStockGlobal && (
           <div style={{ margin: '10px 0 15px 0' }}>
-            <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
               <input
                 type="radio"
                 name="stockOption"
@@ -130,7 +131,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange }: S
               />
               <span>Daily trade: You buy and sell whenever you feel the price is right</span>
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
               <input
                 type="radio"
                 name="stockOption"
@@ -148,16 +149,16 @@ export default function StockCalculator({ onTotalChange, onValidationChange }: S
           {showInputs && !noStockGlobal && (
             <>
               <div style={{ margin: '10px 0' }}>
-                <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
+                <div className="label" style={{ fontSize: '13.2px', marginBottom: '8px', textAlign: 'left', color: '#525252' }}>
                   Stock Value as of today
                 </div>
                 <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
+                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                   <input
                     type="number"
                     value={stockValue || ''}
                     onChange={(e) => setStockValue(parseFloat(e.target.value) || 0)}
-                    placeholder="Enter stock value as of today"
+                    placeholder="Stock value as of today"
                     step="any"
                     min="0"
                   />
@@ -165,16 +166,16 @@ export default function StockCalculator({ onTotalChange, onValidationChange }: S
               </div>
 
               <div style={{ margin: '10px 0' }}>
-                <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
+                <div className="label" style={{ fontSize: '13.2px', marginBottom: '8px', textAlign: 'left', color: '#525252' }}>
                   Fees, Tax, and Penalties as if you would sell it today
                 </div>
                 <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
+                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                   <input
                     type="number"
                     value={fees || ''}
                     onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
-                    placeholder="Enter fees and taxes if sold today"
+                    placeholder="Fees and taxes if sold today"
                     step="any"
                     min="0"
                   />
@@ -191,8 +192,8 @@ export default function StockCalculator({ onTotalChange, onValidationChange }: S
             </span>
           ) : (
             <>
-              <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#666' }}>Total: </span>
-              <span style={{ color: total < 0 ? '#ff0000' : '#1e90ff' }}>
+              <span style={{ fontSize: '16.8px', fontWeight: 'normal', color: '#525252' }}>Total: </span>
+              <span style={{ color: total < 0 ? '#ff0000' : '#006400' }}>
                 ${(allFieldsComplete && !noStockGlobal) ? total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '0.00'}
               </span>
             </>

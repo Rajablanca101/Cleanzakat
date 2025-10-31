@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import DatePicker from '../DatePicker';
 import { CRYPTO_OPTIONS, CryptoOption } from '@/types';
 
 interface CryptoCalculatorProps {
@@ -139,15 +140,15 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
 
   return (
     <div className="labeled-box">
-      <div className="calculator-box">
-        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1e90ff', textTransform: 'uppercase', marginBottom: '10%' }}>
-          Crypto
+      <div className="calculator-box" style={{ borderRadius: '12px' }}>
+        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1773cc', textTransform: 'uppercase', marginBottom: '10%' }}>
+          Crypto Currency
         </div>
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '5%' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="cryptoGlobalOption"
@@ -163,7 +164,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                 />
                 <span>Do not have crypto</span>
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="cryptoGlobalOption"
@@ -217,7 +218,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                             type="number"
                             value={entry.amount || ''}
                             onChange={(e) => updateEntry(entry.id, 'amount', parseFloat(e.target.value) || 0)}
-                            placeholder="Enter amount"
+                            placeholder="Amount"
                             step="any"
                             min="0"
                             style={{
@@ -230,19 +231,10 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                           />
                         </div>
                         <div style={{ flex: 1 }}>
-                          <input
-                            type="date"
+                          <DatePicker
                             value={entry.date}
-                            onChange={(e) => updateEntry(entry.id, 'date', e.target.value)}
-                            onClick={(e) => e.currentTarget.showPicker?.()}
-                            style={{
-                              width: '100%',
-                              cursor: 'pointer',
-                              padding: '4px 8px',
-                              fontSize: '13px',
-                              border: '1px solid #e0e0e0',
-                              borderRadius: '5px'
-                            }}
+                            onChange={(date) => updateEntry(entry.id, 'date', date)}
+                            placeholder="Select date"
                           />
                         </div>
                       </div>
@@ -257,8 +249,8 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                             padding: '0',
                             fontSize: '16px',
                             background: 'transparent',
-                            color: '#999',
-                            border: '1px solid #ddd',
+                            color: '#7a7a7a',
+                            border: 'none',
                             borderRadius: '50%',
                             cursor: 'pointer',
                             fontWeight: 'normal',
@@ -282,8 +274,8 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                         padding: '4px 8px',
                         fontSize: '16px',
                         background: 'transparent',
-                        color: '#666',
-                        border: '1px solid #ddd',
+                        color: '#1e90ff',
+                        border: 'none',
                         borderRadius: '50%',
                         cursor: 'pointer',
                         fontWeight: 'normal',
@@ -302,16 +294,16 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                 </div>
 
                 <div style={{ margin: '10px 0', paddingTop: '10px', borderTop: '1px solid #e0e0e0' }}>
-                  <div className="label" style={{ fontSize: '11px', marginBottom: '4px', textAlign: 'left', color: '#666' }}>
+                  <div className="label" style={{ fontSize: '13.2px', marginBottom: '4px', textAlign: 'left', color: '#525252' }}>
                     Fees, Tax, and Penalties
                   </div>
                   <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '13px' }}>$</span>
+                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                     <input
                       type="number"
                       value={fees || ''}
                       onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
-                      placeholder="Enter total fees"
+                      placeholder="Total fees"
                       step="any"
                       min="0"
                       style={{
@@ -328,8 +320,8 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
           <div className="result" style={{ marginTop: '8px', padding: '6px' }}>
             {allFieldsComplete || noCryptoGlobal ? (
               <>
-                <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#666' }}>Total Assets: </span>
-                <span style={{ color: '#1e90ff' }}>${total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
+                <span style={{ fontSize: '16.8px', fontWeight: 'normal', color: '#525252' }}>Total: </span>
+                <span style={{ color: '#006400' }}>${total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
               </>
             ) : (
               <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'maroon' }}>

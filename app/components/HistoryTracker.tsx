@@ -269,7 +269,7 @@ export default function HistoryTracker({
                     <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold', color: '#c92a2a' }}>
                       ${(snapshot.totalLiabilities || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
-                    <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold' }}>
+                    <td style={{ padding: '10px', textAlign: 'left', fontWeight: 'bold', color: '#006400' }}>
                       ${(snapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px', textAlign: 'left' }}>
@@ -297,7 +297,7 @@ export default function HistoryTracker({
                         <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px', color: '#c92a2a' }}>
                           ${(dailySnapshot.totalLiabilities || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
-                        <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px' }}>
+                        <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px', color: '#006400' }}>
                           ${(dailySnapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
                         <td style={{ padding: '10px', textAlign: 'left', fontSize: '13px' }}>

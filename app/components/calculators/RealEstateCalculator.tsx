@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import DatePicker from '../DatePicker';
 
 interface RealEstateCalculatorProps {
   onTotalChange: (total: number) => void;
@@ -9,16 +10,25 @@ interface RealEstateCalculatorProps {
 
 type RealEstateOption = 'family' | 'dependant' | 'hardship' | null;
 
+interface PropertyEntry {
+  id: number;
+  value: number;
+  date: string;
+  fees: number;
+  annualRent: number;
+  annualRentDate: string;
+  rentFees: number;
+  generatesRent: boolean;
+  option: RealEstateOption;
+}
+
 export default function RealEstateCalculator({ onTotalChange, onValidationChange }: RealEstateCalculatorProps) {
-  const [realEstateValue, setRealEstateValue] = useState<number>(0);
-  const [realEstateDate, setRealEstateDate] = useState<string>('');
-  const [fees, setFees] = useState<number>(0);
-  const [annualRent, setAnnualRent] = useState<number>(0);
-  const [annualRentDate, setAnnualRentDate] = useState<string>('');
-  const [rentFees, setRentFees] = useState<number>(0);
-  const [option, setOption] = useState<RealEstateOption>(null);
+  const [propertyEntries, setPropertyEntries] = useState<PropertyEntry[]>([
+    { id: 1, value: 0, date: '', fees: 0, annualRent: 0, annualRentDate: '', rentFees: 0, generatesRent: false, option: null }
+  ]);
+  const [nextPropertyId, setNextPropertyId] = useState(2);
   const [noRealEstateGlobal, setNoRealEstateGlobal] = useState(true);
-  const [generatesRent, setGeneratesRent] = useState(false);
+  const [propertyError, setPropertyError] = useState('');
 
   useEffect(() => {
     // If "do not own real estate" is selected, return 0
@@ -33,134 +43,158 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
     // Check if all required fields are filled
     let allFieldsComplete = true;
 
-    // First check if an option has been selected
-    if (!option) {
+    // Check if all properties have options selected
+    const hasUnselectedOptions = propertyEntries.some(entry => !entry.option);
+    if (hasUnselectedOptions) {
       allFieldsComplete = false;
-    } else if (option === 'hardship') {
-      // Real Estate Value must be populated with a value > 0
-      if (!realEstateValue || realEstateValue === 0) {
-        allFieldsComplete = false;
-      }
-
-      // Date must be populated
-      if (!realEstateDate || realEstateDate.trim() === '') {
-        allFieldsComplete = false;
-      }
-
-      // Penalties, Fees and Taxes must be filled with value > 0
-      if (!fees || fees === 0) {
-        allFieldsComplete = false;
-      }
-
-      // If generates rent is selected, Annual Rent and Rent Fees must be filled
-      if (generatesRent) {
-        if (!annualRent || annualRent === 0) {
-          allFieldsComplete = false;
-        }
-        if (!annualRentDate || annualRentDate.trim() === '') {
-          allFieldsComplete = false;
-        }
-        if (!rentFees || rentFees === 0) {
-          allFieldsComplete = false;
-        }
-      }
-    }
-
-    if (option === 'family' || option === 'dependant') {
-      onTotalChange(0);
-      if (onValidationChange) {
-        onValidationChange(true);
-      }
-    } else if (option === 'hardship') {
-      const netPropertyValue = realEstateValue - fees;
-      // Only include rent values if "generates rent" is selected
-      const netRentValue = generatesRent ? (annualRent - rentFees) : 0;
-      const total = netPropertyValue + netRentValue;
-      onTotalChange(total);
-      if (onValidationChange) {
-        onValidationChange(allFieldsComplete);
-      }
     } else {
-      // No option selected yet
-      onTotalChange(0);
-      if (onValidationChange) {
-        onValidationChange(false);
-      }
+      // Check each hardship property entry for completeness
+      const hardshipEntries = propertyEntries.filter(entry => entry.option === 'hardship');
+      allFieldsComplete = hardshipEntries.every(entry => {
+        // Property Value must be populated with a value > 0
+        if (!entry.value || entry.value === 0) return false;
+
+        // Date must be populated
+        if (!entry.date || entry.date.trim() === '') return false;
+
+        // Penalties, Fees and Taxes must be filled with value > 0
+        if (!entry.fees || entry.fees === 0) return false;
+
+        // If generates rent is selected, Annual Rent and Rent Fees must be filled
+        if (entry.generatesRent) {
+          if (!entry.annualRent || entry.annualRent === 0) return false;
+          if (!entry.annualRentDate || entry.annualRentDate.trim() === '') return false;
+          if (!entry.rentFees || entry.rentFees === 0) return false;
+        }
+
+        return true;
+      });
     }
-  }, [realEstateValue, realEstateDate, fees, annualRent, annualRentDate, rentFees, option, noRealEstateGlobal, generatesRent, onTotalChange, onValidationChange]);
 
-  const showInputs = option === 'hardship';
-  const netPropertyValue = realEstateValue - fees;
-  const netRentValue = generatesRent ? (annualRent - rentFees) : 0;
-  const total = netPropertyValue + netRentValue;
+    // Calculate total only from hardship properties
+    const hardshipEntries = propertyEntries.filter(entry => entry.option === 'hardship');
+    const total = hardshipEntries.reduce((sum, entry) => {
+      const netPropertyValue = entry.value - entry.fees;
+      const netRentValue = entry.generatesRent ? (entry.annualRent - entry.rentFees) : 0;
+      return sum + netPropertyValue + netRentValue;
+    }, 0);
+    
+    onTotalChange(total);
+    if (onValidationChange) {
+      onValidationChange(allFieldsComplete);
+    }
+  }, [propertyEntries, noRealEstateGlobal, onTotalChange, onValidationChange]);
 
-  // Check if all required fields are filled
+  const addPropertyEntry = () => {
+    // Check if all existing hardship property entries have dates filled
+    const hardshipEntries = propertyEntries.filter(entry => entry.option === 'hardship');
+    const hasEmptyDates = hardshipEntries.some(entry => !entry.date || entry.date.trim() === '');
+    if (hasEmptyDates) {
+      setPropertyError('Use the first input first');
+      setTimeout(() => setPropertyError(''), 3000);
+      return;
+    }
+    setPropertyEntries([...propertyEntries, { 
+      id: nextPropertyId, 
+      value: 0, 
+      date: '', 
+      fees: 0, 
+      annualRent: 0, 
+      annualRentDate: '', 
+      rentFees: 0, 
+      generatesRent: false,
+      option: null
+    }]);
+    setNextPropertyId(nextPropertyId + 1);
+  };
+
+  const removePropertyEntry = (id: number) => {
+    if (propertyEntries.length > 1) {
+      setPropertyEntries(propertyEntries.filter(entry => entry.id !== id));
+    }
+  };
+
+  const updatePropertyEntry = (id: number, field: keyof PropertyEntry, value: any) => {
+    setPropertyEntries(propertyEntries.map(entry =>
+      entry.id === id ? { ...entry, [field]: value } : entry
+    ));
+  };
+
+  const updatePropertyOption = (id: number, newOption: RealEstateOption) => {
+    setPropertyEntries(propertyEntries.map(entry =>
+      entry.id === id ? { ...entry, option: newOption, value: 0, date: '', fees: 0, annualRent: 0, annualRentDate: '', rentFees: 0, generatesRent: false } : entry
+    ));
+  };
+
+
+  // Check if all required fields are filled for display
   let allFieldsComplete = true;
 
   if (!noRealEstateGlobal) {
-    // First check if an option has been selected
-    if (!option) {
+    // Check if all properties have options selected
+    const hasUnselectedOptions = propertyEntries.some(entry => !entry.option);
+    if (hasUnselectedOptions) {
       allFieldsComplete = false;
-    } else if (option === 'hardship') {
-      // Real Estate Value must be populated with a value > 0
-      if (!realEstateValue || realEstateValue === 0) {
-        allFieldsComplete = false;
-      }
+    } else {
+      // Check each hardship property entry for completeness
+      const hardshipEntries = propertyEntries.filter(entry => entry.option === 'hardship');
+      allFieldsComplete = hardshipEntries.every(entry => {
+        // Property Value must be populated with a value > 0
+        if (!entry.value || entry.value === 0) return false;
 
-      // Date must be populated
-      if (!realEstateDate || realEstateDate.trim() === '') {
-        allFieldsComplete = false;
-      }
+        // Date must be populated
+        if (!entry.date || entry.date.trim() === '') return false;
 
-      // Penalties, Fees and Taxes must be filled with value > 0
-      if (!fees || fees === 0) {
-        allFieldsComplete = false;
-      }
+        // Penalties, Fees and Taxes must be filled with value > 0
+        if (!entry.fees || entry.fees === 0) return false;
 
-      // If generates rent is selected, Annual Rent and Rent Fees must be filled
-      if (generatesRent) {
-        if (!annualRent || annualRent === 0) {
-          allFieldsComplete = false;
+        // If generates rent is selected, Annual Rent and Rent Fees must be filled
+        if (entry.generatesRent) {
+          if (!entry.annualRent || entry.annualRent === 0) return false;
+          if (!entry.annualRentDate || entry.annualRentDate.trim() === '') return false;
+          if (!entry.rentFees || entry.rentFees === 0) return false;
         }
-        if (!annualRentDate || annualRentDate.trim() === '') {
-          allFieldsComplete = false;
-        }
-        if (!rentFees || rentFees === 0) {
-          allFieldsComplete = false;
-        }
-      }
+
+        return true;
+      });
     }
+  }
+
+  let total = 0;
+  if (allFieldsComplete && !noRealEstateGlobal) {
+    // Calculate total only from hardship properties
+    const hardshipEntries = propertyEntries.filter(entry => entry.option === 'hardship');
+    total = hardshipEntries.reduce((sum, entry) => {
+      const netPropertyValue = entry.value - entry.fees;
+      const netRentValue = entry.generatesRent ? (entry.annualRent - entry.rentFees) : 0;
+      return sum + netPropertyValue + netRentValue;
+    }, 0);
   }
 
   return (
     <div className="labeled-box">
-      <div className="calculator-box">
-        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1e90ff', textTransform: 'uppercase', marginBottom: '10%' }}>
+      <div className="calculator-box" style={{ borderRadius: '12px' }}>
+        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1773cc', textTransform: 'uppercase', marginBottom: '10%' }}>
           Real Estate
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', paddingTop: '5%' }}>
-          <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px', paddingTop: '5%' }}>
+          <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
             <input
               type="radio"
               name="realEstateGlobalOption"
               checked={noRealEstateGlobal}
               onChange={() => {
                 setNoRealEstateGlobal(true);
-                // Reset all fields when "no real estate" is selected
-                setRealEstateValue(0);
-                setRealEstateDate('');
-                setFees(0);
-                setAnnualRent(0);
-                setAnnualRentDate('');
-                setRentFees(0);
-                setOption(null);
+                // Reset all fields when "no property" is selected
+                setPropertyEntries([{ id: 1, value: 0, date: '', fees: 0, annualRent: 0, annualRentDate: '', rentFees: 0, generatesRent: false, option: null }]);
+                setNextPropertyId(2);
               }}
               style={{ marginRight: '4px' }}
             />
-            <span>I do not own real estate</span>
+            <span>I don't own a property</span>
           </label>
-          <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
             <input
               type="radio"
               name="realEstateGlobalOption"
@@ -168,193 +202,313 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
               onChange={() => setNoRealEstateGlobal(false)}
               style={{ marginRight: '4px' }}
             />
-            <span>I own real estate</span>
+            <span>I own a property</span>
           </label>
         </div>
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
-          {!noRealEstateGlobal && (
-            <div style={{ margin: '10px 0 15px 0' }}>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
-                <input
-                  type="radio"
-                  name="investmentOption"
-                  value="family"
-                  checked={option === 'family'}
-                  onChange={() => setOption('family')}
-                  style={{ marginRight: '8px', flexShrink: 0 }}
-                />
-                <span>To live with family</span>
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
-                <input
-                  type="radio"
-                  name="investmentOption"
-                  value="dependant"
-                  checked={option === 'dependant'}
-                  onChange={() => setOption('dependant')}
-                  style={{ marginRight: '8px', flexShrink: 0 }}
-                />
-                <span>Dependant (father, mother, kids)</span>
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
-                <input
-                  type="radio"
-                  name="investmentOption"
-                  value="hardship"
-                  checked={option === 'hardship'}
-                  onChange={() => setOption('hardship')}
-                  style={{ marginRight: '8px', flexShrink: 0 }}
-                />
-                <span>For hardship saving</span>
-              </label>
+          {noRealEstateGlobal && (
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
+              flex: 1,
+              marginTop: '20px'
+            }}>
+              <div style={{ 
+                padding: '20px', 
+                backgroundColor: '#f5f5f5', 
+                borderRadius: '8px', 
+                textAlign: 'center'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
+                  <span style={{ fontSize: '14px', color: '#999999', textTransform: 'uppercase' }}>
+                    YOU DON'T OWE ZAKAT ON THIS
+                  </span>
+                </div>
+              </div>
             </div>
           )}
 
-          {showInputs && !noRealEstateGlobal && (
+          {!noRealEstateGlobal && (
             <>
-              <div style={{ margin: '10px 0', display: 'flex', gap: '10px' }}>
-                <div style={{ flex: 1 }}>
-                  <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
-                    Real Estate Value
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
-                    <input
-                      type="number"
-                      value={realEstateValue || ''}
-                      onChange={(e) => setRealEstateValue(parseFloat(e.target.value) || 0)}
-                      placeholder="Enter real estate value"
-                      step="any"
-                      min="0"
-                    />
-                  </div>
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
-                    Date Acquired
-                  </div>
-                  <input
-                    type="date"
-                    value={realEstateDate}
-                    onChange={(e) => setRealEstateDate(e.target.value)}
-                    onClick={(e) => e.currentTarget.showPicker?.()}
-                    required
-                    style={{
-                      width: '100%',
-                      cursor: 'pointer',
-                      padding: '8px 12px'
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ margin: '10px 0' }}>
-                <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
-                  Penalties, Fees and Taxes
-                </div>
-                <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
-                  <input
-                    type="number"
-                    value={fees || ''}
-                    onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
-                    placeholder="Enter fees and taxes"
-                    step="any"
-                    min="0"
-                  />
-                </div>
-              </div>
-
-              <div style={{ margin: '10px 0', paddingTop: '10px', borderTop: '1px solid #e0e0e0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="rentOption"
-                      checked={generatesRent}
-                      onChange={() => {
-                        setGeneratesRent(true);
-                      }}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>This generates rent</span>
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '11px', color: '#666', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="rentOption"
-                      checked={!generatesRent}
-                      onChange={() => {
-                        setGeneratesRent(false);
-                        // Clear rent fields when "does not generate rent" is selected
-                        setAnnualRent(0);
-                        setAnnualRentDate('');
-                        setRentFees(0);
-                      }}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>Does not generate rent</span>
-                  </label>
-                </div>
-              </div>
-
-              {generatesRent && (
-                <>
-                  <div style={{ margin: '10px 0', display: 'flex', gap: '10px' }}>
-                    <div style={{ flex: 1 }}>
-                      <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
-                        Annual Rent Value
-                      </div>
-                      <div style={{ position: 'relative' }}>
-                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
-                        <input
-                          type="number"
-                          value={annualRent || ''}
-                          onChange={(e) => setAnnualRent(parseFloat(e.target.value) || 0)}
-                          placeholder="Enter annual rent"
-                          step="any"
-                          min="0"
-                        />
-                      </div>
+              {propertyEntries.map((entry, index) => (
+                <div key={entry.id}>
+                  <div style={{ border: '1px solid #666', borderRadius: '8px', padding: '15px', margin: '10px 0', position: 'relative' }}>
+                    <div style={{
+                      position: 'absolute',
+                      top: '-10px',
+                      left: '15px',
+                      backgroundColor: '#f5f4f9',
+                      padding: '0 8px',
+                      fontSize: '12px',
+                      color: '#666',
+                      fontWeight: 'bold'
+                    }}>
+                      Property {index + 1}
                     </div>
-                    <div style={{ flex: 1 }}>
-                      <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
-                        Date Acquired
-                      </div>
-                      <input
-                        type="date"
-                        value={annualRentDate}
-                        onChange={(e) => setAnnualRentDate(e.target.value)}
-                        onClick={(e) => e.currentTarget.showPicker?.()}
-                        required
+                    {propertyEntries.length > 1 && (
+                      <button
+                        onClick={() => removePropertyEntry(entry.id)}
                         style={{
-                          width: '100%',
+                          position: 'absolute',
+                          top: '-12px',
+                          left: '-12px',
+                          padding: '0',
+                          fontSize: '16px',
+                          background: 'white',
+                          color: '#ff0000',
+                          border: '1px solid #666',
+                          borderRadius: '50%',
                           cursor: 'pointer',
-                          padding: '8px 12px'
+                          fontWeight: 'normal',
+                          lineHeight: '1',
+                          flexShrink: 0,
+                          width: '24px',
+                          height: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          zIndex: 1
                         }}
-                      />
-                    </div>
-                  </div>
+                        title="Remove property entry"
+                      >
+                        ×
+                      </button>
+                    )}
+                    <div>
+                      <div style={{ marginBottom: '15px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                          <input
+                            type="radio"
+                            name={`investmentOption-${entry.id}`}
+                            value="family"
+                            checked={entry.option === 'family'}
+                            onChange={() => updatePropertyOption(entry.id, 'family')}
+                            style={{ marginRight: '8px', flexShrink: 0 }}
+                          />
+                          <span>I live in it</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                          <input
+                            type="radio"
+                            name={`investmentOption-${entry.id}`}
+                            value="dependant"
+                            checked={entry.option === 'dependant'}
+                            onChange={() => updatePropertyOption(entry.id, 'dependant')}
+                            style={{ marginRight: '8px', flexShrink: 0 }}
+                          />
+                          <span>My dependents (father, mother, or kids) live in it for free</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                          <input
+                            type="radio"
+                            name={`investmentOption-${entry.id}`}
+                            value="hardship"
+                            checked={entry.option === 'hardship'}
+                            onChange={() => updatePropertyOption(entry.id, 'hardship')}
+                            style={{ marginRight: '8px', flexShrink: 0 }}
+                          />
+                          <span>I own it as an investment for future hardship or savings</span>
+                        </label>
+                      </div>
 
-                  <div style={{ margin: '10px 0' }}>
-                    <div className="label" style={{ fontSize: '11px', marginBottom: '8px', textAlign: 'left', color: '#666' }}>
-                      Penalties, Fees and Taxes
-                    </div>
-                    <div style={{ position: 'relative' }}>
-                      <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#666', fontSize: '14px' }}>$</span>
-                      <input
-                        type="number"
-                        value={rentFees || ''}
-                        onChange={(e) => setRentFees(parseFloat(e.target.value) || 0)}
-                        placeholder="Enter fees and taxes"
-                        step="any"
-                        min="0"
-                      />
+                      {(entry.option === 'family' || entry.option === 'dependant') && (
+                        <div style={{ 
+                          padding: '10px', 
+                          backgroundColor: '#f5f5f5', 
+                          borderRadius: '5px', 
+                          textAlign: 'center', 
+                          marginBottom: '5px' 
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+                            <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
+                            <span style={{ fontSize: '14px', color: '#999999', textTransform: 'uppercase' }}>
+                              YOU DON'T OWE ZAKAT ON THIS
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {entry.option === 'hardship' && (
+                        <>
+                          <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ position: 'relative' }}>
+                                <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                                <input
+                                  type="number"
+                                  value={entry.value || ''}
+                                  onChange={(e) => updatePropertyEntry(entry.id, 'value', parseFloat(e.target.value) || 0)}
+                                  placeholder="Property value"
+                                  step="any"
+                                  min="0"
+                                />
+                              </div>
+                            </div>
+                            <div style={{ flex: 1 }}>
+                              <DatePicker
+                                value={entry.date}
+                                onChange={(date) => updatePropertyEntry(entry.id, 'date', date)}
+                                placeholder="Select date"
+                              />
+                            </div>
+                          </div>
+
+                          <div style={{ marginBottom: '15px' }}>
+                            <div style={{ position: 'relative' }}>
+                              <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                              <input
+                                type="number"
+                                value={entry.fees || ''}
+                                onChange={(e) => updatePropertyEntry(entry.id, 'fees', parseFloat(e.target.value) || 0)}
+                                placeholder="Penalties, Fees and Taxes"
+                                step="any"
+                                min="0"
+                              />
+                            </div>
+                          </div>
+
+                          <div style={{ paddingTop: '15px', paddingBottom: '2px' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '8px' }}>
+                              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
+                                <input
+                                  type="radio"
+                                  name={`rentOption-${entry.id}`}
+                                  checked={!entry.generatesRent}
+                                  onChange={() => {
+                                    const updatedEntries = propertyEntries.map(prop =>
+                                      prop.id === entry.id 
+                                        ? { ...prop, generatesRent: false, annualRent: 0, annualRentDate: '', rentFees: 0 }
+                                        : prop
+                                    );
+                                    setPropertyEntries(updatedEntries);
+                                  }}
+                                  style={{ marginRight: '4px' }}
+                                />
+                                <span>It doesn't generate rent</span>
+                              </label>
+                              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
+                                <input
+                                  type="radio"
+                                  name={`rentOption-${entry.id}`}
+                                  checked={entry.generatesRent}
+                                  onChange={() => {
+                                    const updatedEntries = propertyEntries.map(prop =>
+                                      prop.id === entry.id 
+                                        ? { ...prop, generatesRent: true }
+                                        : prop
+                                    );
+                                    setPropertyEntries(updatedEntries);
+                                  }}
+                                  style={{ marginRight: '4px' }}
+                                />
+                                <span>It generates rent</span>
+                              </label>
+                            </div>
+                          </div>
+
+                          {entry.generatesRent && (
+                            <>
+                              <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
+                                <div style={{ flex: 1 }}>
+                                  <div style={{ position: 'relative' }}>
+                                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                                    <input
+                                      type="number"
+                                      value={entry.annualRent || ''}
+                                      onChange={(e) => updatePropertyEntry(entry.id, 'annualRent', parseFloat(e.target.value) || 0)}
+                                      placeholder="Annual rent"
+                                      step="any"
+                                      min="0"
+                                    />
+                                  </div>
+                                </div>
+                                <div style={{ flex: 1 }}>
+                                  <DatePicker
+                                    value={entry.annualRentDate}
+                                    onChange={(date) => updatePropertyEntry(entry.id, 'annualRentDate', date)}
+                                    placeholder="Select date"
+                                  />
+                                </div>
+                              </div>
+
+                              <div>
+                                <div style={{ position: 'relative' }}>
+                                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                                  <input
+                                    type="number"
+                                    value={entry.rentFees || ''}
+                                    onChange={(e) => updatePropertyEntry(entry.id, 'rentFees', parseFloat(e.target.value) || 0)}
+                                    placeholder="Penalties, Fees and Taxes"
+                                    step="any"
+                                    min="0"
+                                  />
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        </>
+                      )}
                     </div>
                   </div>
-                </>
-              )}
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px', marginBottom: '8px' }}>
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {index === propertyEntries.length - 1 && (entry.option === 'family' || entry.option === 'dependant' || entry.option === 'hardship') && (
+                        <>
+                          <span 
+                            onClick={addPropertyEntry}
+                            style={{ 
+                              fontSize: '13.2px', 
+                              color: '#1e90ff',
+                              cursor: 'pointer',
+                              userSelect: 'none'
+                            }}
+                          >
+                            Add property
+                          </span>
+                          <button
+                            onClick={addPropertyEntry}
+                            style={{
+                              padding: '4px 8px',
+                              fontSize: '16px',
+                              background: 'transparent',
+                              color: '#1e90ff',
+                              border: 'none',
+                              borderRadius: '50%',
+                              cursor: 'pointer',
+                              fontWeight: 'normal',
+                              lineHeight: '1',
+                              width: '24px',
+                              height: '24px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              marginTop: '4px'
+                            }}
+                            title="Add another property entry"
+                          >
+                            +
+                          </button>
+                          {propertyError && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '0',
+                              right: '30px',
+                              fontSize: '11px',
+                              color: '#d32f2f',
+                              whiteSpace: 'nowrap'
+                            }}>
+                              {propertyError}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </>
           )}
         </div>
@@ -366,8 +520,8 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
             </span>
           ) : (
             <>
-              <span style={{ fontSize: '14px', fontWeight: 'normal', color: '#666' }}>Total: </span>
-              <span style={{ color: total < 0 ? '#ff0000' : '#1e90ff' }}>
+              <span style={{ fontSize: '16.8px', fontWeight: 'normal', color: '#525252' }}>Total: </span>
+              <span style={{ color: total < 0 ? '#ff0000' : '#006400' }}>
                 ${(allFieldsComplete && !noRealEstateGlobal) ? total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '0.00'}
               </span>
             </>
