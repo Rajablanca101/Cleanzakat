@@ -341,6 +341,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                                 <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                                 <input
                                   type="number"
+                                  inputMode="decimal"
                                   value={entry.value || ''}
                                   onChange={(e) => updatePropertyEntry(entry.id, 'value', parseFloat(e.target.value) || 0)}
                                   placeholder="Value as of today"
@@ -366,6 +367,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                               <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                               <input
                                 type="number"
+                                inputMode="decimal"
                                 value={entry.fees || ''}
                                 onChange={(e) => updatePropertyEntry(entry.id, 'fees', parseFloat(e.target.value) || 0)}
                                 placeholder="Penalties, Fees and Taxes"
@@ -421,6 +423,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                                   <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                                   <input
                                     type="number"
+                                    inputMode="decimal"
                                     value={entry.monthlyRent || ''}
                                     onChange={(e) => updatePropertyEntry(entry.id, 'monthlyRent', parseFloat(e.target.value) || 0)}
                                     placeholder="Total annual rent - last 12 months"

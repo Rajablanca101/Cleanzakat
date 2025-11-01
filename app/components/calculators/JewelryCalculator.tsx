@@ -229,6 +229,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                           <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                           <input
                             type="number"
+                            inputMode="decimal"
                             value={jewelryValue || ''}
                             onChange={(e) => setJewelryValue(parseFloat(e.target.value) || 0)}
                             placeholder="Value as of today"
@@ -280,6 +281,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                           <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                           <input
                             type="number"
+                            inputMode="decimal"
                             value={taxes || ''}
                             onChange={(e) => setTaxes(parseFloat(e.target.value) || 0)}
                             placeholder="Fees, Tax, and Penalties"

@@ -276,6 +276,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                         <div style={{ flex: 0.6 }}>
                           <input
                             type="number"
+                            inputMode="decimal"
                             value={entry.amount || ''}
                             onChange={(e) => updateEntry(entry.id, 'amount', parseFloat(e.target.value) || 0)}
                             placeholder="Amount"
@@ -314,6 +315,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                             <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                             <input
                               type="number"
+                              inputMode="decimal"
                               value={entry.fees || ''}
                               onChange={(e) => updateEntry(entry.id, 'fees', parseFloat(e.target.value) || 0)}
                               placeholder="Penalties, fees, & taxes"

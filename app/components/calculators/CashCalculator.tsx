@@ -376,6 +376,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
                           type="number"
+                          inputMode="decimal"
                           value={entry.amount || ''}
                           onChange={(e) => {
                             const value = e.target.value;
@@ -544,6 +545,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
                           type="number"
+                          inputMode="decimal"
                           value={entry.amount || ''}
                           onChange={(e) => {
                             const value = e.target.value;
@@ -726,6 +728,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                   <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     value={iOweThemChecked ? (iOweThemAmount || '') : ''}
                     onChange={(e) => setIOweThemAmount(parseFloat(e.target.value) || 0)}
                     placeholder="Amount"
@@ -764,6 +767,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                   <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     value={theyOweMeFirstChecked ? (theyOweMeFirstAmount || '') : ''}
                     onChange={(e) => setTheyOweMeFirstAmount(parseFloat(e.target.value) || 0)}
                     placeholder="Amount"
@@ -803,6 +807,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                   <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     value={theyOweMeSecondChecked ? (theyOweMeSecondAmount || '') : ''}
                     onChange={(e) => setTheyOweMeSecondAmount(parseFloat(e.target.value) || 0)}
                     placeholder="Amount"
@@ -860,6 +865,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                     <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={fees || ''}
                       onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
                       placeholder="As of today"

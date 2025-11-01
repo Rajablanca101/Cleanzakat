@@ -243,6 +243,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                           <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                           <input
                             type="number"
+                            inputMode="decimal"
                             value={fundValue || ''}
                             onChange={(e) => setFundValue(parseFloat(e.target.value) || 0)}
                             placeholder="Fund value"
@@ -281,6 +282,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
                           type="number"
+                          inputMode="decimal"
                           value={fees || ''}
                           onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
                           placeholder="Penalties, fees, & taxes"
