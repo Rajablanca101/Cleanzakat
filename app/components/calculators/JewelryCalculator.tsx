@@ -6,24 +6,26 @@ import DatePicker from '../DatePicker';
 interface JewelryCalculatorProps {
   onTotalChange: (total: number) => void;
   onValidationChange?: (isValid: boolean) => void;
+  onJewelryDataChange?: (value: number, date: string, option: string) => void;
+  onFeesChange?: (fees: number) => void;
 }
 
 type JewelryOption = 'spouse' | 'special' | 'savings' | null;
 
-export default function JewelryCalculator({ onTotalChange, onValidationChange }: JewelryCalculatorProps) {
+export default function JewelryCalculator({ onTotalChange, onValidationChange, onJewelryDataChange, onFeesChange }: JewelryCalculatorProps) {
   const [jewelryValue, setJewelryValue] = useState<number>(0);
   const [jewelryDate, setJewelryDate] = useState<string>('');
   const [taxes, setTaxes] = useState<number>(0);
   const [option, setOption] = useState<JewelryOption>(null);
   const [feeOption, setFeeOption] = useState<'subtract' | 'no-subtract'>('subtract');
-  const [noJewelryGlobal, setNoJewelryGlobal] = useState(true);
+  const [noJewelryGlobal, setNoJewelryGlobal] = useState<boolean | null>(true);
 
   useEffect(() => {
-    // If "do not have jewelry" is selected, return 0
-    if (noJewelryGlobal) {
+    // If no option is selected or "do not have jewelry" is selected, return 0
+    if (noJewelryGlobal === null || noJewelryGlobal === true) {
       onTotalChange(0);
       if (onValidationChange) {
-        onValidationChange(true);
+        onValidationChange(noJewelryGlobal !== null);
       }
       return;
     }
@@ -64,14 +66,25 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange }:
         onValidationChange(allFieldsComplete);
       }
     }
-  }, [jewelryValue, jewelryDate, taxes, option, feeOption, noJewelryGlobal, onTotalChange, onValidationChange]);
+    
+    // Pass jewelry data to parent for 365-day eligibility check
+    if (onJewelryDataChange) {
+      onJewelryDataChange(jewelryValue, jewelryDate, option || '');
+    }
+    
+    // Pass jewelry fees to parent (only when "no-subtract" option is selected and there are taxes)
+    if (onFeesChange) {
+      const jewelryFees = (feeOption === 'no-subtract' && showInputs && noJewelryGlobal === false) ? taxes : 0;
+      onFeesChange(jewelryFees);
+    }
+  }, [jewelryValue, jewelryDate, taxes, option, feeOption, noJewelryGlobal, onTotalChange, onValidationChange, onJewelryDataChange, onFeesChange]);
 
   const showInputs = option === 'savings';
 
   // Check if all required fields are filled
   let hasEmptyFields = false;
 
-  if (showInputs && !noJewelryGlobal) {
+  if (showInputs && noJewelryGlobal === false) {
     // Jewelry value must be populated
     hasEmptyFields = !jewelryValue || jewelryValue === 0;
 
@@ -91,19 +104,19 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange }:
 
   return (
     <div className="labeled-box">
-      <div className="calculator-box" style={{ borderRadius: '12px' }}>
-        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1773cc', textTransform: 'uppercase', marginBottom: '10%' }}>
+      <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
+        <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
           Jewelry
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '5%' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '38px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="jewelryGlobalOption"
-                  checked={noJewelryGlobal}
+                  checked={noJewelryGlobal === true}
                   onChange={() => {
                     setNoJewelryGlobal(true);
                     // Reset all fields when "no jewelry" is selected
@@ -121,7 +134,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange }:
                 <input
                   type="radio"
                   name="jewelryGlobalOption"
-                  checked={!noJewelryGlobal}
+                  checked={noJewelryGlobal === false}
                   onChange={() => setNoJewelryGlobal(false)}
                   style={{ marginRight: '4px' }}
                 />
@@ -130,7 +143,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange }:
             </div>
           </div>
 
-          {noJewelryGlobal && (
+          {noJewelryGlobal === true && (
             <div style={{ 
               display: 'flex', 
               justifyContent: 'center', 
@@ -146,15 +159,15 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange }:
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
                   <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                  <span style={{ fontSize: '14px', color: '#999999', textTransform: 'uppercase' }}>
-                    YOU DON'T OWE ZAKAT ON THIS
+                  <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
+                    NO ZAKAT to calculate
                   </span>
                 </div>
               </div>
             </div>
           )}
 
-          {!noJewelryGlobal && (
+          {noJewelryGlobal === false && (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <div style={{ margin: '10px 0 15px 0', border: '1px solid #666', borderRadius: '8px', padding: '12px' }}>
                   <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
@@ -190,42 +203,44 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange }:
                     />
                     <span>Kept as an investment to sell when needed</span>
                   </label>
-                </div>
 
-                {(option === 'spouse' || option === 'special') && (
-                  <div style={{ 
-                    padding: '10px', 
-                    backgroundColor: '#f5f5f5', 
-                    borderRadius: '5px', 
-                    textAlign: 'center', 
-                    marginBottom: '5px' 
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                      <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                      <span style={{ fontSize: '14px', color: '#999999', textTransform: 'uppercase' }}>
-                        YOU DON'T OWE ZAKAT ON THIS
-                      </span>
+                  {(option === 'spouse' || option === 'special') && (
+                    <div style={{ 
+                      display: 'flex', 
+                      justifyContent: 'center', 
+                      alignItems: 'center', 
+                      marginTop: '15px'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+                        <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
+                        <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
+                          NO ZAKAT to calculate
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 {showInputs && (
                   <>
                     <div style={{ margin: '10px 0', display: 'flex', gap: '10px' }}>
                       <div style={{ flex: 1 }}>
-                        <div style={{ position: 'relative' }}>
+                        <div style={{ position: 'relative', marginTop: '17px' }}>
                           <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                           <input
                             type="number"
                             value={jewelryValue || ''}
                             onChange={(e) => setJewelryValue(parseFloat(e.target.value) || 0)}
-                            placeholder="Jewelry value"
+                            placeholder="Value as of today"
                             step="any"
                             min="0"
                           />
                         </div>
                       </div>
                       <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'right' }}>
+                          Since owned
+                        </div>
                         <DatePicker
                           value={jewelryDate}
                           onChange={(date) => setJewelryDate(date)}
@@ -280,15 +295,19 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange }:
           )}
 
           <div className="result">
-            {showInputs && !allFieldsComplete && !noJewelryGlobal ? (
+            {noJewelryGlobal === null ? (
+            <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'maroon' }}>
+              Please fill out the missing field(s)
+            </span>
+          ) : showInputs && !allFieldsComplete && noJewelryGlobal === false ? (
               <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'maroon' }}>
-                Please fill out all the fields
+                Please fill out the missing field(s)
               </span>
             ) : (
               <>
                 <span style={{ fontSize: '16.8px', fontWeight: 'normal', color: '#525252' }}>Total: </span>
-                <span style={{ color: total < 0 ? '#ff0000' : '#006400' }}>
-                  ${(showInputs && !noJewelryGlobal) ? total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '0.00'}
+                <span style={{ color: '#0066cc' }}>
+                  ${(showInputs && noJewelryGlobal === false) ? total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '0.00'}
                 </span>
               </>
             )}

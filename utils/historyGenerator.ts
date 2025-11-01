@@ -17,6 +17,17 @@ interface LoanEntry {
   date: string;
 }
 
+interface PropertyEntry {
+  value: number;
+  date: string;
+  option: string;
+  fees?: number;
+  monthlyRent?: number;
+  monthlyRentDate?: string;
+  rentFees?: number;
+  generatesRent?: boolean;
+}
+
 export function generate24MonthHistory(
   cashTotal: number,
   cryptoEntries: CryptoEntryWithPrice[],
@@ -28,7 +39,16 @@ export function generate24MonthHistory(
   loanEntries?: LoanEntry[],
   fees?: number,
   feeOption?: 'subtract' | 'no-subtract',
-  cryptoFees?: number
+  cryptoFees?: number,
+  jewelryFees?: number,
+  fundFees?: number,
+  stockFees?: number,
+  realEstateEntries?: PropertyEntry[],
+  jewelryData?: {value: number, date: string, option: string},
+  fundData?: {value: number, date: string, option: string},
+  stockData?: {value: number, date: string, option: string},
+  peopleOweMeTotal?: number,
+  iOweThemTotal?: number
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
@@ -151,17 +171,73 @@ export function generate24MonthHistory(
     // Add crypto fees to liabilities (only for current month)
     const cryptoFeesAsLiability = isCurrentMonth ? (cryptoFees || 0) : 0;
 
-    // Calculate total liabilities (loans + fees if applicable + crypto fees)
-    const totalLiabilities = loanHistorical + feesAsLiability + cryptoFeesAsLiability;
+    // Add jewelry fees to liabilities (only for current month)
+    const jewelryFeesAsLiability = isCurrentMonth ? (jewelryFees || 0) : 0;
+
+    // Add fund and stock fees to liabilities (only for current month)
+    const fundFeesAsLiability = isCurrentMonth ? (fundFees || 0) : 0;
+    const stockFeesAsLiability = isCurrentMonth ? (stockFees || 0) : 0;
+
+    // Calculate total liabilities (loans + fees if applicable + crypto fees + jewelry fees + fund fees + stock fees)
+    const totalLiabilities = loanHistorical + feesAsLiability + cryptoFeesAsLiability + jewelryFeesAsLiability + fundFeesAsLiability + stockFeesAsLiability;
 
     // Calculate net cash (cash minus loans)
     const netCashHistorical = cashHistorical - loanHistorical;
     
-    // Use today's actual values for all assets (no historical appreciation)
-    const jewelryHistorical = jewelryTotal;
-    const realEstateHistorical = realEstateTotal;
-    const fundHistorical = fundTotal;
-    const stockHistorical = stockTotal;
+    // Calculate jewelry value based on acquisition date
+    let jewelryHistorical = 0;
+    if (jewelryData && jewelryData.date && jewelryData.value > 0) {
+      const jewelryDate = new Date(jewelryData.date);
+      if (jewelryDate <= lastDayOfMonth) {
+        jewelryHistorical = jewelryData.value;
+      }
+    }
+
+    // Calculate real estate value based on acquisition dates
+    let realEstateHistorical = 0;
+    if (realEstateEntries && realEstateEntries.length > 0) {
+      realEstateEntries.forEach(entry => {
+        if (entry.date && entry.value > 0 && entry.option === 'hardship') {
+          const propertyDate = new Date(entry.date);
+          if (propertyDate <= lastDayOfMonth) {
+            const netPropertyValue = entry.value - (entry.fees || 0);
+            
+            // Add monthly rent starting from property acquisition date
+            let netRentValue = 0;
+            if (entry.generatesRent && entry.monthlyRent) {
+              // Use property acquisition date as rent start date
+              const propertyAcquisitionMonth = new Date(propertyDate.getFullYear(), propertyDate.getMonth(), 1);
+              const currentHistoricalMonth = new Date(lastDayOfMonth.getFullYear(), lastDayOfMonth.getMonth(), 1);
+              
+              // Only add rent if this historical month is at or after the property acquisition month
+              if (currentHistoricalMonth >= propertyAcquisitionMonth) {
+                netRentValue = entry.monthlyRent || 0;
+              }
+            }
+            
+            realEstateHistorical += netPropertyValue + netRentValue;
+          }
+        }
+      });
+    }
+
+    // Calculate fund value based on acquisition date (only voluntary and paperwork)
+    let fundHistorical = 0;
+    if (fundData && fundData.date && fundData.value > 0 && (fundData.option === 'voluntary' || fundData.option === 'paperwork')) {
+      const fundDate = new Date(fundData.date);
+      if (fundDate <= lastDayOfMonth) {
+        fundHistorical = fundData.value;
+      }
+    }
+
+    // Calculate stock value based on acquisition date (only daily trading)
+    let stockHistorical = 0;
+    if (stockData && stockData.date && stockData.value > 0 && stockData.option === 'daily') {
+      const stockDate = new Date(stockData.date);
+      if (stockDate <= lastDayOfMonth) {
+        stockHistorical = stockData.value;
+      }
+    }
 
     // Calculate total assets (what you own) - use today's values
     const totalAssets = cashHistorical + historicalCryptoTotal + jewelryHistorical +
@@ -246,8 +322,15 @@ export function generate24MonthHistory(
   // Add current crypto fees to liabilities (always included)
   const currentCryptoFeesAsLiability = cryptoFees || 0;
 
-  // Calculate total current liabilities (loans + fees if applicable + crypto fees)
-  const currentTotalLiabilities = currentLoanTotal + currentFeesAsLiability + currentCryptoFeesAsLiability;
+  // Add current jewelry fees to liabilities (always included)
+  const currentJewelryFeesAsLiability = jewelryFees || 0;
+
+  // Add current fund and stock fees to liabilities (always included)
+  const currentFundFeesAsLiability = fundFees || 0;
+  const currentStockFeesAsLiability = stockFees || 0;
+
+  // Calculate total current liabilities (loans + fees if applicable + crypto fees + jewelry fees + fund fees + stock fees)
+  const currentTotalLiabilities = currentLoanTotal + currentFeesAsLiability + currentCryptoFeesAsLiability + currentJewelryFeesAsLiability + currentFundFeesAsLiability + currentStockFeesAsLiability;
 
   // Calculate current crypto total
   // Only include crypto entries where the investment date is on or before the last day of current month
@@ -261,9 +344,64 @@ export function generate24MonthHistory(
     return sum;
   }, 0);
   
+  // Calculate current real estate value based on acquisition dates
+  let currentRealEstateTotal = 0;
+  if (realEstateEntries && realEstateEntries.length > 0) {
+    realEstateEntries.forEach(entry => {
+      if (entry.date && entry.value > 0 && entry.option === 'hardship') {
+        const propertyDate = new Date(entry.date);
+        if (propertyDate <= lastDayOfCurrentMonth) {
+          const netPropertyValue = entry.value - (entry.fees || 0);
+          
+          // Add monthly rent starting from property acquisition date
+          let netRentValue = 0;
+          if (entry.generatesRent && entry.monthlyRent) {
+            // Use property acquisition date as rent start date
+            const propertyAcquisitionMonth = new Date(propertyDate.getFullYear(), propertyDate.getMonth(), 1);
+            const currentMonth = new Date(lastDayOfCurrentMonth.getFullYear(), lastDayOfCurrentMonth.getMonth(), 1);
+            
+            // Only add rent if this month is at or after the property acquisition month
+            if (currentMonth >= propertyAcquisitionMonth) {
+              netRentValue = entry.monthlyRent || 0;
+            }
+          }
+          
+          currentRealEstateTotal += netPropertyValue + netRentValue;
+        }
+      }
+    });
+  }
+
+  // Calculate current jewelry value
+  let currentJewelryTotal = 0;
+  if (jewelryData && jewelryData.date && jewelryData.value > 0) {
+    const jewelryDate = new Date(jewelryData.date);
+    if (jewelryDate <= lastDayOfCurrentMonth) {
+      currentJewelryTotal = jewelryData.value;
+    }
+  }
+
+  // Calculate current fund value
+  let currentFundTotal = 0;
+  if (fundData && fundData.date && fundData.value > 0 && (fundData.option === 'voluntary' || fundData.option === 'paperwork')) {
+    const fundDate = new Date(fundData.date);
+    if (fundDate <= lastDayOfCurrentMonth) {
+      currentFundTotal = fundData.value;
+    }
+  }
+
+  // Calculate current stock value
+  let currentStockTotal = 0;
+  if (stockData && stockData.date && stockData.value > 0 && stockData.option === 'daily') {
+    const stockDate = new Date(stockData.date);
+    if (stockDate <= lastDayOfCurrentMonth) {
+      currentStockTotal = stockData.value;
+    }
+  }
+
   // Calculate total current assets (what you own)
-  const currentTotalAssets = currentCashTotal + currentCryptoTotal + jewelryTotal +
-                            realEstateTotal + fundTotal + stockTotal;
+  const currentTotalAssets = currentCashTotal + currentCryptoTotal + currentJewelryTotal +
+                            currentRealEstateTotal + currentFundTotal + currentStockTotal;
   
   // Calculate net current total (assets minus liabilities)
   const currentNetCash = currentCashTotal - currentLoanTotal;
@@ -288,10 +426,10 @@ export function generate24MonthHistory(
     totals: {
       cash: currentNetCash,
       crypto: currentCryptoTotal,
-      jewelry: jewelryTotal,
-      realEstate: realEstateTotal,
-      investmentFund: fundTotal,
-      stock: stockTotal
+      jewelry: currentJewelryTotal,
+      realEstate: currentRealEstateTotal,
+      investmentFund: currentFundTotal,
+      stock: currentStockTotal
     },
     grandTotal: currentGrandTotal,
     totalAssets: currentTotalAssets,
@@ -321,7 +459,16 @@ export function generateMonthlyDailyValues(
   loanEntries?: LoanEntry[],
   fees?: number,
   feeOption?: 'subtract' | 'no-subtract',
-  cryptoFees?: number
+  cryptoFees?: number,
+  jewelryFees?: number,
+  fundFees?: number,
+  stockFees?: number,
+  realEstateEntries?: PropertyEntry[],
+  jewelryData?: {value: number, date: string, option: string},
+  fundData?: {value: number, date: string, option: string},
+  stockData?: {value: number, date: string, option: string},
+  peopleOweMeTotal?: number,
+  iOweThemTotal?: number
 ): ZakatSnapshot[] {
   const history: ZakatSnapshot[] = [];
   const currentDate = new Date();
@@ -350,7 +497,7 @@ export function generateMonthlyDailyValues(
     // Add small daily variations within the month (±2% range)
     const dailyVariation = 0.98 + (day / daysInMonth) * 0.04;
 
-    // Fixed base multipliers for the month
+    // Fixed base multipliers for the month (adjusted for 23 months)
     const goldMultiplier = (0.7 + ((23 - monthsDiff) * 0.013)) * dailyVariation;
     const dogeMultiplier = (0.25 + ((23 - monthsDiff) * 0.031)) * dailyVariation;
     const btcMultiplier = (0.175 + ((23 - monthsDiff) * 0.034)) * dailyVariation;
@@ -485,14 +632,106 @@ export function generateMonthlyDailyValues(
     // Add crypto fees to liabilities (only for current date)
     const cryptoFeesAsLiability = isCurrentMonth ? (cryptoFees || 0) : 0;
 
-    // Calculate total liabilities (loans + fees if applicable + crypto fees)
-    const totalLiabilities = loanHistorical + feesAsLiability + cryptoFeesAsLiability;
+    // Add jewelry fees to liabilities (only for current date)
+    const jewelryFeesAsLiability = isCurrentMonth ? (jewelryFees || 0) : 0;
 
-    // Other assets - use today's actual values (no historical variation)
-    const jewelryHistorical = jewelryTotal;
-    const realEstateHistorical = realEstateTotal;
-    const fundHistorical = fundTotal;
-    const stockHistorical = stockTotal;
+    // Add fund and stock fees to liabilities (only for current date)
+    const fundFeesAsLiability = isCurrentMonth ? (fundFees || 0) : 0;
+    const stockFeesAsLiability = isCurrentMonth ? (stockFees || 0) : 0;
+
+    // Calculate total liabilities (loans + fees if applicable + crypto fees + jewelry fees + fund fees + stock fees)
+    const totalLiabilities = loanHistorical + feesAsLiability + cryptoFeesAsLiability + jewelryFeesAsLiability + fundFeesAsLiability + stockFeesAsLiability;
+
+    // Calculate jewelry value based on acquisition date
+    let jewelryHistorical = 0;
+    if (jewelryData && jewelryData.date && jewelryData.value > 0) {
+      const jewelryDate = new Date(jewelryData.date);
+      
+      // For the 1st day of the month, use end-of-month logic to match monthly view
+      let compareDate: Date;
+      if (historicalDate.getDate() === 1) {
+        compareDate = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+      } else {
+        compareDate = historicalDate;
+      }
+      
+      if (jewelryDate <= compareDate) {
+        jewelryHistorical = jewelryData.value;
+      }
+    }
+
+    // Calculate real estate value based on acquisition dates
+    let realEstateHistorical = 0;
+    if (realEstateEntries && realEstateEntries.length > 0) {
+      realEstateEntries.forEach(entry => {
+        if (entry.date && entry.value > 0 && entry.option === 'hardship') {
+          const propertyDate = new Date(entry.date);
+          
+          // For the 1st day of the month, use end-of-month logic to match monthly view
+          let compareDate: Date;
+          if (historicalDate.getDate() === 1) {
+            compareDate = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+          } else {
+            compareDate = historicalDate;
+          }
+          
+          if (propertyDate <= compareDate) {
+            const netPropertyValue = entry.value - (entry.fees || 0);
+            
+            // Add monthly rent starting from property acquisition date
+            let netRentValue = 0;
+            if (entry.generatesRent && entry.monthlyRent) {
+              // Use property acquisition date as rent start date
+              const propertyAcquisitionMonth = new Date(propertyDate.getFullYear(), propertyDate.getMonth(), 1);
+              const currentHistoricalMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth(), 1);
+              
+              // Only add this month's rent if this historical month is at or after the property acquisition month
+              if (currentHistoricalMonth >= propertyAcquisitionMonth) {
+                netRentValue = entry.monthlyRent || 0;
+              }
+            }
+            
+            realEstateHistorical += netPropertyValue + netRentValue;
+          }
+        }
+      });
+    }
+
+    // Calculate fund value based on acquisition date (only voluntary and paperwork)
+    let fundHistorical = 0;
+    if (fundData && fundData.date && fundData.value > 0 && (fundData.option === 'voluntary' || fundData.option === 'paperwork')) {
+      const fundDate = new Date(fundData.date);
+      
+      // For the 1st day of the month, use end-of-month logic to match monthly view
+      let compareDate: Date;
+      if (historicalDate.getDate() === 1) {
+        compareDate = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+      } else {
+        compareDate = historicalDate;
+      }
+      
+      if (fundDate <= compareDate) {
+        fundHistorical = fundData.value;
+      }
+    }
+
+    // Calculate stock value based on acquisition date (only daily trading)
+    let stockHistorical = 0;
+    if (stockData && stockData.date && stockData.value > 0 && stockData.option === 'daily') {
+      const stockDate = new Date(stockData.date);
+      
+      // For the 1st day of the month, use end-of-month logic to match monthly view
+      let compareDate: Date;
+      if (historicalDate.getDate() === 1) {
+        compareDate = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+      } else {
+        compareDate = historicalDate;
+      }
+      
+      if (stockDate <= compareDate) {
+        stockHistorical = stockData.value;
+      }
+    }
 
     // Calculate total assets (what you own) - use today's values
     const totalAssets = cashHistorical + historicalCryptoTotal + jewelryHistorical +

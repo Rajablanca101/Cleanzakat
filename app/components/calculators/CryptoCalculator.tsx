@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import DatePicker from '../DatePicker';
 import { CRYPTO_OPTIONS, CryptoOption } from '@/types';
+import DatePicker from '../DatePicker';
 
 interface CryptoCalculatorProps {
   onTotalChange: (total: number) => void;
@@ -15,23 +15,27 @@ interface CryptoEntry {
   id: number;
   selectedCrypto: CryptoOption;
   amount: number;
+  fees: number;
   date: string;
 }
 
 export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFeesChange, onValidationChange }: CryptoCalculatorProps) {
   const [entries, setEntries] = useState<CryptoEntry[]>([
-    { id: 1, selectedCrypto: CRYPTO_OPTIONS[0], amount: 0, date: '' }
+    { id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '' }
   ]);
-  const [fees, setFees] = useState<number>(0);
   const [nextId, setNextId] = useState(2);
-  const [noCryptoGlobal, setNoCryptoGlobal] = useState(true);
+  const [noCryptoGlobal, setNoCryptoGlobal] = useState<boolean | null>(true);
+  const [cryptoError, setCryptoError] = useState('');
 
   useEffect(() => {
-    // If "do not have crypto" is selected, skip validation and return 0
-    if (noCryptoGlobal) {
+    // If no option is selected or "do not have crypto" is selected, skip validation and return 0
+    if (noCryptoGlobal === null || noCryptoGlobal === true) {
       onTotalChange(0);
       if (onEntriesChange) {
         onEntriesChange([]);
+      }
+      if (onFeesChange) {
+        onFeesChange(0);
       }
       if (onValidationChange) {
         onValidationChange(true); // No crypto is valid state
@@ -41,14 +45,13 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
 
     // Check if all required fields are filled
     const hasEmptyFields = entries.some(entry =>
-      !entry.date || entry.date.trim() === '' ||
-      entry.amount === '' || entry.amount === null || entry.amount === undefined ||
-      (!entry.amount && entry.amount !== 0)
+      typeof entry.amount === 'string' && entry.amount === '' || entry.amount === null || entry.amount === undefined ||
+      (!entry.amount && entry.amount !== 0) ||
+      !entry.fees || entry.fees === 0 ||
+      !entry.date || entry.date.trim() === ''
     );
 
-    const hasEmptyFees = !fees || fees === 0;
-
-    if (hasEmptyFields || hasEmptyFees) {
+    if (hasEmptyFields) {
       // Don't perform any calculations if any required fields are missing
       onTotalChange(0);
       if (onEntriesChange) {
@@ -67,16 +70,22 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
 
     // All required fields are filled - calculate normally
     let total = entries.reduce((sum, entry) => {
-      return sum + (entry.selectedCrypto.price * entry.amount);
+      const entryTotal = (entry.selectedCrypto.price * entry.amount) - entry.fees;
+      return sum + entryTotal;
     }, 0);
 
-    total -= fees;
     onTotalChange(total);
 
-    // Also pass the entries if callback is provided
+    // Calculate and pass total fees
+    const totalFees = entries.reduce((sum, entry) => sum + entry.fees, 0);
+    if (onFeesChange) {
+      onFeesChange(totalFees);
+    }
+
+    // Also pass the entries if callback is provided (using actual entered date)
     if (onEntriesChange) {
       const simplifiedEntries = entries
-        .filter(entry => entry.amount > 0)
+        .filter(entry => entry.amount > 0 && entry.date && entry.date.trim() !== '')
         .map(entry => ({
           name: entry.selectedCrypto.name,
           amount: entry.amount,
@@ -86,14 +95,23 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
       onEntriesChange(simplifiedEntries);
     }
 
-    // Pass fees to parent if callback is provided
-    if (onFeesChange) {
-      onFeesChange(fees);
-    }
-  }, [entries, fees, onTotalChange, onEntriesChange, onFeesChange, onValidationChange, noCryptoGlobal]);
+  }, [entries, onTotalChange, onEntriesChange, onValidationChange, noCryptoGlobal]);
 
   const addEntry = () => {
-    setEntries([...entries, { id: nextId, selectedCrypto: CRYPTO_OPTIONS[0], amount: 0, date: '' }]);
+    // Check if all existing entries have required fields filled
+    const hasIncompleteEntries = entries.some(entry =>
+      !entry.amount || entry.amount === 0 ||
+      !entry.fees || entry.fees === 0 ||
+      !entry.date || entry.date.trim() === ''
+    );
+    
+    if (hasIncompleteEntries) {
+      setCryptoError('Use the first input first');
+      setTimeout(() => setCryptoError(''), 3000);
+      return;
+    }
+    
+    setEntries([...entries, { id: nextId, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '' }]);
     setNextId(nextId + 1);
   };
 
@@ -103,14 +121,16 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
     }
   };
 
-  const updateEntry = (id: number, field: 'crypto' | 'amount' | 'date', value: CryptoOption | number | string) => {
+  const updateEntry = (id: number, field: 'crypto' | 'amount' | 'fees' | 'date', value: CryptoOption | number | string) => {
     setEntries(entries.map(entry => {
       if (entry.id === id) {
         if (field === 'crypto') {
           return { ...entry, selectedCrypto: value as CryptoOption };
         } else if (field === 'amount') {
           return { ...entry, amount: value as number };
-        } else {
+        } else if (field === 'fees') {
+          return { ...entry, fees: value as number };
+        } else if (field === 'date') {
           return { ...entry, date: value as string };
         }
       }
@@ -120,76 +140,114 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
 
   // Check if all required fields are filled for display
   let hasEmptyFields = false;
-  let hasEmptyFees = false;
 
-  if (!noCryptoGlobal) {
+  if (noCryptoGlobal === false) {
     hasEmptyFields = entries.some(entry =>
-      !entry.date || entry.date.trim() === '' ||
-      entry.amount === '' || entry.amount === null || entry.amount === undefined ||
-      (!entry.amount && entry.amount !== 0)
+      typeof entry.amount === 'string' && entry.amount === '' || entry.amount === null || entry.amount === undefined ||
+      (!entry.amount && entry.amount !== 0) ||
+      !entry.fees || entry.fees === 0 ||
+      !entry.date || entry.date.trim() === ''
     );
-    hasEmptyFees = !fees || fees === 0;
   }
 
-  const allFieldsComplete = !hasEmptyFields && !hasEmptyFees;
+  const allFieldsComplete = !hasEmptyFields;
 
   let total = 0;
-  if (allFieldsComplete && !noCryptoGlobal) {
-    total = entries.reduce((sum, entry) => sum + (entry.selectedCrypto.price * entry.amount), 0) - fees;
+  if (allFieldsComplete && noCryptoGlobal === false) {
+    total = entries.reduce((sum, entry) => {
+      const entryTotal = (entry.selectedCrypto.price * entry.amount) - entry.fees;
+      return sum + entryTotal;
+    }, 0);
   }
 
   return (
     <div className="labeled-box">
-      <div className="calculator-box" style={{ borderRadius: '12px' }}>
-        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1773cc', textTransform: 'uppercase', marginBottom: '10%' }}>
+      <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
+        <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
           Crypto Currency
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '5%' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: noCryptoGlobal === true ? 'center' : 'space-between', paddingTop: '42px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', marginTop: '4px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="cryptoGlobalOption"
-                  checked={noCryptoGlobal}
+                  checked={noCryptoGlobal === true}
                   onChange={() => {
                     setNoCryptoGlobal(true);
                     // Keep only one entry and clear it when "do not have crypto" is selected
-                    setEntries([{ id: 1, selectedCrypto: CRYPTO_OPTIONS[0], amount: '', date: '' }]);
+                    setEntries([{ id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '' }]);
                     setNextId(2);
-                    setFees(0);
                   }}
                   style={{ marginRight: '4px' }}
                 />
-                <span>Do not have crypto</span>
+                <span>I don't own crypto currency</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="cryptoGlobalOption"
-                  checked={!noCryptoGlobal}
+                  checked={noCryptoGlobal === false}
                   onChange={() => setNoCryptoGlobal(false)}
                   style={{ marginRight: '4px' }}
                 />
-                <span>Has own Crypto</span>
+                <span>I own crypto currency</span>
               </label>
             </div>
 
-            {!noCryptoGlobal && (
+          </div>
+
+          {noCryptoGlobal === true && (
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
+              flex: 1
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+                <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
+                <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
+                  NO ZAKAT to calculate
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div>
+
+            {noCryptoGlobal === false && (
               <>
-                <div style={{ maxHeight: '200px', overflowY: 'auto', flex: 1 }}>
-                  {entries.map((entry, index) => (
-                    <div
-                      key={entry.id}
-                      style={{
-                        margin: '6px 0',
-                        paddingTop: index > 0 ? '10px' : '0',
-                        borderTop: index > 0 ? '1px solid #e0e0e0' : 'none'
-                      }}
-                    >
-                      <div style={{ display: 'flex', gap: '10px' }}>
-                        <div style={{ flex: 1.5 }}>
+                {entries.map((entry, index) => (
+                  <div
+                    key={entry.id}
+                    style={{ 
+                      margin: '20px 0',
+                      padding: '12px',
+                      border: '1px solid #666',
+                      borderRadius: '8px',
+                      position: 'relative'
+                    }}
+                  >
+                    <div style={{
+                      position: 'absolute',
+                      top: '-10px',
+                      left: '15px',
+                      backgroundColor: '#f5f4f9',
+                      padding: '0 8px',
+                      fontSize: '12px',
+                      color: '#666',
+                      fontWeight: 'bold'
+                    }}>
+                      Crypto Currency {index + 1}
+                    </div>
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
+                        As of today
+                      </div>
+                      <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+                        <div style={{ flex: 0.4 }}>
                           <select
                             value={entry.selectedCrypto.name}
                             onChange={(e) => {
@@ -198,12 +256,14 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                             }}
                             style={{
                               width: '100%',
-                              padding: '4px 8px',
-                              fontSize: '13px',
-                              border: '1px solid #e0e0e0',
-                              borderRadius: '5px',
+                              padding: '8px 12px',
+                              fontSize: '14px',
+                              border: '1px solid #ddd',
+                              borderRadius: '4px',
                               textAlign: 'center',
-                              background: 'white'
+                              background: 'white',
+                              height: '35px',
+                              boxSizing: 'border-box'
                             }}
                           >
                             {CRYPTO_OPTIONS.map(option => (
@@ -213,7 +273,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                             ))}
                           </select>
                         </div>
-                        <div style={{ flex: 0.8 }}>
+                        <div style={{ flex: 0.6 }}>
                           <input
                             type="number"
                             value={entry.amount || ''}
@@ -222,52 +282,117 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                             step="any"
                             min="0"
                             style={{
-                              padding: '4px 8px',
-                              fontSize: '13px',
+                              padding: '8px 12px',
+                              fontSize: '14px',
                               width: '100%',
-                              border: '1px solid #e0e0e0',
-                              borderRadius: '5px'
+                              border: '1px solid #ddd',
+                              borderRadius: '4px',
+                              height: '35px',
+                              boxSizing: 'border-box'
                             }}
                           />
                         </div>
-                        <div style={{ flex: 1 }}>
-                          <DatePicker
-                            value={entry.date}
-                            onChange={(date) => updateEntry(entry.id, 'date', date)}
-                            placeholder="Select date"
-                          />
+                      </div>
+                      <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+                        <div style={{ flex: 0.4 }}>
+                          <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
+                            Date purchased/acquired
+                          </div>
+                          <div style={{ height: '35px' }}>
+                            <DatePicker
+                              value={entry.date}
+                              onChange={(date) => updateEntry(entry.id, 'date', date)}
+                              placeholder="Select date"
+                            />
+                          </div>
+                        </div>
+                        <div style={{ flex: 0.6 }}>
+                          <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
+                            &nbsp;
+                          </div>
+                          <div style={{ position: 'relative' }}>
+                            <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                            <input
+                              type="number"
+                              value={entry.fees || ''}
+                              onChange={(e) => updateEntry(entry.id, 'fees', parseFloat(e.target.value) || 0)}
+                              placeholder="Penalties, fees, & taxes"
+                              step="any"
+                              min="0"
+                              style={{
+                                padding: '8px 12px 8px 25px',
+                                fontSize: '14px',
+                                border: '1px solid #ddd',
+                                borderRadius: '4px',
+                                width: '100%',
+                                height: '35px',
+                                boxSizing: 'border-box'
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  ))}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                    <div>
-                      {entries.length > 1 && (
-                        <button
-                          onClick={() => removeEntry(entries[entries.length - 1].id)}
-                          style={{
-                            padding: '0',
-                            fontSize: '16px',
-                            background: 'transparent',
-                            color: '#7a7a7a',
-                            border: 'none',
-                            borderRadius: '50%',
-                            cursor: 'pointer',
-                            fontWeight: 'normal',
-                            lineHeight: '1',
-                            flexShrink: 0,
-                            width: '24px',
-                            height: '24px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}
-                          title="Remove last crypto entry"
-                        >
-                          −
-                        </button>
-                      )}
-                    </div>
+
+                    {entries.length > 1 && (
+                      <button
+                        onClick={() => removeEntry(entry.id)}
+                        style={{
+                          position: 'absolute',
+                          top: '-12px',
+                          left: '-12px',
+                          padding: '0',
+                          fontSize: '16px',
+                          background: 'white',
+                          color: '#ff0000',
+                          border: '1px solid #666',
+                          borderRadius: '50%',
+                          cursor: 'pointer',
+                          fontWeight: 'normal',
+                          lineHeight: '1',
+                          flexShrink: 0,
+                          width: '24px',
+                          height: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          zIndex: 1
+                        }}
+                        title="Remove this crypto entry"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+                  <div style={{ position: 'relative' }}>
+                    {cryptoError && (
+                      <div style={{
+                        position: 'absolute',
+                        top: '0',
+                        left: '0',
+                        fontSize: '11px',
+                        color: '#d32f2f',
+                        whiteSpace: 'nowrap'
+                      }}>
+                        {cryptoError}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span 
+                      onClick={addEntry}
+                      style={{
+                        fontSize: '13px',
+                        color: '#1e90ff',
+                        cursor: 'pointer',
+                        fontWeight: 'normal'
+                      }}
+                    >
+                      Add Crypto Currency
+                    </span>
                     <button
                       onClick={addEntry}
                       style={{
@@ -292,40 +417,23 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                     </button>
                   </div>
                 </div>
-
-                <div style={{ margin: '10px 0', paddingTop: '10px', borderTop: '1px solid #e0e0e0' }}>
-                  <div className="label" style={{ fontSize: '13.2px', marginBottom: '4px', textAlign: 'left', color: '#525252' }}>
-                    Fees, Tax, and Penalties
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                    <input
-                      type="number"
-                      value={fees || ''}
-                      onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
-                      placeholder="Total fees"
-                      step="any"
-                      min="0"
-                      style={{
-                        padding: '4px 8px 4px 25px',
-                        fontSize: '13px'
-                      }}
-                    />
-                  </div>
-                </div>
               </>
             )}
           </div>
 
           <div className="result" style={{ marginTop: '8px', padding: '6px' }}>
-            {allFieldsComplete || noCryptoGlobal ? (
+            {noCryptoGlobal === null ? (
+              <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'maroon' }}>
+                Please fill out the missing field(s)
+              </span>
+            ) : allFieldsComplete || noCryptoGlobal === true ? (
               <>
                 <span style={{ fontSize: '16.8px', fontWeight: 'normal', color: '#525252' }}>Total: </span>
-                <span style={{ color: '#006400' }}>${total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
+                <span style={{ color: '#0066cc' }}>${total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
               </>
             ) : (
               <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'maroon' }}>
-                Please fill out all the fields
+                Please fill out the missing field(s)
               </span>
             )}
           </div>

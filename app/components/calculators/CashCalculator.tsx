@@ -9,6 +9,7 @@ interface CashCalculatorProps {
   onLoanEntriesChange?: (entries: LoanEntry[]) => void;
   onFeesChange?: (fees: number, feeOption: 'subtract' | 'no-subtract') => void;
   onValidationChange?: (isValid: boolean) => void;
+  onPeopleChange?: (peopleOweMeTotal: number, iOweThemTotal: number) => void;
 }
 
 export interface CashEntry {
@@ -25,7 +26,7 @@ export interface LoanEntry {
   noLoan?: boolean;
 }
 
-export default function CashCalculator({ onTotalChange, onCashEntriesChange, onLoanEntriesChange, onFeesChange, onValidationChange }: CashCalculatorProps) {
+export default function CashCalculator({ onTotalChange, onCashEntriesChange, onLoanEntriesChange, onFeesChange, onValidationChange, onPeopleChange }: CashCalculatorProps) {
   const [cashEntries, setCashEntries] = useState<CashEntry[]>([
     { id: 1, amount: 0, date: '', noCash: false }
   ]);
@@ -36,18 +37,71 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   const [nextLoanId, setNextLoanId] = useState(2);
   const [fees, setFees] = useState<number>(0);
   const [feeOption, setFeeOption] = useState<'subtract' | 'no-subtract'>('subtract');
-  const [noCashGlobal, setNoCashGlobal] = useState(true);
-  const [noLoanGlobal, setNoLoanGlobal] = useState(true);
+  const [noCashGlobal, setNoCashGlobal] = useState<boolean | null>(true);
+  const [noLoanGlobal, setNoLoanGlobal] = useState<boolean | null>(true);
   const [cashError, setCashError] = useState('');
   const [loanError, setLoanError] = useState('');
+  
+  // People section state
+  const [peopleOption, setPeopleOption] = useState<'not-applicable' | 'applicable' | null>('not-applicable');
+  const [iOweThemChecked, setIOweThemChecked] = useState(false);
+  const [iOweThemAmount, setIOweThemAmount] = useState<number>(0);
+  const [theyOweMeFirstChecked, setTheyOweMeFirstChecked] = useState(false);
+  const [theyOweMeFirstAmount, setTheyOweMeFirstAmount] = useState<number>(0);
+  const [theyOweMeSecondChecked, setTheyOweMeSecondChecked] = useState(false);
+  const [theyOweMeSecondAmount, setTheyOweMeSecondAmount] = useState<number>(0);
 
   useEffect(() => {
+    // Check if user has actually entered cash amounts
+    const hasActualCashEntries = cashEntries.some(entry => 
+      (typeof entry.amount === 'number' && entry.amount > 0) || 
+      (typeof entry.amount === 'string' && entry.amount !== '' && parseFloat(entry.amount) > 0)
+    );
+    
+    const hasActualLoanEntries = loanEntries.some(entry => 
+      (typeof entry.amount === 'number' && entry.amount > 0) || 
+      (typeof entry.amount === 'string' && entry.amount !== '' && parseFloat(entry.amount) > 0)
+    );
+    
+    // If user has entered actual amounts, validate based on that regardless of radio buttons
+    const effectiveNoCash = (noCashGlobal === true) && !hasActualCashEntries;
+    const effectiveNoLoan = (noLoanGlobal === true) && !hasActualLoanEntries;
+    
+    // Calculate People amounts to check if People section has values (before early return)
+    const iOweThemTotal = (peopleOption === 'applicable' && iOweThemChecked) ? iOweThemAmount : 0;
+    const theyOweMeTotal = (peopleOption === 'applicable' && theyOweMeFirstChecked) ? theyOweMeFirstAmount : 0;
+    const hasPeopleValues = iOweThemTotal > 0 || theyOweMeTotal > 0;
+    
+    // Pass People amounts to parent regardless of cash/loan validation
+    if (onPeopleChange) {
+      onPeopleChange(theyOweMeTotal, iOweThemTotal);
+    }
+    
+    // If no option is selected or both effectively no cash and no loan, return 0
+    if (noCashGlobal === null || noLoanGlobal === null || (effectiveNoCash && effectiveNoLoan)) {
+      onTotalChange(0);
+      if (onCashEntriesChange) {
+        onCashEntriesChange([]);
+      }
+      if (onLoanEntriesChange) {
+        onLoanEntriesChange([]);
+      }
+      if (onFeesChange) {
+        onFeesChange(0, 'subtract');
+      }
+      // Calculator is valid if either cash/loan sections are chosen OR People section has values
+      if (onValidationChange) {
+        onValidationChange((noCashGlobal !== null && noLoanGlobal !== null) || hasPeopleValues);
+      }
+      return;
+    }
+    
     // Cash fields are required - check if any cash entry has empty date or no valid number amount
-    // Exclude if "No cash" global option is selected
+    // Only validate if user actually has cash (either radio button says yes OR they entered amounts)
     let hasEmptyCashDate = false;
     let hasEmptyCashAmount = false;
     
-    if (!noCashGlobal) {
+    if (!effectiveNoCash) {
       hasEmptyCashDate = cashEntries.some(entry => !entry.date || entry.date.trim() === '');
       hasEmptyCashAmount = cashEntries.some(entry => 
         typeof entry.amount === 'string' && entry.amount === '' || entry.amount === null || entry.amount === undefined || 
@@ -56,12 +110,12 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     }
     
     // Loan fields are optional - only validate if they have values
-    // Exclude if "No loan" global option is selected
+    // Only validate if user actually has loans (either radio button says yes OR they entered amounts)
     let hasIncompleteLoanEntries = false;
     
-    if (!noLoanGlobal) {
+    if (!effectiveNoLoan) {
       hasIncompleteLoanEntries = loanEntries.some(entry => {
-        const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
+        const hasAmount = (entry.amount || entry.amount === 0) && (typeof entry.amount !== 'string' || entry.amount !== '');
         const hasDate = entry.date && entry.date.trim() !== '';
         // If either amount or date is filled, both must be filled
         return (hasAmount && !hasDate) || (!hasAmount && hasDate);
@@ -69,7 +123,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     }
     
     // Check if fees field is required but empty
-    const isFeesRequired = feeOption === 'no-subtract';
+    const isFeesRequired = feeOption === 'no-subtract' && (!effectiveNoCash || !effectiveNoLoan);
     const hasEmptyFees = isFeesRequired && (!fees || fees === 0);
     
     if (hasEmptyCashDate || hasEmptyCashAmount || hasIncompleteLoanEntries || hasEmptyFees) {
@@ -90,19 +144,19 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
       return;
     }
 
-    // All fields are complete
+    // Calculator is valid - cash/loan fields are complete 
     if (onValidationChange) {
       onValidationChange(true);
     }
     
     // All required fields are filled - calculate normally
-    // Only include cash if not globally disabled
-    const totalCash = noCashGlobal ? 0 : cashEntries
+    // Use effective cash status (either radio button says no cash OR user entered amounts)
+    const totalCash = effectiveNoCash ? 0 : cashEntries
       .reduce((sum, entry) => sum + (typeof entry.amount === 'number' ? entry.amount : 0), 0);
     
-    // Only include loan entries if not globally disabled
-    const validLoanEntries = noLoanGlobal ? [] : loanEntries.filter(entry => {
-      const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
+    // Use effective loan status (either radio button says no loan OR user entered amounts)
+    const validLoanEntries = effectiveNoLoan ? [] : loanEntries.filter(entry => {
+      const hasAmount = (entry.amount || entry.amount === 0) && (typeof entry.amount !== 'string' || entry.amount !== '');
       const hasDate = entry.date && entry.date.trim() !== '';
       return hasAmount && hasDate;
     });
@@ -110,7 +164,11 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     
     // Add fees to liabilities if "no-subtract" option is selected
     const feesAsLiability = feeOption === 'no-subtract' ? fees : 0;
+    
+    // Calculate net total for cash, loans, and fees only (People section handled separately)
     const netTotal = totalCash - totalLoan - feesAsLiability;
+    
+    // People amounts already calculated above
     onTotalChange(netTotal);
 
     // Pass cash entries and only valid loan entries to parent
@@ -123,7 +181,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     if (onFeesChange) {
       onFeesChange(fees, feeOption);
     }
-  }, [cashEntries, loanEntries, fees, feeOption, onTotalChange, onCashEntriesChange, onLoanEntriesChange, onFeesChange]);
+  }, [cashEntries, loanEntries, fees, feeOption, noCashGlobal, noLoanGlobal, iOweThemChecked, iOweThemAmount, theyOweMeFirstChecked, theyOweMeFirstAmount, theyOweMeSecondChecked, theyOweMeSecondAmount]);
 
   const addCashEntry = () => {
     // Check if all existing cash entries have dates filled
@@ -174,43 +232,55 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   };
 
   // Calculate display totals and check if all required fields are complete
-  // Use global state instead of individual entry state
+  // Use effective state (considering both radio buttons and actual entries)
+  const hasActualCashEntriesDisplay = cashEntries.some(entry => 
+    (typeof entry.amount === 'number' && entry.amount > 0) || 
+    (typeof entry.amount === 'string' && entry.amount !== '' && parseFloat(entry.amount) > 0)
+  );
+  
+  const hasActualLoanEntriesDisplay = loanEntries.some(entry => 
+    (typeof entry.amount === 'number' && entry.amount > 0) || 
+    (typeof entry.amount === 'string' && entry.amount !== '' && parseFloat(entry.amount) > 0)
+  );
+  
+  const effectiveNoCashDisplay = (noCashGlobal === true) && !hasActualCashEntriesDisplay;
+  const effectiveNoLoanDisplay = (noLoanGlobal === true) && !hasActualLoanEntriesDisplay;
+  
   let hasEmptyCashDateDisplay = false;
   let hasEmptyCashAmountDisplay = false;
   
-  if (!noCashGlobal) {
+  if (!effectiveNoCashDisplay) {
     hasEmptyCashDateDisplay = cashEntries.some(entry => !entry.date || entry.date.trim() === '');
     hasEmptyCashAmountDisplay = cashEntries.some(entry => 
-      entry.amount === '' || entry.amount === null || entry.amount === undefined || 
+      typeof entry.amount === 'string' && entry.amount === '' || entry.amount === null || entry.amount === undefined || 
       (!entry.amount && entry.amount !== 0)
     );
   }
   
   // Loan fields are optional - only validate if they have values
-  // Use global state instead of individual entry state
   let hasIncompleteLoanEntriesDisplay = false;
   
-  if (!noLoanGlobal) {
+  if (!effectiveNoLoanDisplay) {
     hasIncompleteLoanEntriesDisplay = loanEntries.some(entry => {
-      const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
+      const hasAmount = (entry.amount || entry.amount === 0) && (typeof entry.amount !== 'string' || entry.amount !== '');
       const hasDate = entry.date && entry.date.trim() !== '';
       // If either amount or date is filled, both must be filled
       return (hasAmount && !hasDate) || (!hasAmount && hasDate);
     });
   }
   
-  const isFeesRequired = feeOption === 'no-subtract';
+  const isFeesRequired = feeOption === 'no-subtract' && (!effectiveNoCashDisplay || !effectiveNoLoanDisplay);
   const hasEmptyFees = isFeesRequired && (!fees || fees === 0);
-  const allFieldsComplete = !hasEmptyCashDateDisplay && !hasEmptyCashAmountDisplay && !hasIncompleteLoanEntriesDisplay && !hasEmptyFees;
+  const allFieldsComplete = (effectiveNoCashDisplay && effectiveNoLoanDisplay) || (!hasEmptyCashDateDisplay && !hasEmptyCashAmountDisplay && !hasIncompleteLoanEntriesDisplay && !hasEmptyFees);
   
   let total = 0;
   if (allFieldsComplete) {
-    const totalCash = noCashGlobal ? 0 : cashEntries
+    const totalCash = effectiveNoCashDisplay ? 0 : cashEntries
       .reduce((sum, entry) => sum + (typeof entry.amount === 'number' ? entry.amount : 0), 0);
     
-    // Only include loan entries if not globally disabled
-    const validLoanEntries = noLoanGlobal ? [] : loanEntries.filter(entry => {
-      const hasAmount = (entry.amount || entry.amount === 0) && entry.amount !== '';
+    // Only include loan entries if not effectively disabled
+    const validLoanEntries = effectiveNoLoanDisplay ? [] : loanEntries.filter(entry => {
+      const hasAmount = (entry.amount || entry.amount === 0) && (typeof entry.amount !== 'string' || entry.amount !== '');
       const hasDate = entry.date && entry.date.trim() !== '';
       return hasAmount && hasDate;
     });
@@ -218,20 +288,34 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     
     // Add fees to liabilities if "no-subtract" option is selected
     const feesAsLiability = feeOption === 'no-subtract' ? fees : 0;
-    total = totalCash - totalLoan - feesAsLiability;
+    
+    // Add People amounts for display: subtract "I owe them", add "They owe me" (certain only)
+    const iOweThemTotalDisplay = (peopleOption === 'applicable' && iOweThemChecked) ? iOweThemAmount : 0;
+    const theyOweMeTotalDisplay = (peopleOption === 'applicable' && theyOweMeFirstChecked) ? theyOweMeFirstAmount : 0;
+    
+    total = totalCash - totalLoan - feesAsLiability - iOweThemTotalDisplay + theyOweMeTotalDisplay;
   }
 
   return (
     <div className="labeled-box">
-      <div className="calculator-box" style={{ borderRadius: '12px' }}>
-        <div style={{ position: 'absolute', top: '10px', left: '5%', fontSize: '15.6px', fontWeight: 'bold', color: '#1773cc', textTransform: 'uppercase', marginBottom: '10%' }}>
-          Cash & Debt
+      <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
+        <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
+          Money
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', paddingTop: '5%' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', paddingTop: '45px' }}>
           {/* Cash in Bank Rows */}
-          <div style={{ margin: '10px 0' }}>
-            <div className="label" style={{ fontSize: '13.2px', marginBottom: '4px', textAlign: 'left', color: '#525252', marginTop: '-5%' }}>
+          <div style={{ margin: '10px 0', border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
+            <div style={{
+              position: 'absolute',
+              top: '-10px',
+              left: '15px',
+              backgroundColor: '#f5f4f9',
+              padding: '0 8px',
+              fontSize: '12px',
+              color: '#666',
+              fontWeight: 'bold'
+            }}>
               Cash in Bank
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -239,29 +323,29 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 <input
                   type="radio"
                   name="cashGlobalOption"
-                  checked={noCashGlobal}
+                  checked={noCashGlobal === true}
                   onChange={() => {
                     setNoCashGlobal(true);
                     // Keep only one entry and clear it when "No cash" is selected
-                    setCashEntries([{ id: 1, amount: '', date: '', noCash: false }]);
+                    setCashEntries([{ id: 1, amount: 0, date: '', noCash: false }]);
                     setNextCashId(2);
                   }}
                   style={{ marginRight: '4px' }}
                 />
-                <span>No cash</span>
+                <span>I don't have any cash</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="cashGlobalOption"
-                  checked={!noCashGlobal}
+                  checked={noCashGlobal === false}
                   onChange={() => setNoCashGlobal(false)}
                   style={{ marginRight: '4px' }}
                 />
-                <span>Cash</span>
+                <span>I have cash</span>
               </label>
             </div>
-            {noCashGlobal && (
+            {noCashGlobal === true && (
               <div style={{ 
                 display: 'flex', 
                 justifyContent: 'center', 
@@ -276,14 +360,14 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
                     <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                    <span style={{ fontSize: '14px', color: '#999999', textTransform: 'uppercase' }}>
-                      YOU DON'T OWE ZAKAT ON THIS
+                    <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
+                      NO ZAKAT to calculate
                     </span>
                   </div>
                 </div>
               </div>
             )}
-            {!noCashGlobal && (
+            {noCashGlobal === false && (
               <>
                 {cashEntries.map((entry, index) => (
                   <div key={entry.id} style={{ marginBottom: index < cashEntries.length - 1 ? '8px' : '0' }}>
@@ -307,6 +391,9 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                         />
                       </div>
                       <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'right' }}>
+                          Since deposited
+                        </div>
                         <DatePicker
                           value={entry.date}
                           onChange={(date) => updateCashEntry(entry.id, 'date', date)}
@@ -386,8 +473,17 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
           </div>
 
           {/* Credit Card debt Rows */}
-          <div style={{ margin: '10px 0' }}>
-            <div className="label" style={{ fontSize: '13.2px', marginBottom: '4px', textAlign: 'left', color: '#525252' }}>
+          <div style={{ margin: '10px 0', border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
+            <div style={{
+              position: 'absolute',
+              top: '-10px',
+              left: '15px',
+              backgroundColor: '#f5f4f9',
+              padding: '0 8px',
+              fontSize: '12px',
+              color: '#666',
+              fontWeight: 'bold'
+            }}>
               Credit Card debt
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -395,29 +491,29 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 <input
                   type="radio"
                   name="loanGlobalOption"
-                  checked={noLoanGlobal}
+                  checked={noLoanGlobal === true}
                   onChange={() => {
                     setNoLoanGlobal(true);
                     // Keep only one entry and clear it when "No loan" is selected
-                    setLoanEntries([{ id: 1, amount: '', date: '', noLoan: false }]);
+                    setLoanEntries([{ id: 1, amount: 0, date: '', noLoan: false }]);
                     setNextLoanId(2);
                   }}
                   style={{ marginRight: '4px' }}
                 />
-                <span>No debt</span>
+                <span>I don't have any debt</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
                   name="loanGlobalOption"
-                  checked={!noLoanGlobal}
+                  checked={noLoanGlobal === false}
                   onChange={() => setNoLoanGlobal(false)}
                   style={{ marginRight: '4px' }}
                 />
-                <span>Debt</span>
+                <span>I have some debt</span>
               </label>
             </div>
-            {noLoanGlobal && (
+            {noLoanGlobal === true && (
               <div style={{ 
                 display: 'flex', 
                 justifyContent: 'center', 
@@ -432,14 +528,14 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
                     <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                    <span style={{ fontSize: '14px', color: '#999999', textTransform: 'uppercase' }}>
-                      YOU DON'T OWE ZAKAT ON THIS
+                    <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
+                      NO ZAKAT to calculate
                     </span>
                   </div>
                 </div>
               </div>
             )}
-            {!noLoanGlobal && (
+            {noLoanGlobal === false && (
               <>
                 {loanEntries.map((entry, index) => (
                   <div key={entry.id} style={{ marginBottom: index < loanEntries.length - 1 ? '8px' : '0' }}>
@@ -463,6 +559,9 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                         />
                       </div>
                       <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'right' }}>
+                          Since borrowed
+                        </div>
                         <DatePicker
                           value={entry.date}
                           onChange={(date) => updateLoanEntry(entry.id, 'date', date)}
@@ -541,7 +640,194 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             )}
           </div>
 
-          {!(noCashGlobal && noLoanGlobal) && (
+          {/* People Section */}
+          <div style={{ margin: '10px 0', border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
+            <div style={{
+              position: 'absolute',
+              top: '-10px',
+              left: '15px',
+              backgroundColor: '#f5f4f9',
+              padding: '0 8px',
+              fontSize: '12px',
+              color: '#666',
+              fontWeight: 'bold'
+            }}>
+              People
+            </div>
+            
+            {/* People Radio Buttons */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="peopleOption"
+                  checked={peopleOption === 'not-applicable'}
+                  onChange={() => {
+                    setPeopleOption('not-applicable');
+                    // Reset all people-related states when "Not applicable" is selected
+                    setIOweThemChecked(false);
+                    setIOweThemAmount(0);
+                    setTheyOweMeFirstChecked(false);
+                    setTheyOweMeFirstAmount(0);
+                    setTheyOweMeSecondChecked(false);
+                    setTheyOweMeSecondAmount(0);
+                  }}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>Not applicable</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="peopleOption"
+                  checked={peopleOption === 'applicable'}
+                  onChange={() => setPeopleOption('applicable')}
+                  style={{ marginRight: '4px' }}
+                />
+                <span>I owe them/they owe me</span>
+              </label>
+            </div>
+
+            {peopleOption === 'not-applicable' && (
+              <div style={{ 
+                display: 'flex', 
+                justifyContent: 'center', 
+                alignItems: 'center', 
+                padding: '20px',
+                marginTop: '10px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+                  <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
+                  <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
+                    NO ZAKAT to calculate
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {peopleOption === 'applicable' && (
+              <div style={{ marginBottom: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', minWidth: '100px' }}>
+                  <input
+                    type="checkbox"
+                    checked={iOweThemChecked}
+                    onChange={(e) => {
+                      setIOweThemChecked(e.target.checked);
+                      if (!e.target.checked) {
+                        setIOweThemAmount(0);
+                      }
+                    }}
+                    style={{ marginRight: '4px' }}
+                  />
+                  <span>I owe them</span>
+                </label>
+                <div style={{ position: 'relative', flex: 1 }}>
+                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                  <input
+                    type="number"
+                    value={iOweThemChecked ? (iOweThemAmount || '') : ''}
+                    onChange={(e) => setIOweThemAmount(parseFloat(e.target.value) || 0)}
+                    placeholder="Amount"
+                    step="any"
+                    min="0"
+                    disabled={!iOweThemChecked}
+                    style={{
+                      padding: '8px 12px 8px 25px',
+                      fontSize: '14px',
+                      border: '1px solid #ddd',
+                      borderRadius: '4px',
+                      width: '100%',
+                      backgroundColor: !iOweThemChecked ? '#f5f5f5' : 'white'
+                    }}
+                  />
+                </div>
+                <span style={{ fontSize: '11px', color: '#666', marginLeft: '8px', width: '140px' }}>
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', minWidth: '100px' }}>
+                  <input
+                    type="checkbox"
+                    checked={theyOweMeFirstChecked}
+                    onChange={(e) => {
+                      setTheyOweMeFirstChecked(e.target.checked);
+                      if (!e.target.checked) {
+                        setTheyOweMeFirstAmount(0);
+                      }
+                    }}
+                    style={{ marginRight: '4px' }}
+                  />
+                  <span>They owe me</span>
+                </label>
+                <div style={{ position: 'relative', flex: 1 }}>
+                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                  <input
+                    type="number"
+                    value={theyOweMeFirstChecked ? (theyOweMeFirstAmount || '') : ''}
+                    onChange={(e) => setTheyOweMeFirstAmount(parseFloat(e.target.value) || 0)}
+                    placeholder="Amount"
+                    step="any"
+                    min="0"
+                    disabled={!theyOweMeFirstChecked}
+                    style={{
+                      padding: '8px 12px 8px 25px',
+                      fontSize: '14px',
+                      border: '1px solid #ddd',
+                      borderRadius: '4px',
+                      width: '100%',
+                      backgroundColor: !theyOweMeFirstChecked ? '#f5f5f5' : 'white'
+                    }}
+                  />
+                </div>
+                <span style={{ fontSize: '11px', color: '#666', marginLeft: '5px', width: '140px' }}>
+                  I'm sure I will get it back
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', minWidth: '100px' }}>
+                  <input
+                    type="checkbox"
+                    checked={theyOweMeSecondChecked}
+                    onChange={(e) => {
+                      setTheyOweMeSecondChecked(e.target.checked);
+                      if (!e.target.checked) {
+                        setTheyOweMeSecondAmount(0);
+                      }
+                    }}
+                    style={{ marginRight: '4px' }}
+                  />
+                  <span>They owe me</span>
+                </label>
+                <div style={{ position: 'relative', flex: 1 }}>
+                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                  <input
+                    type="number"
+                    value={theyOweMeSecondChecked ? (theyOweMeSecondAmount || '') : ''}
+                    onChange={(e) => setTheyOweMeSecondAmount(parseFloat(e.target.value) || 0)}
+                    placeholder="Amount"
+                    step="any"
+                    min="0"
+                    disabled={!theyOweMeSecondChecked}
+                    style={{
+                      padding: '8px 12px 8px 25px',
+                      fontSize: '14px',
+                      border: '1px solid #ddd',
+                      borderRadius: '4px',
+                      width: '100%',
+                      backgroundColor: !theyOweMeSecondChecked ? '#f5f5f5' : 'white'
+                    }}
+                  />
+                </div>
+                <span style={{ fontSize: '11px', color: '#666', marginLeft: '5px', width: '140px' }}>
+                  Not sure if I'll get it back
+                </span>
+              </div>
+              </div>
+            )}
+          </div>
+
+          {!((noCashGlobal === true) && (noLoanGlobal === true)) && (noCashGlobal !== null || noLoanGlobal !== null) && (
             <>
               <div style={{ margin: '8px 0', padding: '8px 0' }}>
                 <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '5px', cursor: 'pointer', textAlign: 'left' }}>
@@ -576,7 +862,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       type="number"
                       value={fees || ''}
                       onChange={(e) => setFees(parseFloat(e.target.value) || 0)}
-                      placeholder="Total fees"
+                      placeholder="As of today"
                       step="any"
                       min="0"
                     />
@@ -588,16 +874,20 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
         </div>
 
         <div className="result">
-          {allFieldsComplete ? (
+          {noCashGlobal === null || noLoanGlobal === null ? (
+            <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'maroon' }}>
+              Please fill out the missing field(s)
+            </span>
+          ) : allFieldsComplete || ((noCashGlobal === true) && (noLoanGlobal === true)) ? (
             <>
               <span style={{ fontSize: '16.8px', fontWeight: 'normal', color: '#525252' }}>Total: </span>
-              <span style={{ color: total < 0 ? '#ff0000' : '#006400' }}>
+              <span style={{ color: '#0066cc' }}>
                 ${total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               </span>
             </>
           ) : (
             <span style={{ fontSize: '12px', fontStyle: 'italic', color: 'maroon' }}>
-              Please fill out all the fields
+              Please fill out the missing field(s)
             </span>
           )}
         </div>

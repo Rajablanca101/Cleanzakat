@@ -34,7 +34,7 @@ body {
   padding: 40px 25px 25px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   text-align: center;
-  min-height: 280px;
+  min-height: 564px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -130,8 +130,8 @@ button:hover {
 }
 
 .zakat-no {
-  border-color: #51cf66;
-  background: linear-gradient(135deg, #f0fff4 0%, #e6fcf5 100%);
+  border-color: #4dabf7;
+  background: linear-gradient(135deg, #e7f5ff 0%, #d0ebff 100%);
 }
 
 .timestamp {
@@ -139,4 +139,254 @@ button:hover {
   color: #999;
   margin-top: 5px;
   font-style: italic;
+}
+
+@keyframes flash {
+  0%, 50% { opacity: 1; }
+  25%, 75% { opacity: 0.3; }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  /* Tablet */
+  .calculator-row {
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+  
+  .calculator-row > div {
+    flex: none !important;
+    width: 85% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+  }
+  
+  .main-container {
+    max-width: 100%;
+    padding: 0 20px;
+  }
+  
+  body {
+    padding: 15px;
+  }
+  
+  h1 {
+    font-size: 36px !important;
+  }
+  
+  .gold-price-container {
+    flex-direction: column !important;
+    gap: 15px !important;
+  }
+  
+  .gold-price-text-box,
+  .gold-price-chart-box {
+    width: 85% !important;
+    max-width: none !important;
+  }
+  
+  .gold-price-text-box > div,
+  .gold-price-chart-box > div {
+    flex-direction: column !important;
+    gap: 15px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  
+  .zakat-status-container {
+    width: 85% !important;
+    max-width: none !important;
+  }
+  
+  .history-table {
+    width: 90% !important;
+    max-width: 100% !important;
+    margin: 20px auto !important;
+    overflow-x: auto !important;
+    display: block !important;
+  }
+  
+  .history-table th,
+  .history-table td {
+    padding: 3px 15px !important;
+    font-size: 12px !important;
+  }
+  
+  .history-table th:first-child,
+  .history-table td:first-child {
+    width: 35% !important;
+    min-width: 120px !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:first-child {
+    font-size: 16.8px !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:nth-child(2) {
+    font-size: 13.2px !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:nth-child(3) {
+    font-size: 10.8px !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:nth-child(4) {
+    font-size: 24px !important;
+  }
+  
+  .gold-price-chart-box > div > div {
+    height: 180px !important;
+    max-height: 180px !important;
+    overflow: hidden !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile */
+  .calculator-row {
+    flex-direction: column !important;
+    gap: 15px !important;
+  }
+  
+  .calculator-row > div {
+    flex: none !important;
+    width: 95% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+  }
+  
+  .main-container {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+  
+  body {
+    padding: 10px;
+  }
+  
+  h1 {
+    font-size: 28px !important;
+  }
+  
+  .gold-price-container {
+    flex-direction: column !important;
+    gap: 15px !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  
+  .gold-price-text-box,
+  .gold-price-chart-box {
+    width: 85% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+  }
+  
+  .zakat-status-container {
+    width: 85% !important;
+    max-width: none !important;
+  }
+  
+  .history-table {
+    width: 90% !important;
+    max-width: 100% !important;
+    margin: 20px auto !important;
+    overflow-x: auto !important;
+    display: block !important;
+  }
+  
+  .history-table th,
+  .history-table td {
+    padding: 3px 15px !important;
+    font-size: 12px !important;
+  }
+  
+  .history-table th:first-child,
+  .history-table td:first-child {
+    width: 35% !important;
+    min-width: 120px !important;
+  }
+  
+  .history-table th,
+  .history-table td {
+    padding: 3px 5px !important;
+  }
+  
+  .history-table th:nth-child(2),
+  .history-table td:nth-child(2) {
+    padding-left: 15px !important;
+  }
+  
+  .calculator-box {
+    padding: 30px 20px 20px;
+    min-height: 525px;
+  }
+  
+  .zakat-box {
+    padding: 20px 15px 15px;
+  }
+  
+  .gold-price-text-box > div,
+  .gold-price-chart-box > div {
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px 15px !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:first-child {
+    font-size: 14.4px !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:nth-child(2) {
+    font-size: 12px !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:nth-child(3) {
+    font-size: 9.6px !important;
+    line-height: 1.2 !important;
+  }
+  
+  .gold-price-text-box > div > div:first-child > div:nth-child(4) {
+    font-size: 20px !important;
+  }
+  
+  .gold-price-text-box > div > div:last-child > div {
+    font-size: 9px !important;
+  }
+  
+  .gold-price-chart-box > div > div {
+    height: auto !important;
+    max-height: 150px !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  
+  .gold-price-chart-box > div > div > * {
+    max-height: none !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  
+  .gold-price-chart-box canvas {
+    max-height: none !important;
+    height: auto !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  
+  .gold-price-chart-box > div > div > div:last-child {
+    font-size: 10px !important;
+    padding-top: 5px !important;
+    height: auto !important;
+    text-align: center !important;
+  }
 }
