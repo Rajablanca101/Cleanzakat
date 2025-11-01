@@ -86,7 +86,7 @@ export function getEligibleJewelryTotal(jewelryValue: number, jewelryDate: strin
 export function getEligibleRealEstateTotal(realEstateEntries: Array<{
   value: number, 
   date: string, 
-  option: string,
+  option: string | null,
   fees?: number,
   monthlyRent?: number,
   monthlyRentDate?: string,
@@ -153,7 +153,7 @@ export function getMinimumContinuousOwnership(
   cryptoEntries: Array<{amount: number, currentPrice: number, date: string}> = [],
   jewelryValue: number = 0,
   jewelryDate: string = '',
-  realEstateEntries: Array<{value: number, date: string, option: string, fees?: number, monthlyRent?: number, rentFees?: number, generatesRent?: boolean}> = [],
+  realEstateEntries: Array<{value: number, date: string, option: string | null, fees?: number, monthlyRent?: number, rentFees?: number, generatesRent?: boolean}> = [],
   fundValue: number = 0,
   fundDate: string = '',
   fundOption: string = '',

@@ -18,7 +18,7 @@ interface CryptoEntry {
 interface PropertyEntry {
   value: number;
   date: string;
-  option: string;
+  option: string | null;
   fees?: number;
   monthlyRent?: number;
   monthlyRentDate?: string;

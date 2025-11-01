@@ -293,8 +293,10 @@ export default function Home() {
 </body>
 </html>`;
     
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
+    if (printWindow) {
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+    }
     setShowDownloadMenu(false);
   };
 

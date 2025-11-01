@@ -2,6 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+interface NearestPoint {
+  price: number;
+  month: string;
+  index: number;
+  x: number;
+  y: number;
+}
+
 export default function GoldPriceChart() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -190,7 +198,7 @@ export default function GoldPriceChart() {
       const canvasY = mouseY * scaleY;
       
       // Find nearest point
-      let nearestPoint = null;
+      let nearestPoint: NearestPoint | null = null;
       let minDistance = Infinity;
       
       goldPriceData.forEach((point, index) => {
@@ -205,12 +213,13 @@ export default function GoldPriceChart() {
       });
       
       if (nearestPoint) {
+        const { x, y, price, month } = nearestPoint;
         setTooltip({
           show: true,
-          x: nearestPoint.x,
-          y: nearestPoint.y,
-          price: nearestPoint.price,
-          month: nearestPoint.month
+          x,
+          y,
+          price,
+          month
         });
       } else {
         setTooltip(prev => ({ ...prev, show: false }));
@@ -223,6 +232,11 @@ export default function GoldPriceChart() {
     
     canvas.addEventListener('mousemove', handleMouseMove);
     canvas.addEventListener('mouseleave', handleMouseLeave);
+    
+    return () => {
+      canvas.removeEventListener('mousemove', handleMouseMove);
+      canvas.removeEventListener('mouseleave', handleMouseLeave);
+    };
     };
 
     // Initial draw
@@ -236,8 +250,6 @@ export default function GoldPriceChart() {
     window.addEventListener('resize', handleResize);
     
     return () => {
-      canvas.removeEventListener('mousemove', handleMouseMove);
-      canvas.removeEventListener('mouseleave', handleMouseLeave);
       window.removeEventListener('resize', handleResize);
     };
 

@@ -15,7 +15,7 @@ interface CryptoEntry {
 interface PropertyEntry {
   value: number;
   date: string;
-  option: string;
+  option: string | null;
   fees?: number;
   monthlyRent?: number;
   monthlyRentDate?: string;
@@ -189,10 +189,10 @@ export default function HistoryTracker({
     // Only check if it's the 365th day since portfolio first reached Nesab
     const nesab365thDay = findNesab365thDay();
     
-    const isNesabMatch = nesab365thDay && 
+    const isNesabMatch = nesab365thDay ? 
                         checkDate.getFullYear() === nesab365thDay.getFullYear() &&
                         checkDate.getMonth() === nesab365thDay.getMonth() &&
-                        checkDate.getDate() === nesab365thDay.getDate();
+                        checkDate.getDate() === nesab365thDay.getDate() : false;
     
     return isNesabMatch;
   };
@@ -597,8 +597,10 @@ export default function HistoryTracker({
 </body>
 </html>`;
     
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
+    if (printWindow) {
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+    }
     setShowDownloadMenu(false);
   };
 
