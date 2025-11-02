@@ -459,10 +459,37 @@ button:hover {
     align-items: center !important;
   }
 
-  /* Radio button groups - keep horizontal for readability */
+  /* Radio button groups - stack vertically on mobile */
   .calculator-box div[style*="display: flex"][style*="alignItems: center"][style*="gap: 8px"][style*="marginBottom: 8px"]:has(input[type="radio"]) {
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    gap: 12px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  /* Individual radio button labels take full width */
+  .calculator-box label:has(input[type="radio"]) {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Target additional radio button container patterns */
+  .calculator-box div[style*="display: flex"][style*="alignItems: center"]:has(label input[type="radio"]) {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  /* Specific targeting for jewelry calculator radio containers */
+  .calculator-box div[style*="margin: 10px 0 15px 0"] label:has(input[type="radio"]) {
+    width: 100% !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* People section radio buttons */
+  .calculator-box div[style*="display: flex"][style*="gap: 8px"][style*="marginBottom: 15px"]:has(input[type="radio"]) {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
   }
 }

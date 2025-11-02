@@ -318,7 +318,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             }}>
               Cash in Bank
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '8px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -487,7 +487,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             }}>
               Credit Card debt
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '8px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -658,7 +658,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             </div>
             
             {/* People Radio Buttons */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '15px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -834,8 +834,8 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
 
           {!((noCashGlobal === true) && (noLoanGlobal === true)) && (noCashGlobal !== null || noLoanGlobal !== null) && (
             <>
-              <div style={{ margin: '8px 0', padding: '8px 0' }}>
-                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '5px', cursor: 'pointer', textAlign: 'left' }}>
+              <div style={{ margin: '8px 0', padding: '8px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', textAlign: 'left' }}>
                   <input
                     type="radio"
                     name="cashFeeOption"
