@@ -72,7 +72,7 @@ export default function ZakatStatusBox({ grandTotal, allAssetsTotal }: ZakatStat
               color: '#1976d2',
               marginTop: '5px'
             }}>
-              <span style={{ animation: 'flash 2s infinite' }}>Your Assets are not zakatable</span>
+              <span>Your Assets are not zakatable</span>
             </div>
             <div style={{
               fontSize: '12px',
