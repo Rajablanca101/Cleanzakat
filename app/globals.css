@@ -391,7 +391,8 @@ button:hover {
   
   .calculator-box {
     padding: 30px 20px 20px;
-    min-height: 525px;
+    min-height: auto;
+    height: auto;
   }
   
   .zakat-box {
