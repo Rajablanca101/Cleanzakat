@@ -317,7 +317,8 @@ button:hover {
   /* Mobile */
   .calculator-row {
     flex-direction: column !important;
-    gap: 15px !important;
+    gap: 20px !important;
+    margin-bottom: 20px !important;
   }
   
   .calculator-row > div {
