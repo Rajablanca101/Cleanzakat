@@ -180,7 +180,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
           Real Estate
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px', paddingTop: '38px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px', paddingTop: '38px' }}>
           <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
             <input
               type="radio"
@@ -281,7 +281,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                     )}
                     <div>
                       <div style={{ marginBottom: '15px' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                           <input
                             type="radio"
                             name={`investmentOption-${entry.id}`}
@@ -292,7 +292,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                           />
                           <span>I live in it</span>
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                           <input
                             type="radio"
                             name={`investmentOption-${entry.id}`}
@@ -301,9 +301,9 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                             onChange={() => updatePropertyOption(entry.id, 'dependant')}
                             style={{ marginRight: '8px', flexShrink: 0 }}
                           />
-                          <span>My dependents (father, mother, or kids) live in it for free</span>
+                          <span>My dependents live in it for free</span>
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                           <input
                             type="radio"
                             name={`investmentOption-${entry.id}`}
@@ -312,7 +312,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                             onChange={() => updatePropertyOption(entry.id, 'hardship')}
                             style={{ marginRight: '8px', flexShrink: 0 }}
                           />
-                          <span>I own it as an investment for future hardship or savings</span>
+                          <span>Owned as investment for future needs</span>
                         </label>
                       </div>
 
@@ -378,7 +378,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                           </div>
 
                           <div style={{ paddingTop: '15px', paddingBottom: '2px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '8px' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px' }}>
                               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                                 <input
                                   type="radio"

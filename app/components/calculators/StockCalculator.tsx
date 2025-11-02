@@ -112,7 +112,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
           Stock Exchange
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', paddingTop: '45px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px', paddingTop: '45px' }}>
           <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
             <input
               type="radio"
@@ -161,7 +161,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
 
         {noStockGlobal === false && (
           <div style={{ margin: '10px 0 15px 0', border: '1px solid #666', borderRadius: '8px', padding: '12px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
               <input
                 type="radio"
                 name="stockOption"
@@ -172,7 +172,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
               />
               <span>Daily trade: Buy and sell as prices fluctuate</span>
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
               <input
                 type="radio"
                 name="stockOption"
@@ -181,7 +181,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
                 onChange={() => setOption('longterm')}
                 style={{ marginRight: '8px', flexShrink: 0 }}
               />
-              <span>Long-term investment: Hold without plans to sell soon</span>
+              <span>Held with no plans to sell soon</span>
             </label>
 
             {option === 'longterm' && (

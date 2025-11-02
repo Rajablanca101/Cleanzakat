@@ -111,7 +111,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '38px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -170,7 +170,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
           {noJewelryGlobal === false && (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <div style={{ margin: '10px 0 15px 0', border: '1px solid #666', borderRadius: '8px', padding: '12px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="jewelryOption"
@@ -181,7 +181,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                     />
                     <span>My spouse's jewelry</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="jewelryOption"
@@ -192,7 +192,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                     />
                     <span>For personal use, with no investment intention</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="jewelryOption"
@@ -250,8 +250,8 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                       </div>
                     </div>
 
-                    <div style={{ margin: '8px 0', padding: '8px 0' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '5px', cursor: 'pointer', textAlign: 'left' }}>
+                    <div style={{ margin: '8px 0', padding: '8px 0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', textAlign: 'left' }}>
                         <input
                           type="radio"
                           name="jewelryFeeOption"

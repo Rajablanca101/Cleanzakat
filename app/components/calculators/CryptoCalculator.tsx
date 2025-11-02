@@ -169,7 +169,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: noCryptoGlobal === true ? 'center' : 'space-between', paddingTop: '42px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', marginTop: '4px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px', marginTop: '4px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"

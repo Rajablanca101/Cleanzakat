@@ -117,7 +117,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: noFundGlobal === true ? 'center' : 'space-between', paddingTop: '55px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', marginTop: '-5px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px', marginTop: '-5px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -170,7 +170,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
             {noFundGlobal === false && (
               <>
                 <div style={{ margin: '10px 0 15px 0', border: '1px solid #666', borderRadius: '8px', padding: '12px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="fundOption"
@@ -181,7 +181,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                     />
                     <span>I can withdraw anytime</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="fundOption"
@@ -192,7 +192,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                     />
                     <span>Withdrawal requires forms and a wait</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="fundOption"
@@ -201,9 +201,9 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                       onChange={() => setOption('thirdparty')}
                       style={{ marginRight: '8px', flexShrink: 0 }}
                     />
-                    <span>Withdrawal needs third-party approval, may be denied</span>
+                    <span>Withdrawal requires approval and may be denied</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '8px', cursor: 'pointer', textAlign: 'left' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
                       type="radio"
                       name="fundOption"
