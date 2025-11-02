@@ -615,4 +615,9 @@ button:hover {
     margin-bottom: 10px !important;
     align-items: flex-start !important;
   }
+
+  /* Reduce space between calculator rows on mobile */
+  .calculator-row[style*="marginTop: '20px'"] {
+    margin-top: 10px !important;
+  }
 }
