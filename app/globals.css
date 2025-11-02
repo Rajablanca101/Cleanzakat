@@ -389,4 +389,80 @@ button:hover {
     height: auto !important;
     text-align: center !important;
   }
+
+  /* Mobile Input Fields - Stack vertically and take full width */
+  .calculator-box div[style*="display: flex"][style*="gap: 10px"] {
+    flex-direction: column !important;
+    gap: 15px !important;
+  }
+
+  .calculator-box div[style*="flex: 1"] {
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  .calculator-box input[type="number"],
+  .calculator-box input[type="date"] {
+    width: 100% !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Input field containers with flex layout */
+  .calculator-box div[style*="display: flex"][style*="alignItems: flex-end"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .calculator-box div[style*="display: flex"][style*="alignItems: center"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .calculator-box label[style*="display: flex"] {
+    justify-content: flex-start !important;
+    width: 100% !important;
+  }
+
+  .calculator-box div[style*="position: relative"][style*="flex: 1"] {
+    margin-bottom: 10px !important;
+  }
+
+  /* Date picker labels and inputs */
+  .calculator-box div[style*="fontSize: '11px'"][style*="textAlign: 'right'"] {
+    text-align: left !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* People section input containers */
+  .calculator-box div[style*="display: flex"][style*="gap: 10px"][style*="marginBottom: '8px'"] {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  /* Checkbox and input field combinations */
+  .calculator-box label[style*="minWidth: '100px'"] {
+    min-width: auto !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Date picker inputs full width */
+  .calculator-box input[type="text"] {
+    width: 100% !important;
+  }
+
+  /* Button containers */
+  .calculator-box div[style*="display: flex"][style*="justifyContent: space-between"] {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  /* Radio button groups - keep horizontal for readability */
+  .calculator-box div[style*="display: flex"][style*="alignItems: center"][style*="gap: 8px"][style*="marginBottom: 8px"]:has(input[type="radio"]) {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+  }
 }
