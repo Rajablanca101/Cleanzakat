@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import {
   generate24MonthHistory,
+  generateFlexibleMonthHistory,
   generateMonthlyDailyValues,
   saveHistoryToLocalStorage
 } from '@/utils/historyGenerator';
@@ -17,6 +18,8 @@ interface CryptoEntry {
 
 interface PropertyEntry {
   value: number;
+  estimatedTax: number;
+  equity: number;
   date: string;
   option: string | null;
   fees?: number;
@@ -86,17 +89,27 @@ export default function HistoryControls({
   iOweThemTotal
 }: HistoryControlsProps) {
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [reportPeriod, setReportPeriod] = useState<'13-months' | '2-years' | '5-years'>('13-months');
 
-  const handleGenerate24MonthHistory = () => {
+  const handleGenerateHistory = () => {
     console.log('Generate button clicked - always generating table');
     
     // Always generate table regardless of validation or asset amounts  
     setErrorMessage('');
 
-    console.log('Generating history...');
+    // Determine number of months based on selected period
+    let monthsToGenerate = 13; // default
+    if (reportPeriod === '2-years') {
+      monthsToGenerate = 24;
+    } else if (reportPeriod === '5-years') {
+      monthsToGenerate = 60;
+    }
+
+    console.log(`Generating history for ${monthsToGenerate} months...`);
     
     // First generate the monthly history
-    const history = generate24MonthHistory(
+    const history = generateFlexibleMonthHistory(
+      monthsToGenerate,
       cashTotal,
       cryptoEntries,
       jewelryTotal,
@@ -272,33 +285,81 @@ export default function HistoryControls({
 
   // Always render the button regardless of any conditions
   return (
-    <div style={{ marginBottom: '200px' }}>
-      <button
-        onClick={handleGenerate24MonthHistory}
-        style={{
-          background: '#98c1ff',
-          color: '#003366',
-          border: 'none',
-          padding: '12px 25px',
-          fontSize: '14px',
-          fontWeight: 'bold',
-          borderRadius: '25px',
-          cursor: 'pointer',
-          boxShadow: '0 3px 10px rgba(0, 0, 0, 0.2)',
-          transition: 'transform 0.3s ease, box-shadow 0.3s ease'
-        }}
-        onMouseOver={(e) => {
-          e.currentTarget.style.transform = 'scale(1.05)';
-          e.currentTarget.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.3)';
-        }}
-        onMouseOut={(e) => {
-          e.currentTarget.style.transform = 'scale(1)';
-          e.currentTarget.style.boxShadow = '0 3px 10px rgba(0, 0, 0, 0.2)';
-        }}
-        title="Generate 24-month report based on current values"
-      >
-        Generate 24-Month Report
-      </button>
+    <div style={{ marginBottom: '50px' }}>
+      {/* Radio buttons for report period */}
+      <div style={{ 
+        display: 'flex', 
+        flexDirection: 'row', 
+        gap: '20px', 
+        marginBottom: '20px',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        textAlign: 'center'
+      }}>
+        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: 'white', cursor: 'pointer' }}>
+          <input
+            type="radio"
+            name="reportPeriod"
+            value="13-months"
+            checked={reportPeriod === '13-months'}
+            onChange={(e) => setReportPeriod(e.target.value as '13-months' | '2-years' | '5-years')}
+            style={{ marginRight: '8px' }}
+          />
+          <span>13 Months</span>
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: 'white', cursor: 'pointer' }}>
+          <input
+            type="radio"
+            name="reportPeriod"
+            value="2-years"
+            checked={reportPeriod === '2-years'}
+            onChange={(e) => setReportPeriod(e.target.value as '13-months' | '2-years' | '5-years')}
+            style={{ marginRight: '8px' }}
+          />
+          <span>2 years</span>
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: 'white', cursor: 'pointer' }}>
+          <input
+            type="radio"
+            name="reportPeriod"
+            value="5-years"
+            checked={reportPeriod === '5-years'}
+            onChange={(e) => setReportPeriod(e.target.value as '13-months' | '2-years' | '5-years')}
+            style={{ marginRight: '8px' }}
+          />
+          <span>5 years</span>
+        </label>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+        <button
+          onClick={handleGenerateHistory}
+          style={{
+            background: '#98c1ff',
+            color: '#003366',
+            border: 'none',
+            padding: '12px 25px',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            borderRadius: '25px',
+            cursor: 'pointer',
+            boxShadow: '0 3px 10px rgba(0, 0, 0, 0.2)',
+            transition: 'transform 0.3s ease, box-shadow 0.3s ease'
+          }}
+          onMouseOver={(e) => {
+            e.currentTarget.style.transform = 'scale(1.05)';
+            e.currentTarget.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.3)';
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = '0 3px 10px rgba(0, 0, 0, 0.2)';
+          }}
+          title="Generate Zakat report based on current values"
+        >
+          Generate Zakat Report
+        </button>
+      </div>
       {errorMessage && (
         <div style={{
           marginTop: '15px',

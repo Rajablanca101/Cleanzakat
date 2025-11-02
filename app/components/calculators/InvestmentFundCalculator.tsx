@@ -80,6 +80,12 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
   const showInputs = option === 'voluntary' || option === 'paperwork';
   const total = fundValue - fees;
 
+  // Individual field validation
+  const isFundValueMissing = noFundGlobal === false && showInputs && (!fundValue || fundValue === 0);
+  const isFundFeesMissing = noFundGlobal === false && showInputs && (!fees || fees === 0);
+  const isFundDateMissing = noFundGlobal === false && showInputs && (!fundDate || fundDate.trim() === '');
+  const isFundOptionMissing = noFundGlobal === false && !option;
+
   // Check if all required fields are filled
   let allFieldsComplete = true;
 
@@ -115,7 +121,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
           Traditional IRA - Roth IRA - 401(k) - 403(b) - 457
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: noFundGlobal === true ? 'center' : 'space-between', paddingTop: '55px' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '55px' }}>
           <div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px', marginTop: '-5px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
@@ -150,19 +156,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
           </div>
 
           {noFundGlobal === true && (
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
-              flex: 1
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                  NO ZAKAT to calculate
-                </span>
-              </div>
-            </div>
+            <div></div>
           )}
 
           <div>
@@ -216,68 +210,51 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                   </label>
 
                   {(option === 'thirdparty' || option === 'nowithdraw') && (
-                    <div style={{ 
-                      display: 'flex', 
-                      justifyContent: 'center', 
-                      alignItems: 'center', 
-                      marginTop: '20px'
-                    }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                        <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                        <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                          NO ZAKAT to calculate
-                        </span>
-                      </div>
-                    </div>
+                    <div></div>
                   )}
                 </div>
 
                 {showInputs && (
                   <>
-                    <div style={{ margin: '10px 0', display: 'flex', gap: '10px' }}>
-                      <div style={{ flex: 0.5 }}>
-                        <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                          As if you were to cash it out today
-                        </div>
-                        <div style={{ position: 'relative' }}>
-                          <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            value={fundValue || ''}
-                            onChange={(e) => setFundValue(parseFloat(e.target.value) || 0)}
-                            placeholder="Fund value"
-                            step="any"
-                            min="0"
-                            style={{
-                              padding: '8px 12px 8px 25px',
-                              fontSize: '14px',
-                              border: '1px solid #ddd',
-                              borderRadius: '4px',
-                              width: '100%',
-                              height: '35px',
-                              boxSizing: 'border-box'
-                            }}
-                          />
-                        </div>
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
+                        As if you were to cash it out today
                       </div>
-                      <div style={{ flex: 0.5 }}>
-                        <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                          Date enrolled
-                        </div>
-                        <div style={{ height: '35px' }}>
-                          <DatePicker
-                            value={fundDate}
-                            onChange={(date) => setFundDate(date)}
-                            placeholder="Select date"
-                          />
-                        </div>
+                      <div style={{ position: 'relative' }}>
+                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          value={fundValue || ''}
+                          onChange={(e) => setFundValue(parseFloat(e.target.value) || 0)}
+                          placeholder="Fund value"
+                          step="any"
+                          min="0"
+                          style={{
+                            padding: '8px 12px 8px 25px',
+                            fontSize: '14px',
+                            border: (noFundGlobal === false && showInputs && (!fundValue || fundValue === 0)) && !allFieldsComplete ? '1px solid crimson' : (fundValue > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                            borderRadius: '4px',
+                            width: '100%',
+                            height: '35px',
+                            boxSizing: 'border-box'
+                          }}
+                        />
                       </div>
                     </div>
-                    <div style={{ margin: '6px 0 10px 0' }}>
-                      <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                        &nbsp;
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ height: '35px' }}>
+                        <DatePicker
+                          value={fundDate}
+                          onChange={(date) => setFundDate(date)}
+                          placeholder="Select date"
+                          style={{
+                            border: (noFundGlobal === false && showInputs && (!fundDate || fundDate.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (fundDate && fundDate.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                          }}
+                        />
                       </div>
+                    </div>
+                    <div style={{ margin: '0px 0 10px 0' }}>
                       <div style={{ position: 'relative' }}>
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
@@ -291,7 +268,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                           style={{
                             padding: '8px 12px 8px 25px',
                             fontSize: '14px',
-                            border: '1px solid #ddd',
+                            border: (noFundGlobal === false && showInputs && (!fees || fees === 0)) && !allFieldsComplete ? '1px solid crimson' : (fees > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
                             borderRadius: '4px',
                             width: '100%',
                             height: '35px',

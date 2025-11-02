@@ -377,7 +377,7 @@ export default function Home() {
             <span style={{ color: 'white' }}>CLEAN </span>
             <span style={{ color: '#97c1ff' }}>ZAKAT</span>
           </h1>
-          <p style={{ fontSize: '18px', color: 'white', margin: '10px 0 0 15px', fontWeight: 'normal', letterSpacing: '3.14px', textAlign: 'center' }}>An extensive Zakat Smart Agent</p>
+          <p style={{ fontSize: '18px', color: 'white', margin: '10px 0 0 15px', fontWeight: 'normal', letterSpacing: '3.14px', textAlign: 'center' }}>Zakat Smart Agent</p>
         </div>
       </div>
 

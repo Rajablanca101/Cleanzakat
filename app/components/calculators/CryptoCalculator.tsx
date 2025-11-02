@@ -138,6 +138,14 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
     }));
   };
 
+  // Individual field validation for crypto entries
+  const getIsAmountMissing = (entry: CryptoEntry) => noCryptoGlobal === false && (
+    typeof entry.amount === 'string' && entry.amount === '' || entry.amount === null || entry.amount === undefined ||
+    !entry.amount || entry.amount === 0
+  );
+  const getIsFeesMissing = (entry: CryptoEntry) => noCryptoGlobal === false && (!entry.fees || entry.fees === 0);
+  const getIsDateMissing = (entry: CryptoEntry) => noCryptoGlobal === false && (!entry.date || entry.date.trim() === '');
+
   // Check if all required fields are filled for display
   let hasEmptyFields = false;
 
@@ -200,19 +208,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
           </div>
 
           {noCryptoGlobal === true && (
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
-              flex: 1
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                  NO ZAKAT to calculate
-                </span>
-              </div>
-            </div>
+            <div></div>
           )}
 
           <div>
@@ -246,92 +242,88 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                       <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
                         As of today
                       </div>
-                      <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
-                        <div style={{ flex: 0.4 }}>
-                          <select
-                            value={entry.selectedCrypto.name}
-                            onChange={(e) => {
-                              const crypto = CRYPTO_OPTIONS.find(c => c.name === e.target.value);
-                              if (crypto) updateEntry(entry.id, 'crypto', crypto);
-                            }}
-                            style={{
-                              width: '100%',
-                              padding: '8px 12px',
-                              fontSize: '14px',
-                              border: '1px solid #ddd',
-                              borderRadius: '4px',
-                              textAlign: 'center',
-                              background: 'white',
-                              height: '35px',
-                              boxSizing: 'border-box'
-                            }}
-                          >
-                            {CRYPTO_OPTIONS.map(option => (
-                              <option key={option.name} value={option.name}>
-                                {option.name}
-                              </option>
-                            ))}
-                          </select>
+                      <div style={{ marginBottom: '10px' }}>
+                        <select
+                          value={entry.selectedCrypto.name}
+                          onChange={(e) => {
+                            const crypto = CRYPTO_OPTIONS.find(c => c.name === e.target.value);
+                            if (crypto) updateEntry(entry.id, 'crypto', crypto);
+                          }}
+                          style={{
+                            width: '100%',
+                            padding: '8px 12px',
+                            fontSize: '14px',
+                            border: '1px solid #ddd',
+                            borderRadius: '4px',
+                            textAlign: 'center',
+                            background: 'white',
+                            height: '35px',
+                            boxSizing: 'border-box'
+                          }}
+                        >
+                          {CRYPTO_OPTIONS.map(option => (
+                            <option key={option.name} value={option.name}>
+                              {option.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div style={{ marginBottom: '10px' }}>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          value={entry.amount || ''}
+                          onChange={(e) => updateEntry(entry.id, 'amount', parseFloat(e.target.value) || 0)}
+                          placeholder="Amount"
+                          step="any"
+                          min="0"
+                          style={{
+                            padding: '8px 12px',
+                            fontSize: '14px',
+                            width: '100%',
+                            border: (noCryptoGlobal === false && (!entry.amount || entry.amount === 0)) && !allFieldsComplete ? '1px solid crimson' : (entry.amount > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                            borderRadius: '4px',
+                            height: '35px',
+                            boxSizing: 'border-box'
+                          }}
+                        />
+                      </div>
+                      <div style={{ marginBottom: '10px' }}>
+                        <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
+                          Date purchased/acquired
                         </div>
-                        <div style={{ flex: 0.6 }}>
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            value={entry.amount || ''}
-                            onChange={(e) => updateEntry(entry.id, 'amount', parseFloat(e.target.value) || 0)}
-                            placeholder="Amount"
-                            step="any"
-                            min="0"
+                        <div style={{ height: '35px' }}>
+                          <DatePicker
+                            value={entry.date}
+                            onChange={(date) => updateEntry(entry.id, 'date', date)}
+                            placeholder="Select date"
                             style={{
-                              padding: '8px 12px',
-                              fontSize: '14px',
-                              width: '100%',
-                              border: '1px solid #ddd',
-                              borderRadius: '4px',
-                              height: '35px',
-                              boxSizing: 'border-box'
+                              border: (noCryptoGlobal === false && (!entry.date || entry.date.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
                             }}
                           />
                         </div>
                       </div>
-                      <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
-                        <div style={{ flex: 0.4 }}>
-                          <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                            Date purchased/acquired
-                          </div>
-                          <div style={{ height: '35px' }}>
-                            <DatePicker
-                              value={entry.date}
-                              onChange={(date) => updateEntry(entry.id, 'date', date)}
-                              placeholder="Select date"
-                            />
-                          </div>
-                        </div>
-                        <div style={{ flex: 0.6 }}>
-                          <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                            &nbsp;
-                          </div>
-                          <div style={{ position: 'relative' }}>
-                            <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                            <input
-                              type="number"
-                              inputMode="decimal"
-                              value={entry.fees || ''}
-                              onChange={(e) => updateEntry(entry.id, 'fees', parseFloat(e.target.value) || 0)}
-                              placeholder="Penalties, fees, & taxes"
-                              step="any"
-                              min="0"
-                              style={{
-                                padding: '8px 12px 8px 25px',
-                                fontSize: '14px',
-                                border: '1px solid #ddd',
-                                borderRadius: '4px',
-                                width: '100%',
-                                height: '35px',
-                                boxSizing: 'border-box'
-                              }}
-                            />
-                          </div>
+                      <div style={{ marginBottom: '10px' }}>
+                        <div style={{ position: 'relative' }}>
+                          <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            value={entry.fees || ''}
+                            onChange={(e) => updateEntry(entry.id, 'fees', parseFloat(e.target.value) || 0)}
+                            placeholder="Penalties, fees, & taxes"
+                            step="any"
+                            min="0"
+                            style={{
+                              padding: '8px 12px 8px 25px',
+                              fontSize: '14px',
+                              border: (noCryptoGlobal === false && (!entry.fees || entry.fees === 0)) && !allFieldsComplete ? '1px solid crimson' : (entry.fees > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                              borderRadius: '4px',
+                              width: '100%',
+                              height: '35px',
+                              boxSizing: 'border-box'
+                            }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -368,21 +360,23 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                   </div>
                 ))}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                  <div style={{ position: 'relative' }}>
-                    {cryptoError && (
-                      <div style={{
-                        position: 'absolute',
-                        top: '0',
-                        left: '0',
-                        fontSize: '11px',
-                        color: '#d32f2f',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {cryptoError}
-                      </div>
-                    )}
+                {cryptoError && (
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginTop: '10px',
+                    marginBottom: '10px'
+                  }}>
+                    <div style={{
+                      fontSize: '11px',
+                      color: '#d32f2f',
+                      whiteSpace: 'nowrap'
+                    }}>
+                      {cryptoError}
+                    </div>
                   </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <span 
                       onClick={addEntry}

@@ -34,12 +34,11 @@ body {
   padding: 40px 25px 25px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   text-align: center;
-  min-height: 564px;
+  min-height: auto;
   display: flex;
   flex-direction: column;
   position: relative;
   flex: 1;
-  height: 100%;
 }
 
 .label {
@@ -48,7 +47,80 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 10px;
-  font-weight: 600;
+}
+
+.radio-group-responsive {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 767px) {
+  .radio-group-responsive {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.calculator-box-minimal {
+  min-height: auto !important;
+  height: auto !important;
+}
+
+@media (max-width: 767px) {
+  .history-section-container {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 0;
+  }
+  
+  .history-section-container > div {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  
+  .responsive-table {
+    width: 100% !important;
+    font-size: 12px !important;
+    margin: 0 !important;
+    border-spacing: 0 !important;
+  }
+  
+  .responsive-table th,
+  .responsive-table td {
+    padding: 8px 2px !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+  }
+  
+  .responsive-table th:first-child,
+  .responsive-table td:first-child {
+    padding: 8px 0 8px 0 !important;
+    text-align: left !important;
+    width: 15% !important;
+  }
+  
+  .responsive-table th:nth-child(2),
+  .responsive-table td:nth-child(2) {
+    padding: 8px 2px 8px 0 !important;
+    text-align: left !important;
+    width: 40% !important;
+  }
+  
+  .responsive-table th:nth-child(3),
+  .responsive-table td:nth-child(3) {
+    width: 30% !important;
+  }
+  
+  .responsive-table th:last-child,
+  .responsive-table td:last-child {
+    padding-right: 0 !important;
+    text-align: center !important;
+    width: 20% !important;
+    font-size: 11px !important;
+  }
 }
 
 .result {

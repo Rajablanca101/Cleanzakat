@@ -81,6 +81,11 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
 
   const showInputs = option === 'savings';
 
+  // Individual field validation
+  const isJewelryValueMissing = noJewelryGlobal === false && showInputs && (!jewelryValue || jewelryValue === 0);
+  const isJewelryDateMissing = noJewelryGlobal === false && showInputs && (!jewelryDate || jewelryDate.trim() === '');
+  const isJewelryTaxesMissing = noJewelryGlobal === false && showInputs && feeOption === 'no-subtract' && (!taxes || taxes === 0);
+
   // Check if all required fields are filled
   let hasEmptyFields = false;
 
@@ -144,31 +149,11 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
           </div>
 
           {noJewelryGlobal === true && (
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
-              flex: 1,
-              marginTop: '20px'
-            }}>
-              <div style={{ 
-                padding: '20px', 
-                backgroundColor: '#f5f5f5', 
-                borderRadius: '8px', 
-                textAlign: 'center'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                  <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                    NO ZAKAT to calculate
-                  </span>
-                </div>
-              </div>
-            </div>
+            <div></div>
           )}
 
           {noJewelryGlobal === false && (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
                 <div style={{ margin: '10px 0 15px 0', border: '1px solid #666', borderRadius: '8px', padding: '12px' }}>
                   <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
@@ -179,7 +164,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                       onChange={() => setOption('spouse')}
                       style={{ marginRight: '8px', flexShrink: 0 }}
                     />
-                    <span>My spouse's jewelry</span>
+                    <span>My spouse's jewelry (her/his responsability)</span>
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
                     <input
@@ -205,47 +190,50 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                   </label>
 
                   {(option === 'spouse' || option === 'special') && (
-                    <div style={{ 
-                      display: 'flex', 
-                      justifyContent: 'center', 
-                      alignItems: 'center', 
-                      marginTop: '15px'
-                    }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                        <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                        <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                          NO ZAKAT to calculate
-                        </span>
-                      </div>
-                    </div>
+                    <div></div>
                   )}
                 </div>
 
                 {showInputs && (
                   <>
-                    <div style={{ margin: '10px 0', display: 'flex', gap: '10px' }}>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ position: 'relative', marginTop: '17px' }}>
-                          <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            value={jewelryValue || ''}
-                            onChange={(e) => setJewelryValue(parseFloat(e.target.value) || 0)}
-                            placeholder="Value as of today"
-                            step="any"
-                            min="0"
-                          />
-                        </div>
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
+                        As if you were to cash it out today
                       </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'right' }}>
-                          Since owned
-                        </div>
+                      <div style={{ position: 'relative' }}>
+                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          value={jewelryValue || ''}
+                          onChange={(e) => setJewelryValue(parseFloat(e.target.value) || 0)}
+                          placeholder="Value as of today"
+                          step="any"
+                          min="0"
+                          style={{
+                            padding: '8px 12px 8px 25px',
+                            fontSize: '14px',
+                            border: (noJewelryGlobal === false && showInputs && (!jewelryValue || jewelryValue === 0)) && !allFieldsComplete ? '1px solid crimson' : (jewelryValue > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                            borderRadius: '4px',
+                            width: '100%',
+                            height: '35px',
+                            boxSizing: 'border-box'
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'left' }}>
+                        Since owned
+                      </div>
+                      <div style={{ height: '35px' }}>
                         <DatePicker
                           value={jewelryDate}
                           onChange={(date) => setJewelryDate(date)}
                           placeholder="Select date"
+                          style={{
+                            border: (noJewelryGlobal === false && showInputs && (!jewelryDate || jewelryDate.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (jewelryDate && jewelryDate.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                          }}
                         />
                       </div>
                     </div>
@@ -287,6 +275,15 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                             placeholder="Fees, Tax, and Penalties"
                             step="any"
                             min="0"
+                            style={{
+                              padding: '8px 12px 8px 25px',
+                              fontSize: '14px',
+                              border: (noJewelryGlobal === false && showInputs && feeOption === 'no-subtract' && (!taxes || taxes === 0)) && !allFieldsComplete ? '1px solid crimson' : (taxes > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                              borderRadius: '4px',
+                              width: '100%',
+                              height: '35px',
+                              boxSizing: 'border-box'
+                            }}
                           />
                         </div>
                       </div>

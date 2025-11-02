@@ -184,9 +184,11 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   }, [cashEntries, loanEntries, fees, feeOption, noCashGlobal, noLoanGlobal, iOweThemChecked, iOweThemAmount, theyOweMeFirstChecked, theyOweMeFirstAmount, theyOweMeSecondChecked, theyOweMeSecondAmount]);
 
   const addCashEntry = () => {
-    // Check if all existing cash entries have dates filled
-    const hasEmptyDates = cashEntries.some(entry => !entry.date || entry.date.trim() === '');
-    if (hasEmptyDates) {
+    // Check if all existing cash entries have amounts and dates filled
+    const hasEmptyFields = cashEntries.some(entry => 
+      !entry.date || entry.date.trim() === '' || !entry.amount || entry.amount === 0
+    );
+    if (hasEmptyFields) {
       setCashError('Use the first input first');
       setTimeout(() => setCashError(''), 3000);
       return;
@@ -208,9 +210,11 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   };
 
   const addLoanEntry = () => {
-    // Check if all existing loan entries have dates filled
-    const hasEmptyDates = loanEntries.some(entry => !entry.date || entry.date.trim() === '');
-    if (hasEmptyDates) {
+    // Check if all existing loan entries have amounts and dates filled
+    const hasEmptyFields = loanEntries.some(entry => 
+      !entry.date || entry.date.trim() === '' || !entry.amount || entry.amount === 0
+    );
+    if (hasEmptyFields) {
       setLoanError('Use the first input first');
       setTimeout(() => setLoanError(''), 3000);
       return;
@@ -253,7 +257,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     hasEmptyCashDateDisplay = cashEntries.some(entry => !entry.date || entry.date.trim() === '');
     hasEmptyCashAmountDisplay = cashEntries.some(entry => 
       typeof entry.amount === 'string' && entry.amount === '' || entry.amount === null || entry.amount === undefined || 
-      (!entry.amount && entry.amount !== 0)
+      !entry.amount || entry.amount === 0
     );
   }
   
@@ -271,7 +275,12 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
   
   const isFeesRequired = feeOption === 'no-subtract' && (!effectiveNoCashDisplay || !effectiveNoLoanDisplay);
   const hasEmptyFees = isFeesRequired && (!fees || fees === 0);
-  const allFieldsComplete = (effectiveNoCashDisplay && effectiveNoLoanDisplay) || (!hasEmptyCashDateDisplay && !hasEmptyCashAmountDisplay && !hasIncompleteLoanEntriesDisplay && !hasEmptyFees);
+  
+  // People section validation
+  const isIOweThemAmountMissing = peopleOption === 'applicable' && iOweThemChecked && (!iOweThemAmount || iOweThemAmount === 0);
+  const isTheyOweMeAmountMissing = peopleOption === 'applicable' && theyOweMeFirstChecked && (!theyOweMeFirstAmount || theyOweMeFirstAmount === 0);
+  
+  const allFieldsComplete = (effectiveNoCashDisplay && effectiveNoLoanDisplay) || (!hasEmptyCashDateDisplay && !hasEmptyCashAmountDisplay && !hasIncompleteLoanEntriesDisplay && !hasEmptyFees && !isIOweThemAmountMissing && !isTheyOweMeAmountMissing);
   
   let total = 0;
   if (allFieldsComplete) {
@@ -303,9 +312,9 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
           Money
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', paddingTop: '45px' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', paddingTop: '45px', gap: '20px' }}>
           {/* Cash in Bank Rows */}
-          <div style={{ margin: '10px 0', border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
+          <div style={{ border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
             <div style={{
               position: 'absolute',
               top: '-10px',
@@ -318,7 +327,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             }}>
               Cash in Bank
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px' }}>
+            <div className="radio-group-responsive">
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -345,34 +354,46 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 <span>I have cash</span>
               </label>
             </div>
-            {noCashGlobal === true && (
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'center', 
-                alignItems: 'center', 
-                marginTop: '10px'
-              }}>
-                <div style={{ 
-                  padding: '15px', 
-                  backgroundColor: '#f5f5f5', 
-                  borderRadius: '8px', 
-                  textAlign: 'center'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                    <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                    <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                      NO ZAKAT to calculate
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
             {noCashGlobal === false && (
               <>
                 {cashEntries.map((entry, index) => (
-                  <div key={entry.id} style={{ marginBottom: index < cashEntries.length - 1 ? '8px' : '0' }}>
-                    <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
-                      <div style={{ position: 'relative', flex: 1 }}>
+                  <div key={entry.id} style={{ 
+                    marginBottom: '20px',
+                    paddingBottom: index < cashEntries.length - 1 ? '15px' : '0',
+                    borderBottom: index < cashEntries.length - 1 ? '1px solid #ddd' : 'none',
+                    position: 'relative'
+                  }}>
+                    {index > 0 && (
+                      <button
+                        onClick={() => removeCashEntry(entry.id)}
+                        style={{
+                          position: 'absolute',
+                          top: '-12px',
+                          left: '-12px',
+                          padding: '0',
+                          fontSize: '16px',
+                          background: 'white',
+                          color: '#ff0000',
+                          border: '1px solid #666',
+                          borderRadius: '50%',
+                          cursor: 'pointer',
+                          fontWeight: 'normal',
+                          lineHeight: '1',
+                          flexShrink: 0,
+                          width: '24px',
+                          height: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          zIndex: 1
+                        }}
+                        title="Remove this cash entry"
+                      >
+                        ×
+                      </button>
+                    )}
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ position: 'relative' }}>
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
                           type="number"
@@ -389,50 +410,61 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                           placeholder="Amount"
                           step="any"
                           min="0"
+                          style={{
+                            border: (!entry.amount || entry.amount === 0) && !allFieldsComplete ? '1px solid crimson' : (entry.amount && entry.amount > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                            borderRadius: '4px',
+                            padding: '8px 12px 8px 25px',
+                            fontSize: '14px',
+                            width: '100%',
+                            height: '35px',
+                            boxSizing: 'border-box'
+                          }}
                         />
                       </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'right' }}>
-                          Since deposited
-                        </div>
+                    </div>
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ height: '35px' }}>
                         <DatePicker
                           value={entry.date}
                           onChange={(date) => updateCashEntry(entry.id, 'date', date)}
-                          placeholder="Select date"
+                          placeholder="Date Since deposited"
+                          style={{
+                            border: (!entry.date || entry.date.trim() === '') && !allFieldsComplete ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                          }}
                         />
                       </div>
                     </div>
                   </div>
                 ))}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                  <div>
-                    {cashEntries.length > 1 && (
-                      <button
-                        onClick={() => removeCashEntry(cashEntries[cashEntries.length - 1].id)}
-                        style={{
-                          padding: '0',
-                          fontSize: '16px',
-                          background: 'transparent',
-                          color: '#7a7a7a',
-                          border: 'none',
-                          borderRadius: '50%',
-                          cursor: 'pointer',
-                          fontWeight: 'normal',
-                          lineHeight: '1',
-                          flexShrink: 0,
-                          width: '24px',
-                          height: '24px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}
-                        title="Remove last cash entry"
-                      >
-                        −
-                      </button>
-                    )}
+                {cashError && (
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginTop: '10px',
+                    marginBottom: '10px'
+                  }}>
+                    <div style={{
+                      fontSize: '11px',
+                      color: '#d32f2f',
+                      whiteSpace: 'nowrap'
+                    }}>
+                      {cashError}
+                    </div>
                   </div>
-                  <div style={{ position: 'relative' }}>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span 
+                      onClick={addCashEntry}
+                      style={{
+                        fontSize: '13px',
+                        color: '#1e90ff',
+                        cursor: 'pointer',
+                        fontWeight: 'normal'
+                      }}
+                    >
+                      Add cash
+                    </span>
                     <button
                       onClick={addCashEntry}
                       style={{
@@ -455,18 +487,6 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                     >
                       +
                     </button>
-                    {cashError && (
-                      <div style={{
-                        position: 'absolute',
-                        top: '0',
-                        right: '30px',
-                        fontSize: '11px',
-                        color: '#d32f2f',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {cashError}
-                      </div>
-                    )}
                   </div>
                 </div>
               </>
@@ -474,7 +494,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
           </div>
 
           {/* Credit Card debt Rows */}
-          <div style={{ margin: '10px 0', border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
+          <div style={{ border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
             <div style={{
               position: 'absolute',
               top: '-10px',
@@ -487,7 +507,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             }}>
               Credit Card debt
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px' }}>
+            <div className="radio-group-responsive">
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -514,34 +534,46 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                 <span>I have some debt</span>
               </label>
             </div>
-            {noLoanGlobal === true && (
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'center', 
-                alignItems: 'center', 
-                marginTop: '10px'
-              }}>
-                <div style={{ 
-                  padding: '15px', 
-                  backgroundColor: '#f5f5f5', 
-                  borderRadius: '8px', 
-                  textAlign: 'center'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                    <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                    <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                      NO ZAKAT to calculate
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
             {noLoanGlobal === false && (
               <>
                 {loanEntries.map((entry, index) => (
-                  <div key={entry.id} style={{ marginBottom: index < loanEntries.length - 1 ? '8px' : '0' }}>
-                    <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
-                      <div style={{ position: 'relative', flex: 1 }}>
+                  <div key={entry.id} style={{ 
+                    marginBottom: '20px',
+                    paddingBottom: index < loanEntries.length - 1 ? '15px' : '0',
+                    borderBottom: index < loanEntries.length - 1 ? '1px solid #ddd' : 'none',
+                    position: 'relative'
+                  }}>
+                    {index > 0 && (
+                      <button
+                        onClick={() => removeLoanEntry(entry.id)}
+                        style={{
+                          position: 'absolute',
+                          top: '-12px',
+                          left: '-12px',
+                          padding: '0',
+                          fontSize: '16px',
+                          background: 'white',
+                          color: '#ff0000',
+                          border: '1px solid #666',
+                          borderRadius: '50%',
+                          cursor: 'pointer',
+                          fontWeight: 'normal',
+                          lineHeight: '1',
+                          flexShrink: 0,
+                          width: '24px',
+                          height: '24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          zIndex: 1
+                        }}
+                        title="Remove this debt entry"
+                      >
+                        ×
+                      </button>
+                    )}
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ position: 'relative' }}>
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
                           type="number"
@@ -558,50 +590,61 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                           placeholder="Amount"
                           step="any"
                           min="0"
+                          style={{
+                            border: (!entry.amount || entry.amount === 0) && !allFieldsComplete ? '1px solid crimson' : (entry.amount && entry.amount > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                            borderRadius: '4px',
+                            padding: '8px 12px 8px 25px',
+                            fontSize: '14px',
+                            width: '100%',
+                            height: '35px',
+                            boxSizing: 'border-box'
+                          }}
                         />
                       </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'right' }}>
-                          Since borrowed
-                        </div>
+                    </div>
+                    <div style={{ margin: '10px 0' }}>
+                      <div style={{ height: '35px' }}>
                         <DatePicker
                           value={entry.date}
                           onChange={(date) => updateLoanEntry(entry.id, 'date', date)}
-                          placeholder="Select date"
+                          placeholder="Date Since borrowed"
+                          style={{
+                            border: (!entry.date || entry.date.trim() === '') && !allFieldsComplete ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                          }}
                         />
                       </div>
                     </div>
                   </div>
                 ))}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                  <div>
-                    {loanEntries.length > 1 && (
-                      <button
-                        onClick={() => removeLoanEntry(loanEntries[loanEntries.length - 1].id)}
-                        style={{
-                          padding: '0',
-                          fontSize: '16px',
-                          background: 'transparent',
-                          color: '#7a7a7a',
-                          border: 'none',
-                          borderRadius: '50%',
-                          cursor: 'pointer',
-                          fontWeight: 'normal',
-                          lineHeight: '1',
-                          flexShrink: 0,
-                          width: '24px',
-                          height: '24px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}
-                        title="Remove last loan entry"
-                      >
-                        −
-                      </button>
-                    )}
+                {loanError && (
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginTop: '10px',
+                    marginBottom: '10px'
+                  }}>
+                    <div style={{
+                      fontSize: '11px',
+                      color: '#d32f2f',
+                      whiteSpace: 'nowrap'
+                    }}>
+                      {loanError}
+                    </div>
                   </div>
-                  <div style={{ position: 'relative' }}>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span 
+                      onClick={addLoanEntry}
+                      style={{
+                        fontSize: '13px',
+                        color: '#1e90ff',
+                        cursor: 'pointer',
+                        fontWeight: 'normal'
+                      }}
+                    >
+                      Add debt
+                    </span>
                     <button
                       onClick={addLoanEntry}
                       style={{
@@ -620,22 +663,10 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                         alignItems: 'center',
                         justifyContent: 'center'
                       }}
-                      title="Add another loan entry"
+                      title="Add another debt entry"
                     >
                       +
                     </button>
-                    {loanError && (
-                      <div style={{
-                        position: 'absolute',
-                        top: '0',
-                        right: '30px',
-                        fontSize: '11px',
-                        color: '#d32f2f',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {loanError}
-                      </div>
-                    )}
                   </div>
                 </div>
               </>
@@ -643,7 +674,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
           </div>
 
           {/* People Section */}
-          <div style={{ margin: '10px 0', border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
+          <div style={{ border: '1px solid #666', borderRadius: '8px', padding: '15px', position: 'relative' }}>
             <div style={{
               position: 'absolute',
               top: '-10px',
@@ -658,7 +689,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
             </div>
             
             {/* People Radio Buttons */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '15px' }}>
+            <div className="radio-group-responsive" style={{ marginBottom: '15px' }}>
               <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
                 <input
                   type="radio"
@@ -690,144 +721,125 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
               </label>
             </div>
 
-            {peopleOption === 'not-applicable' && (
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'center', 
-                alignItems: 'center', 
-                padding: '20px',
-                marginTop: '10px'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                  <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                    NO ZAKAT to calculate
-                  </span>
-                </div>
-              </div>
-            )}
 
             {peopleOption === 'applicable' && (
               <div style={{ marginBottom: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', minWidth: '100px' }}>
-                  <input
-                    type="checkbox"
-                    checked={iOweThemChecked}
-                    onChange={(e) => {
-                      setIOweThemChecked(e.target.checked);
-                      if (!e.target.checked) {
-                        setIOweThemAmount(0);
-                      }
-                    }}
-                    style={{ marginRight: '4px' }}
-                  />
-                  <span>I owe them</span>
-                </label>
-                <div style={{ position: 'relative', flex: 1 }}>
-                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    value={iOweThemChecked ? (iOweThemAmount || '') : ''}
-                    onChange={(e) => setIOweThemAmount(parseFloat(e.target.value) || 0)}
-                    placeholder="Amount"
-                    step="any"
-                    min="0"
-                    disabled={!iOweThemChecked}
-                    style={{
-                      padding: '8px 12px 8px 25px',
-                      fontSize: '14px',
-                      border: '1px solid #ddd',
-                      borderRadius: '4px',
-                      width: '100%',
-                      backgroundColor: !iOweThemChecked ? '#f5f5f5' : 'white'
-                    }}
-                  />
+                {/* I owe them section */}
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', marginBottom: '8px' }}>
+                    <input
+                      type="checkbox"
+                      checked={iOweThemChecked}
+                      onChange={(e) => {
+                        setIOweThemChecked(e.target.checked);
+                        if (!e.target.checked) {
+                          setIOweThemAmount(0);
+                        }
+                      }}
+                      style={{ marginRight: '4px' }}
+                    />
+                    <span>I owe them</span>
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      value={iOweThemChecked ? (iOweThemAmount || '') : ''}
+                      onChange={(e) => setIOweThemAmount(parseFloat(e.target.value) || 0)}
+                      placeholder="Amount"
+                      step="any"
+                      min="0"
+                      disabled={!iOweThemChecked}
+                      style={{
+                        padding: '8px 12px 8px 25px',
+                        fontSize: '14px',
+                        border: (iOweThemChecked && (!iOweThemAmount || iOweThemAmount === 0)) && !allFieldsComplete ? '1px solid crimson' : (iOweThemChecked && iOweThemAmount > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                        borderRadius: '4px',
+                        width: '100%',
+                        backgroundColor: !iOweThemChecked ? '#f5f5f5' : 'white'
+                      }}
+                    />
+                  </div>
                 </div>
-                <span style={{ fontSize: '11px', color: '#666', marginLeft: '8px', width: '140px' }}>
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', minWidth: '100px' }}>
-                  <input
-                    type="checkbox"
-                    checked={theyOweMeFirstChecked}
-                    onChange={(e) => {
-                      setTheyOweMeFirstChecked(e.target.checked);
-                      if (!e.target.checked) {
-                        setTheyOweMeFirstAmount(0);
-                      }
-                    }}
-                    style={{ marginRight: '4px' }}
-                  />
-                  <span>They owe me</span>
-                </label>
-                <div style={{ position: 'relative', flex: 1 }}>
-                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    value={theyOweMeFirstChecked ? (theyOweMeFirstAmount || '') : ''}
-                    onChange={(e) => setTheyOweMeFirstAmount(parseFloat(e.target.value) || 0)}
-                    placeholder="Amount"
-                    step="any"
-                    min="0"
-                    disabled={!theyOweMeFirstChecked}
-                    style={{
-                      padding: '8px 12px 8px 25px',
-                      fontSize: '14px',
-                      border: '1px solid #ddd',
-                      borderRadius: '4px',
-                      width: '100%',
-                      backgroundColor: !theyOweMeFirstChecked ? '#f5f5f5' : 'white'
-                    }}
-                  />
+
+                {/* They owe me (sure) section */}
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', marginBottom: '8px' }}>
+                    <input
+                      type="checkbox"
+                      checked={theyOweMeFirstChecked}
+                      onChange={(e) => {
+                        setTheyOweMeFirstChecked(e.target.checked);
+                        if (!e.target.checked) {
+                          setTheyOweMeFirstAmount(0);
+                        }
+                      }}
+                      style={{ marginRight: '4px' }}
+                    />
+                    <span>They owe me (I'm sure I will get it back)</span>
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      value={theyOweMeFirstChecked ? (theyOweMeFirstAmount || '') : ''}
+                      onChange={(e) => setTheyOweMeFirstAmount(parseFloat(e.target.value) || 0)}
+                      placeholder="Amount"
+                      step="any"
+                      min="0"
+                      disabled={!theyOweMeFirstChecked}
+                      style={{
+                        padding: '8px 12px 8px 25px',
+                        fontSize: '14px',
+                        border: (theyOweMeFirstChecked && (!theyOweMeFirstAmount || theyOweMeFirstAmount === 0)) && !allFieldsComplete ? '1px solid crimson' : (theyOweMeFirstChecked && theyOweMeFirstAmount > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                        borderRadius: '4px',
+                        width: '100%',
+                        backgroundColor: !theyOweMeFirstChecked ? '#f5f5f5' : 'white'
+                      }}
+                    />
+                  </div>
                 </div>
-                <span style={{ fontSize: '11px', color: '#666', marginLeft: '5px', width: '140px' }}>
-                  I'm sure I will get it back
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', minWidth: '100px' }}>
-                  <input
-                    type="checkbox"
-                    checked={theyOweMeSecondChecked}
-                    onChange={(e) => {
-                      setTheyOweMeSecondChecked(e.target.checked);
-                      if (!e.target.checked) {
-                        setTheyOweMeSecondAmount(0);
-                      }
-                    }}
-                    style={{ marginRight: '4px' }}
-                  />
-                  <span>They owe me</span>
-                </label>
-                <div style={{ position: 'relative', flex: 1 }}>
-                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    value={theyOweMeSecondChecked ? (theyOweMeSecondAmount || '') : ''}
-                    onChange={(e) => setTheyOweMeSecondAmount(parseFloat(e.target.value) || 0)}
-                    placeholder="Amount"
-                    step="any"
-                    min="0"
-                    disabled={!theyOweMeSecondChecked}
-                    style={{
-                      padding: '8px 12px 8px 25px',
-                      fontSize: '14px',
-                      border: '1px solid #ddd',
-                      borderRadius: '4px',
-                      width: '100%',
-                      backgroundColor: !theyOweMeSecondChecked ? '#f5f5f5' : 'white'
-                    }}
-                  />
+
+                {/* They owe me (not sure) section */}
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer', marginBottom: '8px' }}>
+                    <input
+                      type="checkbox"
+                      checked={theyOweMeSecondChecked}
+                      onChange={(e) => {
+                        setTheyOweMeSecondChecked(e.target.checked);
+                        if (!e.target.checked) {
+                          setTheyOweMeSecondAmount(0);
+                        }
+                      }}
+                      style={{ marginRight: '4px' }}
+                    />
+                    <span>They owe me (Not sure if I'll get it back)</span>
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      value={theyOweMeSecondChecked ? (theyOweMeSecondAmount || '') : ''}
+                      onChange={(e) => setTheyOweMeSecondAmount(parseFloat(e.target.value) || 0)}
+                      placeholder="Amount"
+                      step="any"
+                      min="0"
+                      disabled={!theyOweMeSecondChecked}
+                      style={{
+                        padding: '8px 12px 8px 25px',
+                        fontSize: '14px',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        width: '100%',
+                        backgroundColor: !theyOweMeSecondChecked ? '#f5f5f5' : 'white'
+                      }}
+                    />
+                  </div>
                 </div>
-                <span style={{ fontSize: '11px', color: '#666', marginLeft: '5px', width: '140px' }}>
-                  Not sure if I'll get it back
-                </span>
-              </div>
               </div>
             )}
           </div>
@@ -871,6 +883,15 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       placeholder="As of today"
                       step="any"
                       min="0"
+                      style={{
+                        padding: '8px 12px 8px 25px',
+                        fontSize: '14px',
+                        border: (feeOption === 'no-subtract' && (!fees || fees === 0)) && !allFieldsComplete ? '1px solid crimson' : (feeOption === 'no-subtract' && fees > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                        borderRadius: '4px',
+                        width: '100%',
+                        height: '35px',
+                        boxSizing: 'border-box'
+                      }}
                     />
                   </div>
                 </div>

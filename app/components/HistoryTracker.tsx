@@ -14,6 +14,8 @@ interface CryptoEntry {
 
 interface PropertyEntry {
   value: number;
+  estimatedTax: number;
+  equity: number;
   date: string;
   option: string | null;
   fees?: number;
@@ -75,6 +77,18 @@ export default function HistoryTracker({
   const [showTable, setShowTable] = useState(false);
   const [showDownloadMenu, setShowDownloadMenu] = useState<boolean>(false);
   const downloadMenuRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  // Check if screen is mobile size
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 767);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Calculate 365th days for all assets
   const calculate365thDays = (): Date[] => {
@@ -880,7 +894,7 @@ export default function HistoryTracker({
   };
 
   return (
-    <div id="historySection" style={{ marginTop: '0px', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', marginBottom: '40px' }}>
+    <div id="historySection" className="history-section-container" style={{ marginTop: '0px', width: 'fit-content', marginLeft: 'auto', marginRight: 'auto', marginBottom: '40px' }}>
       <style dangerouslySetInnerHTML={{
         __html: `
           @keyframes flash {
@@ -920,7 +934,7 @@ export default function HistoryTracker({
           </button>
         </div>
         
-        <table className="history-table" style={{ width: 'auto', borderCollapse: 'collapse', fontSize: '14px', marginTop: '20px' }}>
+        <table className="history-table responsive-table" style={{ width: 'auto', borderCollapse: 'collapse', fontSize: '14px', marginTop: '20px' }}>
           <thead>
             <tr style={{ borderBottom: '2px solid #e0e0e0' }}>
               <th style={{ padding: '3px 30px', textAlign: 'left', color: '#666' }}>Date</th>
@@ -933,7 +947,7 @@ export default function HistoryTracker({
             {monthlyHistory.map((snapshot, index) => {
               const originalIndex = index;
               const statusColor = snapshot.zakatStatus === 'Reached Nesab' ? '#424242' : '#666666';
-              const rowBorder = yellowHighlightRows.has(originalIndex) ? 'border: 2px solid red;' : '';
+              const rowBorder = '';
               const monthKey = snapshot.date.substring(0, 7);
               const isExpanded = expandedMonth === monthKey;
 
@@ -971,7 +985,6 @@ export default function HistoryTracker({
                     data-month={monthKey}
                     style={{ 
                     borderBottom: '1px solid #f0f0f0', 
-                    ...(rowBorder ? { border: '2px solid red' } : {}),
                     ...(yellowHighlightRows.has(originalIndex) ? { backgroundColor: '#ced9ef' } : {})
                   }}>
                     <td 
@@ -997,21 +1010,21 @@ export default function HistoryTracker({
                         </span>
                         <span>
                           {new Date(snapshot.date).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long'
+                            year: '2-digit',
+                            month: 'short'
                           })}
                         </span>
                       </div>
                     </td>
-                    <td style={{ padding: '10px 30px', textAlign: 'left', color: 'crimson', ...(yellowHighlightRows.has(originalIndex) ? { paddingTop: '15px' } : {}) }}>
+                    <td style={{ padding: '10px 30px', textAlign: 'left', color: 'gray', ...(yellowHighlightRows.has(originalIndex) ? { paddingTop: '15px' } : {}) }}>
                       ${snapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
-                    <td style={{ padding: '10px 30px', textAlign: 'left', color: '#003d7a', ...(yellowHighlightRows.has(originalIndex) ? { paddingTop: '15px' } : {}) }}>
+                    <td style={{ padding: '10px 30px', textAlign: 'left', color: snapshot.zakatStatus === 'Reached Nesab' ? 'crimson' : '#003d7a', ...(yellowHighlightRows.has(originalIndex) ? { paddingTop: '15px' } : {}) }}>
                       ${(snapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px 30px', textAlign: 'left', color: statusColor, ...(yellowHighlightRows.has(originalIndex) ? { paddingTop: '15px' } : {}) }}>
-                      {snapshot.zakatStatus === 'Did not reach Nesab' ? 'Not yet' : (yellowHighlightRows.has(originalIndex) ? 
-                        <span style={{ color: 'darkblue', fontWeight: 'bold', animation: 'flash 1s infinite' }}>One year of consecutive Nesab</span> : 'Nesab Reached')}
+                      {snapshot.zakatStatus === 'Did not reach Nesab' ? (isMobile ? <span style={{ color: '#003d7a' }}>NO</span> : <span style={{ color: '#003d7a' }}>Not yet</span>) : (yellowHighlightRows.has(originalIndex) ? 
+                        <span style={{ color: 'crimson', fontWeight: 'bold', animation: 'flash 1s infinite' }}>{isMobile ? 'ONE YEAR' : 'One year of consecutive Nesab'}</span> : (isMobile ? <span style={{ color: 'crimson' }}>YES</span> : <span style={{ color: 'crimson' }}>Nesab Reached</span>))}
                     </td>
                   </tr>
 
@@ -1030,12 +1043,16 @@ export default function HistoryTracker({
                         backgroundColor: isEligibilityDay ? '#666666' : '#f8f9fa'
                       }}>
                         <td style={{ padding: '10px 30px', textAlign: 'left', paddingLeft: '50px', fontSize: '13px', color: isEligibilityDay ? '#ffffff' : '#666' }}>
-                          {dailySnapshot.dateFormatted}
+                          {new Date(dailySnapshot.date).toLocaleDateString('en-US', {
+                            year: '2-digit',
+                            month: 'short',
+                            day: 'numeric'
+                          })}
                         </td>
-                        <td style={{ padding: '10px 30px', textAlign: 'left', fontSize: '13px', color: isEligibilityDay ? '#ffffff' : 'crimson' }}>
+                        <td style={{ padding: '10px 30px', textAlign: 'left', fontSize: '13px', color: isEligibilityDay ? '#ffffff' : 'gray' }}>
                           ${dailySnapshot.nisabThreshold.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
-                        <td style={{ padding: '10px 30px', textAlign: 'left', fontSize: '13px', color: isEligibilityDay ? '#87CEEB' : '#003d7a' }}>
+                        <td style={{ padding: '10px 30px', textAlign: 'left', fontSize: '13px', color: isEligibilityDay ? '#87CEEB' : (dailySnapshot.zakatStatus === 'Reached Nesab' ? 'crimson' : '#003d7a') }}>
                           ${(dailySnapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                         </td>
                         <td style={{ padding: '10px 30px', textAlign: 'left', color: isEligibilityDay ? '#ffffff' : dailyStatusColor, fontSize: '13px' }}>
@@ -1047,7 +1064,7 @@ export default function HistoryTracker({
                             }}>
                               ZAKAT IS DUE ON THIS DAY
                             </span>
-                          ) : (dailySnapshot.zakatStatus === 'Did not reach Nesab' ? 'Not yet' : 'Nesab Reached')}
+                          ) : (dailySnapshot.zakatStatus === 'Did not reach Nesab' ? (isMobile ? <span style={{ color: '#003d7a' }}>NO</span> : <span style={{ color: '#003d7a' }}>Not yet</span>) : (isMobile ? <span style={{ color: 'crimson' }}>YES</span> : <span style={{ color: 'crimson' }}>Nesab Reached</span>))}
                         </td>
                       </tr>
                     );

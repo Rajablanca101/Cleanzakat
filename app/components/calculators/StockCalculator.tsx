@@ -82,6 +82,13 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
 
   // Check if all required fields are filled
   let allFieldsComplete = true;
+  const showValidationErrors = noStockGlobal === false && !allFieldsComplete;
+  
+  // Individual field validation
+  const isStockValueMissing = noStockGlobal === false && showInputs && (!stockValue || stockValue === 0);
+  const isFeesMissing = noStockGlobal === false && showInputs && (!fees || fees === 0);
+  const isDateMissing = noStockGlobal === false && showInputs && (!stockDate || stockDate.trim() === '');
+  const isOptionMissing = noStockGlobal === false && !option;
 
   if (noStockGlobal === false) {
     // First check if an option has been selected
@@ -143,20 +150,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
         </div>
 
         {noStockGlobal === true && (
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            flex: 1,
-            marginTop: '20px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-              <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-              <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                NO ZAKAT to calculate
-              </span>
-            </div>
-          </div>
+          <div></div>
         )}
 
         {noStockGlobal === false && (
@@ -185,19 +179,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
             </label>
 
             {option === 'longterm' && (
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'center', 
-                alignItems: 'center', 
-                marginTop: '20px'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-                  <span style={{ fontSize: '16px', color: '#28a745' }}>✓</span>
-                  <span style={{ fontSize: '14px', color: '#28a745', textTransform: 'uppercase' }}>
-                    NO ZAKAT to calculate
-                  </span>
-                </div>
-              </div>
+              <div></div>
             )}
           </div>
         )}
@@ -205,50 +187,45 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           {showInputs && noStockGlobal === false && (
             <>
-              <div style={{ margin: '10px 0', display: 'flex', gap: '10px' }}>
-                <div style={{ flex: 0.5 }}>
-                  <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                    As if you were to cash it out today
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      value={stockValue || ''}
-                      onChange={(e) => setStockValue(parseFloat(e.target.value) || 0)}
-                      placeholder="Stocks value"
-                      step="any"
-                      min="0"
-                      style={{
-                        padding: '8px 12px 8px 25px',
-                        fontSize: '14px',
-                        border: '1px solid #ddd',
-                        borderRadius: '4px',
-                        width: '100%',
-                        height: '35px',
-                        boxSizing: 'border-box'
-                      }}
-                    />
-                  </div>
+              <div style={{ margin: '10px 0' }}>
+                <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
+                  As if you were to cash it out today
                 </div>
-                <div style={{ flex: 0.5 }}>
-                  <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                    Date purchased/acquired
-                  </div>
-                  <div style={{ height: '35px' }}>
-                    <DatePicker
-                      value={stockDate}
-                      onChange={(date) => setStockDate(date)}
-                      placeholder="Select date"
-                    />
-                  </div>
+                <div style={{ position: 'relative' }}>
+                  <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    value={stockValue || ''}
+                    onChange={(e) => setStockValue(parseFloat(e.target.value) || 0)}
+                    placeholder="Stocks value"
+                    step="any"
+                    min="0"
+                    style={{
+                      padding: '8px 12px 8px 25px',
+                      fontSize: '14px',
+                      border: (noStockGlobal === false && showInputs && (!stockValue || stockValue === 0)) && !allFieldsComplete ? '1px solid crimson' : (stockValue > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
+                      borderRadius: '4px',
+                      width: '100%',
+                      height: '35px',
+                      boxSizing: 'border-box'
+                    }}
+                  />
                 </div>
               </div>
-              <div style={{ margin: '6px 0 10px 0' }}>
-                <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                  &nbsp;
+              <div style={{ margin: '10px 0' }}>
+                <div style={{ height: '35px' }}>
+                  <DatePicker
+                    value={stockDate}
+                    onChange={(date) => setStockDate(date)}
+                    placeholder="Select date"
+                    style={{
+                      border: (noStockGlobal === false && showInputs && (!stockDate || stockDate.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (stockDate && stockDate.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                    }}
+                  />
                 </div>
+              </div>
+              <div style={{ margin: '0px 0 10px 0' }}>
                 <div style={{ position: 'relative' }}>
                   <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                   <input
@@ -262,7 +239,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
                     style={{
                       padding: '8px 12px 8px 25px',
                       fontSize: '14px',
-                      border: '1px solid #ddd',
+                      border: (noStockGlobal === false && showInputs && (!fees || fees === 0)) && !allFieldsComplete ? '1px solid crimson' : (fees > 0 ? '1px solid #0066cc' : '1px solid #ddd'),
                       borderRadius: '4px',
                       width: '100%',
                       height: '35px',

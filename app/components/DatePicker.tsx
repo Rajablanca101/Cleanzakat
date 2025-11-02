@@ -6,9 +6,10 @@ interface DatePickerProps {
   value: string;
   onChange: (date: string) => void;
   placeholder?: string;
+  style?: React.CSSProperties;
 }
 
-export default function DatePicker({ value, onChange, placeholder = "Select date" }: DatePickerProps) {
+export default function DatePicker({ value, onChange, placeholder = "Select date", style }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(() => {
     if (value) {
@@ -199,7 +200,9 @@ export default function DatePicker({ value, onChange, placeholder = "Select date
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'right 8px center',
           backgroundSize: '16px 16px',
-          paddingRight: '32px'
+          paddingRight: '32px',
+          textAlign: 'center',
+          ...style
         }}
       />
       

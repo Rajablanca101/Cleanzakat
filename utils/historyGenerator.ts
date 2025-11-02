@@ -19,6 +19,8 @@ interface LoanEntry {
 
 interface PropertyEntry {
   value: number;
+  estimatedTax: number;
+  equity: number;
   date: string;
   option: string | null;
   fees?: number;
@@ -197,25 +199,12 @@ export function generate24MonthHistory(
     let realEstateHistorical = 0;
     if (realEstateEntries && realEstateEntries.length > 0) {
       realEstateEntries.forEach(entry => {
-        if (entry.date && entry.value > 0 && entry.option === 'hardship') {
+        if (entry.date && entry.equity > 0 && entry.option === 'hardship') {
           const propertyDate = new Date(entry.date);
           if (propertyDate <= lastDayOfMonth) {
-            const netPropertyValue = entry.value - (entry.fees || 0);
-            
-            // Add monthly rent starting from property acquisition date
-            let netRentValue = 0;
-            if (entry.generatesRent && entry.monthlyRent) {
-              // Use property acquisition date as rent start date
-              const propertyAcquisitionMonth = new Date(propertyDate.getFullYear(), propertyDate.getMonth(), 1);
-              const currentHistoricalMonth = new Date(lastDayOfMonth.getFullYear(), lastDayOfMonth.getMonth(), 1);
-              
-              // Only add rent if this historical month is at or after the property acquisition month
-              if (currentHistoricalMonth >= propertyAcquisitionMonth) {
-                netRentValue = entry.monthlyRent || 0;
-              }
-            }
-            
-            realEstateHistorical += netPropertyValue + netRentValue;
+            const netEquityValue = entry.equity - (entry.fees || 0);
+            const netRentValue = entry.generatesRent ? (entry.monthlyRent || 0) : 0;
+            realEstateHistorical += netEquityValue - netRentValue;
           }
         }
       });
@@ -348,25 +337,12 @@ export function generate24MonthHistory(
   let currentRealEstateTotal = 0;
   if (realEstateEntries && realEstateEntries.length > 0) {
     realEstateEntries.forEach(entry => {
-      if (entry.date && entry.value > 0 && entry.option === 'hardship') {
+      if (entry.date && entry.equity > 0 && entry.option === 'hardship') {
         const propertyDate = new Date(entry.date);
         if (propertyDate <= lastDayOfCurrentMonth) {
-          const netPropertyValue = entry.value - (entry.fees || 0);
-          
-          // Add monthly rent starting from property acquisition date
-          let netRentValue = 0;
-          if (entry.generatesRent && entry.monthlyRent) {
-            // Use property acquisition date as rent start date
-            const propertyAcquisitionMonth = new Date(propertyDate.getFullYear(), propertyDate.getMonth(), 1);
-            const currentMonth = new Date(lastDayOfCurrentMonth.getFullYear(), lastDayOfCurrentMonth.getMonth(), 1);
-            
-            // Only add rent if this month is at or after the property acquisition month
-            if (currentMonth >= propertyAcquisitionMonth) {
-              netRentValue = entry.monthlyRent || 0;
-            }
-          }
-          
-          currentRealEstateTotal += netPropertyValue + netRentValue;
+          const netEquityValue = entry.equity - (entry.fees || 0);
+          const netRentValue = entry.generatesRent ? (entry.monthlyRent || 0) : 0;
+          currentRealEstateTotal += netEquityValue - netRentValue;
         }
       }
     });
@@ -442,6 +418,226 @@ export function generate24MonthHistory(
   };
 
   history.push(currentSnapshot);
+
+  return history;
+}
+
+export function generateFlexibleMonthHistory(
+  numberOfMonths: number,
+  cashTotal: number,
+  cryptoEntries: CryptoEntryWithPrice[],
+  jewelryTotal: number,
+  realEstateTotal: number,
+  fundTotal: number,
+  stockTotal: number,
+  cashEntries?: CashEntry[],
+  loanEntries?: LoanEntry[],
+  fees?: number,
+  feeOption?: 'subtract' | 'no-subtract',
+  cryptoFees?: number,
+  jewelryFees?: number,
+  fundFees?: number,
+  stockFees?: number,
+  realEstateEntries?: PropertyEntry[],
+  jewelryData?: {value: number, date: string, option: string},
+  fundData?: {value: number, date: string, option: string},
+  stockData?: {value: number, date: string, option: string},
+  peopleOweMeTotal?: number,
+  iOweThemTotal?: number
+): ZakatSnapshot[] {
+  const history: ZakatSnapshot[] = [];
+  const currentDate = new Date();
+  const baseGoldPricePerGram = GOLD_PRICE_PER_GRAM;
+
+  // Generate history for the specified number of months
+  const monthsFromStart = numberOfMonths - 1;
+  
+  // Generate history for the past numberOfMonths months
+  for (let i = monthsFromStart; i >= 0; i--) {
+    const historicalDate = new Date(currentDate);
+    historicalDate.setMonth(currentDate.getMonth() - i);
+    historicalDate.setDate(1); // Set to 1st of the month
+    historicalDate.setHours(0, 30, 0, 0); // Set to 00:30:00 AM
+
+    // Don't generate entries for dates after today
+    if (historicalDate > currentDate) {
+      continue;
+    }
+
+    const monthsAgo = monthsFromStart - i;
+
+    // Fixed multipliers for each month (no random variation)
+    // Calculate multipliers based on the actual time range
+    const progressRatio = monthsFromStart > 0 ? monthsAgo / monthsFromStart : 0;
+    
+    // Gold price: steady increase from 70% to 100% of current
+    const goldMultiplier = 0.7 + (progressRatio * 0.3);
+
+    // Dogecoin: from 25% to 100% of current price
+    const dogeMultiplier = 0.25 + (progressRatio * 0.75);
+
+    // Bitcoin: from 17.5% to 100% of current price
+    const btcMultiplier = 0.175 + (progressRatio * 0.825);
+
+    // Ethereum: similar to Bitcoin but slightly different pattern
+    const ethMultiplier = 0.16 + (progressRatio * 0.84);
+
+    // Calculate historical gold price (fixed for each date)
+    const historicalGoldPricePerGram = baseGoldPricePerGram * goldMultiplier;
+    const historicalNesab = historicalGoldPricePerGram * 85;
+
+    // Calculate the last day of this historical month (needed for date filtering)
+    const lastDayOfMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth() + 1, 0);
+
+    // Calculate crypto values at historical prices (showing price changes over time)
+    // Only include crypto entries where the investment date is on or before the last day of this month
+    let historicalCryptoTotal = 0;
+    const cryptoBreakdown: CryptoEntry[] = [];
+
+    cryptoEntries.forEach(crypto => {
+      // Check if this crypto entry's date is on or before the last day of this historical month
+      if (crypto.date && crypto.date.trim() !== '') {
+        const cryptoDate = new Date(crypto.date);
+        if (cryptoDate <= lastDayOfMonth) {
+          let priceMultiplier = 1;
+
+          // Use fixed multipliers based on crypto type to show historical prices
+          if (crypto.name.includes('Dogecoin')) {
+            priceMultiplier = dogeMultiplier;
+          } else if (crypto.name.includes('Bitcoin')) {
+            priceMultiplier = btcMultiplier;
+          } else if (crypto.name.includes('Ethereum')) {
+            priceMultiplier = ethMultiplier;
+          }
+
+          const historicalPrice = crypto.currentPrice * priceMultiplier;
+          const entryValue = crypto.amount * historicalPrice;
+          historicalCryptoTotal += entryValue;
+
+          cryptoBreakdown.push({
+            name: crypto.name,
+            amount: crypto.amount,
+            currentPrice: historicalPrice
+          });
+        }
+      }
+    });
+
+    // Calculate historical cash total
+    // Only include cash entries where the deposit date is on or before the last day of this month
+    let historicalCashTotal = 0;
+    if (cashEntries) {
+      cashEntries.forEach(cash => {
+        if (cash.date && cash.date.trim() !== '') {
+          const cashDate = new Date(cash.date);
+          if (cashDate <= lastDayOfMonth) {
+            historicalCashTotal += cash.amount;
+          }
+        }
+      });
+    }
+
+    // Calculate historical loan total
+    // Only include loan entries where the borrowing date is on or before the last day of this month
+    let historicalLoanTotal = 0;
+    if (loanEntries) {
+      loanEntries.forEach(loan => {
+        if (loan.date && loan.date.trim() !== '') {
+          const loanDate = new Date(loan.date);
+          if (loanDate <= lastDayOfMonth) {
+            historicalLoanTotal += loan.amount;
+          }
+        }
+      });
+    }
+
+    // Calculate fee liability for this historical month (only if no-subtract option)
+    const historicalFeeTotal = (feeOption === 'no-subtract') ? (fees || 0) : 0;
+
+    // Calculate total liabilities for this historical month
+    const historicalTotalLiabilities = historicalLoanTotal + historicalFeeTotal + 
+                                      (cryptoFees || 0) + (jewelryFees || 0) + (fundFees || 0) + (stockFees || 0) +
+                                      (iOweThemTotal || 0);
+
+    // Calculate historical jewelry value
+    let historicalJewelryTotal = 0;
+    if (jewelryData && jewelryData.date && jewelryData.value > 0) {
+      const jewelryDate = new Date(jewelryData.date);
+      if (jewelryDate <= lastDayOfMonth) {
+        historicalJewelryTotal = jewelryData.value;
+      }
+    }
+
+    // Calculate historical real estate value
+    let historicalRealEstateTotal = 0;
+    if (realEstateEntries) {
+      realEstateEntries.forEach(property => {
+        if (property.date && property.option === 'hardship') {
+          const propertyDate = new Date(property.date);
+          if (propertyDate <= lastDayOfMonth) {
+            historicalRealEstateTotal += property.equity - (property.fees || 0);
+          }
+        }
+      });
+    }
+
+    // Calculate historical fund value
+    let historicalFundTotal = 0;
+    if (fundData && fundData.date && fundData.value > 0 && (fundData.option === 'voluntary' || fundData.option === 'paperwork')) {
+      const fundDate = new Date(fundData.date);
+      if (fundDate <= lastDayOfMonth) {
+        historicalFundTotal = fundData.value;
+      }
+    }
+
+    // Calculate historical stock value
+    let historicalStockTotal = 0;
+    if (stockData && stockData.date && stockData.value > 0 && stockData.option === 'daily') {
+      const stockDate = new Date(stockData.date);
+      if (stockDate <= lastDayOfMonth) {
+        historicalStockTotal = stockData.value;
+      }
+    }
+
+    // Calculate total historical assets (what you owned at that time)
+    const historicalTotalAssets = historicalCashTotal + historicalCryptoTotal + historicalJewelryTotal +
+                                historicalRealEstateTotal + historicalFundTotal + historicalStockTotal;
+    
+    // Calculate net historical total (assets minus liabilities)
+    const historicalNetCash = historicalCashTotal - historicalLoanTotal;
+    const historicalGrandTotal = historicalTotalAssets - historicalTotalLiabilities + (peopleOweMeTotal || 0);
+
+    // Determine zakat status for this historical month
+    const zakatReached = historicalGrandTotal >= historicalNesab;
+    const zakatAmount = zakatReached ? historicalGrandTotal * ZAKAT_RATE : 0;
+
+    const snapshot: ZakatSnapshot = {
+      date: historicalDate.toISOString(),
+      dateFormatted: historicalDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }),
+      totals: {
+        cash: historicalNetCash,
+        crypto: historicalCryptoTotal,
+        jewelry: historicalJewelryTotal,
+        realEstate: historicalRealEstateTotal,
+        investmentFund: historicalFundTotal,
+        stock: historicalStockTotal
+      },
+      grandTotal: historicalGrandTotal,
+      totalAssets: historicalTotalAssets,
+      totalLiabilities: historicalTotalLiabilities,
+      zakatStatus: zakatReached ? 'Reached Nesab' : 'Did not reach Nesab',
+      zakatAmount: zakatAmount,
+      nisabThreshold: historicalNesab,
+      goldPricePerGram: historicalGoldPricePerGram,
+      cryptoBreakdown: cryptoBreakdown
+    };
+
+    history.push(snapshot);
+  }
 
   return history;
 }
@@ -664,7 +860,7 @@ export function generateMonthlyDailyValues(
     let realEstateHistorical = 0;
     if (realEstateEntries && realEstateEntries.length > 0) {
       realEstateEntries.forEach(entry => {
-        if (entry.date && entry.value > 0 && entry.option === 'hardship') {
+        if (entry.date && entry.equity > 0 && entry.option === 'hardship') {
           const propertyDate = new Date(entry.date);
           
           // For the 1st day of the month, use end-of-month logic to match monthly view
@@ -676,22 +872,9 @@ export function generateMonthlyDailyValues(
           }
           
           if (propertyDate <= compareDate) {
-            const netPropertyValue = entry.value - (entry.fees || 0);
-            
-            // Add monthly rent starting from property acquisition date
-            let netRentValue = 0;
-            if (entry.generatesRent && entry.monthlyRent) {
-              // Use property acquisition date as rent start date
-              const propertyAcquisitionMonth = new Date(propertyDate.getFullYear(), propertyDate.getMonth(), 1);
-              const currentHistoricalMonth = new Date(historicalDate.getFullYear(), historicalDate.getMonth(), 1);
-              
-              // Only add this month's rent if this historical month is at or after the property acquisition month
-              if (currentHistoricalMonth >= propertyAcquisitionMonth) {
-                netRentValue = entry.monthlyRent || 0;
-              }
-            }
-            
-            realEstateHistorical += netPropertyValue + netRentValue;
+            const netEquityValue = entry.equity - (entry.fees || 0);
+            const netRentValue = entry.generatesRent ? (entry.monthlyRent || 0) : 0;
+            realEstateHistorical += netEquityValue - netRentValue;
           }
         }
       });
