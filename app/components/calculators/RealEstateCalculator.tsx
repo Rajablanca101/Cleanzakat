@@ -32,6 +32,19 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
   const [nextPropertyId, setNextPropertyId] = useState(2);
   const [noRealEstateGlobal, setNoRealEstateGlobal] = useState<boolean | null>(true);
   const [propertyError, setPropertyError] = useState('');
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Check if screen is mobile size
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
 
   useEffect(() => {
     // If no option is selected or "do not own real estate" is selected, return 0
@@ -350,7 +363,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                                 inputMode="decimal"
                                 value={entry.value || ''}
                                 onChange={(e) => updatePropertyEntry(entry.id, 'value', parseFloat(e.target.value) || 0)}
-                                placeholder="Value of the property as of today"
+                                placeholder={isMobile ? "Value as of today" : "Value of the property as of today"}
                                 step="any"
                                 min="0"
                                 style={{
@@ -374,7 +387,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                                 inputMode="decimal"
                                 value={entry.estimatedTax || ''}
                                 onChange={(e) => updatePropertyEntry(entry.id, 'estimatedTax', parseFloat(e.target.value) || 0)}
-                                placeholder="Estimated Tax of the value above"
+                                placeholder={isMobile ? "Selling Tax as of today" : "Estimated Tax of the value above"}
                                 step="any"
                                 min="0"
                                 style={{

@@ -568,4 +568,50 @@ button:hover {
     align-items: stretch !important;
     gap: 8px !important;
   }
+
+  /* Real Estate property option radio buttons - add spacing on mobile */
+  .calculator-box label[style*="marginBottom: '16px'"]:has(input[type="radio"]) {
+    margin-bottom: 10px !important;
+  }
+
+  /* Additional targeting for property option radio buttons */
+  .calculator-box div[style*="marginBottom: '15px'"] label[style*="marginBottom: '16px'"] {
+    margin-bottom: 10px !important;
+  }
+
+  /* Target all radio button labels in property sections */
+  .calculator-box label[style*="fontSize: '13.2px'"][style*="cursor: 'pointer'"]:has(input[type="radio"]) {
+    margin-bottom: 10px !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Ensure radio buttons and text are aligned horizontally */
+  .calculator-box label:has(input[type="radio"]) {
+    display: flex !important;
+    align-items: flex-start !important;
+    line-height: 1.4 !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* Fix radio button positioning */
+  .calculator-box input[type="radio"] {
+    flex-shrink: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    vertical-align: middle !important;
+  }
+
+  /* Target jewelry calculator radio buttons specifically */
+  .calculator-box label[style*="alignItems: 'center'"][style*="marginBottom: '16px'"]:has(input[name="jewelryOption"]) {
+    margin-bottom: 10px !important;
+    align-items: flex-start !important;
+  }
+
+  /* General catch-all for any radio button labels */
+  .calculator-box label[style*="alignItems: 'center'"][style*="marginBottom: '16px'"]:has(input[type="radio"]) {
+    margin-bottom: 10px !important;
+    align-items: flex-start !important;
+  }
 }
