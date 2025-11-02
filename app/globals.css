@@ -318,7 +318,7 @@ button:hover {
   .calculator-row {
     flex-direction: column !important;
     gap: 20px !important;
-    margin-bottom: 20px !important;
+    margin-bottom: 10px !important;
   }
   
   .calculator-row > div {
@@ -617,7 +617,7 @@ button:hover {
   }
 
   /* Reduce space between calculator rows on mobile */
-  .calculator-row[style*="marginTop: '20px'"] {
+  .calculator-row[style*="margin: '20px auto 0 auto'"] {
     margin-top: 10px !important;
   }
 }
