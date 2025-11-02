@@ -431,29 +431,32 @@ button:hover {
   
   .gold-price-chart-box > div > div {
     height: auto !important;
-    max-height: 150px !important;
-    overflow: visible !important;
+    max-height: 180px !important;
+    overflow: hidden !important;
     margin: 0 !important;
     padding: 10px !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
   
   .gold-price-chart-box > div > div > * {
-    max-height: none !important;
-    width: auto !important;
+    max-height: 150px !important;
+    width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
     object-fit: contain !important;
   }
   
   .gold-price-chart-box canvas {
-    max-height: none !important;
+    max-height: 150px !important;
     height: auto !important;
-    width: auto !important;
+    width: 100% !important;
     max-width: 100% !important;
+    object-fit: contain !important;
   }
   
   .gold-price-chart-box > div > div > div:last-child {
