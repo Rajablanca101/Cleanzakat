@@ -53,19 +53,19 @@ export default function GoldPriceBox() {
             </div>
             <div style={{ fontSize: '12px', color: 'white', lineHeight: '1.5', textAlign: 'left' }}>
               <div style={{ marginBottom: '8px' }}>
-                <strong>A.</strong> Zakat is due annually on the amount after taxes and penalties, at 2.57% (most scholars agree on this, and this is the opinion we follow).
+                <strong style={{ color: '#98c1ff' }}>A.</strong> Zakat is due annually on the amount after taxes and penalties, at 2.57% (most scholars agree on this, and this is the opinion we follow).
               </div>
               <div style={{ marginBottom: '8px' }}>
-                <strong>B.</strong> For long-term investments: Zakat is due annually on the zakat-liable assets after taxes and penalties, at 25% or 33.33% of the amount (the second most common fatwa).
+                <strong style={{ color: '#98c1ff' }}>B.</strong> For long-term investments: Zakat is due annually on the zakat-liable assets after taxes and penalties, at 25% or 33.33% of the amount (the second most common opinion).
               </div>
               <div style={{ marginBottom: '8px' }}>
-                <strong>C.</strong> Zakat is due annually on the entire amount (a less common opinion).
+                <strong style={{ color: '#98c1ff' }}>C.</strong> Zakat is due annually on the entire amount (a less common opinion).
               </div>
               <div style={{ marginBottom: '8px' }}>
-                <strong>D.</strong> Zakat is not due until retirement age, after which zakat is due on the total amount (a less common opinion).
+                <strong style={{ color: '#98c1ff' }}>D.</strong> Zakat is not due until retirement age, after which zakat is due on the total amount (a less common opinion).
               </div>
               <div>
-                <strong>E.</strong> Zakat is not due until withdrawal, after which zakat should be paid immediately upon withdrawal (least common opinion).
+                <strong style={{ color: '#98c1ff' }}>E.</strong> Zakat is not due until withdrawal, after which zakat should be paid immediately upon withdrawal (least common opinion).
               </div>
             </div>
           </div>
