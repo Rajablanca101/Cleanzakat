@@ -406,10 +406,7 @@ export default function Home() {
         {/* Instructional Text */}
         <div className="instructional-text-container">
           <p style={{ fontSize: '22px', color: 'white', fontWeight: '500', margin: '0 0 20px 0' }}>
-            What makes our agent unique is that it offers different options to choose from, giving you more flexibility to check which of your assets should be zakatable and which should not
-          </p>
-          <p style={{ fontSize: '16px', color: 'white', fontStyle: 'italic', margin: '0' }}>
-            Use your Haul (الحول) date to fill in the Date fields. If you don't have one, use any date at least 365 days before today.
+            Our agent is unique because it provides flexible options to detect which of your assets are zakatable.
           </p>
         </div>
 

@@ -2,8 +2,32 @@
 
 import { GOLD_PRICE_PER_GRAM, GOLD_PRICE_85_GRAMS } from '@/types';
 import GoldPriceChart from './GoldPriceChart';
+import { useState, useEffect } from 'react';
 
 export default function GoldPriceBox() {
+  const [currentTime, setCurrentTime] = useState('');
+
+  useEffect(() => {
+    const updateTime = () => {
+      const nyTime = new Date().toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+        timeZone: 'America/New_York'
+      });
+      setCurrentTime(nyTime);
+    };
+
+    updateTime(); // Initial call
+    const interval = setInterval(updateTime, 1000); // Update every second
+
+    return () => clearInterval(interval);
+  }, []);
+
   const today = new Date().toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -49,7 +73,7 @@ export default function GoldPriceBox() {
         >
           <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
             <div style={{ fontSize: '16px', marginBottom: '15px', color: '#98c1ff', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'center' }}>
-              Scholars' differing Fatwa on the <span style={{ color: 'white' }}>401K</span> Zakat
+              ZAKAT FATWA On <span style={{ color: 'white' }}>401K</span>
             </div>
             <div style={{ fontSize: '12px', color: 'white', lineHeight: '1.5', textAlign: 'left' }}>
               <div style={{ marginBottom: '8px' }}>
@@ -100,6 +124,9 @@ export default function GoldPriceBox() {
               </div>
               <div style={{ fontSize: '16px', marginTop: '30px', marginBottom: '8px', color: 'white', fontWeight: 'bold', textTransform: 'uppercase', textAlign: 'center' }}>
                 Nesab AS OF NOW
+              </div>
+              <div style={{ fontSize: '13px', marginBottom: '8px', color: '#98c1ff', fontStyle: 'italic', textAlign: 'center' }}>
+                {currentTime} (NY)
               </div>
               <div style={{ fontSize: '32px', color: '#87ff76', fontWeight: 'bold' }}>
                 ${GOLD_PRICE_85_GRAMS.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}

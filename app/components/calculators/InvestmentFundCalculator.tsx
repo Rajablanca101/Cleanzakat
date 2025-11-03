@@ -18,6 +18,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
   const [fundDate, setFundDate] = useState<string>('');
   const [option, setOption] = useState<FundOption>(null);
   const [noFundGlobal, setNoFundGlobal] = useState<boolean | null>(true);
+  const [fundDuration, setFundDuration] = useState<'less' | 'more' | null>('more');
 
   useEffect(() => {
     // If no option is selected or "do not have investment fund" is selected, return 0
@@ -232,7 +233,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                           inputMode="decimal"
                           value={fundValue || ''}
                           onChange={(e) => setFundValue(parseFloat(e.target.value) || 0)}
-                          placeholder="Fund value"
+                          placeholder="Accessible fund value"
                           step="any"
                           min="0"
                           style={{
@@ -248,6 +249,28 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                       </div>
                     </div>
                     <div style={{ margin: '10px 0' }}>
+                      <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name="fundDuration"
+                            checked={fundDuration === 'more'}
+                            onChange={() => setFundDuration('more')}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>More than a year</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name="fundDuration"
+                            checked={fundDuration === 'less'}
+                            onChange={() => setFundDuration('less')}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>Less than a year</span>
+                        </label>
+                      </div>
                       <div style={{ height: '35px' }}>
                         <DatePicker
                           value={fundDate}
