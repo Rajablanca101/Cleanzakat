@@ -98,13 +98,14 @@ export default function GoldPriceBox() {
               <div style={{ fontSize: '12px', marginBottom: '10px', color: 'white', fontWeight: '400', lineHeight: '1.4' }}>
                 Zakat is <span style={{ color: '#87ff76', fontWeight: 'bold' }}>2.25%</span> if you use the Hijri calendar, and <span style={{ color: '#87ff76', fontWeight: 'bold' }}>2.57%</span> if you use the Gregorian calendar. We are using the Gregorian calendar.
               </div>
+              <div style={{ fontSize: '16px', marginTop: '30px', marginBottom: '8px', color: 'white', fontWeight: 'bold', textTransform: 'uppercase', textAlign: 'center' }}>
+                Nesab AS OF NOW
+              </div>
               <div style={{ fontSize: '32px', color: '#87ff76', fontWeight: 'bold' }}>
                 ${GOLD_PRICE_85_GRAMS.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               </div>
             </div>
             <div style={{ marginTop: 'auto' }}>
-              <div style={{ fontSize: '11px', color: 'white', fontStyle: 'italic' }}>1 gram of gold is ${GOLD_PRICE_PER_GRAM.toFixed(2)} as of today</div>
-              <div style={{ marginTop: '3px', fontSize: '11px', color: 'white', fontStyle: 'italic' }}>{today} New York time</div>
             </div>
           </div>
         </div>
@@ -125,8 +126,14 @@ export default function GoldPriceBox() {
             height: '100%',
           }}
         >
-          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'stretch' }}>
-            <GoldPriceChart />
+          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ textAlign: 'center', marginBottom: '15px' }}>
+              <div style={{ fontSize: '11px', color: 'white', fontStyle: 'italic' }}>1 gram of gold is ${GOLD_PRICE_PER_GRAM.toFixed(2)} as of today</div>
+              <div style={{ marginTop: '3px', fontSize: '11px', color: 'white', fontStyle: 'italic' }}>{today} New York time</div>
+            </div>
+            <div style={{ flex: 1, display: 'flex', alignItems: 'stretch' }}>
+              <GoldPriceChart />
+            </div>
           </div>
         </div>
       </div>
