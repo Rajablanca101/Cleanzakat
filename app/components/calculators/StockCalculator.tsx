@@ -116,7 +116,12 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
     <div className="labeled-box">
       <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
         <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
-          Stock Exchange
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 20H18V22H6V20ZM18 2V4H6V2H18ZM7 16H9V6H7V16ZM11 16H13V8H11V16ZM15 16H17V10H15V16Z" fill="#003366"/>
+            </svg>
+            Stock Exchange
+          </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px', paddingTop: '45px' }}>

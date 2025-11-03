@@ -111,7 +111,12 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
     <div className="labeled-box">
       <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
         <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
-          Jewelry
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 4H16L20 9L12 20L4 9L8 4ZM9 6L6 9L12 17L18 9L15 6H9Z" fill="#003366"/>
+            </svg>
+            Jewelry
+          </span>
         </div>
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '38px' }}>

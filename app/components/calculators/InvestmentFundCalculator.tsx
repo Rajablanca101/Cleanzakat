@@ -115,9 +115,14 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
     <div className="labeled-box">
       <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
         <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
-          Investment Funds
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 6L18.29 8.29L13.41 13.17L9.41 9.17L2 16.59L3.41 18L9.41 12L13.41 16L19.71 9.71L22 12V6H16Z" fill="#003366"/>
+            </svg>
+            Investment Funds
+          </span>
         </div>
-        <div style={{ position: 'absolute', top: '57px', left: '50%', transform: 'translateX(-50%)', fontSize: '10.8px', color: '#0d47a1', fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'absolute', top: '65px', left: '50%', transform: 'translateX(-50%)', fontSize: '10.8px', color: '#0d47a1', fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap' }}>
           Traditional IRA - Roth IRA - 401(k) - 403(b) - 457
         </div>
 

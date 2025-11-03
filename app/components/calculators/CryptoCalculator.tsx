@@ -172,7 +172,12 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
     <div className="labeled-box">
       <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
         <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
-          Crypto Currency
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 4H7V7H4V4ZM10 4H13V7H10V4ZM16 4H19V7H16V4ZM4 10H7V13H4V10ZM10 10H13V13H10V13ZM16 10H19V13H16V10ZM4 16H7V19H4V16ZM10 16H13V19H10V16ZM16 16H19V19H16V16ZM8 8H9V9H8V8ZM14 8H15V9H14V8ZM8 14H9V15H8V14ZM14 14H15V15H14V14Z" fill="#003366"/>
+            </svg>
+            Crypto Currency
+          </span>
         </div>
 
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: noCryptoGlobal === true ? 'center' : 'space-between', paddingTop: '42px' }}>

@@ -222,7 +222,12 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
     <div className="labeled-box">
       <div className="calculator-box" style={{ borderRadius: '9.6px' }}>
         <div style={{ position: 'absolute', top: '0', left: '0', right: '0', fontSize: '15.6px', fontWeight: 'bold', color: '#003366', backgroundColor: '#97c1ff', padding: '15px 12px 15px 12px', borderRadius: '9.6px 9.6px 0 0', textTransform: 'uppercase', textAlign: 'center' }}>
-          Real Estate
+          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 20V14H14V20H19V12H22L12 3L2 12H5V20H10Z" fill="#003366"/>
+            </svg>
+            Real Estate
+          </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px', paddingTop: '38px' }}>

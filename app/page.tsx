@@ -389,6 +389,13 @@ export default function Home() {
       {/* Calculator Section */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
 
+        {/* Instructional Text */}
+        <div style={{ marginBottom: '30px', textAlign: 'center' }}>
+          <p style={{ fontSize: '16px', color: 'white', fontStyle: 'italic', margin: '0' }}>
+            Use your Haul (الحول) date to fill in the Date fields. If you don't have one, use any date at least 365 days before today.
+          </p>
+        </div>
+
         {/* First Row of Calculators */}
         <div className="calculator-row" style={{ width: '90%', maxWidth: '90%', display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'stretch', margin: '0 auto' }}>
           <div style={{ flex: '1', minWidth: 0, display: 'flex' }}>
