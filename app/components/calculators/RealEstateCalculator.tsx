@@ -119,7 +119,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
     const hardshipEntries = propertyEntries.filter(entry => entry.option === 'hardship');
     const hasEmptyDates = hardshipEntries.some(entry => !entry.date || entry.date.trim() === '');
     if (hasEmptyDates) {
-      setPropertyError('Use the first input first');
+      setPropertyError('Fill out the fields!');
       setTimeout(() => setPropertyError(''), 3000);
       return;
     }

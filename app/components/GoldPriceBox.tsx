@@ -15,7 +15,63 @@ export default function GoldPriceBox() {
   });
 
   return (
-    <div className="gold-price-container" style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'center' }}>
+    <>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .gold-price-container {
+            flex-direction: column !important;
+            align-items: center !important;
+          }
+          .scholars-opinions-box,
+          .gold-price-text-box,
+          .gold-price-chart-box {
+            width: 90% !important;
+            max-width: 90% !important;
+            margin-bottom: 10px;
+          }
+        }
+      `}</style>
+      <div className="gold-price-container" style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'center' }}>
+        {/* Scholars' Opinions Box */}
+        <div className="labeled-box scholars-opinions-box" style={{ width: '30%', maxWidth: '30%', flex: 'none' }}>
+        <div
+          style={{
+            background: 'transparent',
+            border: '1px solid gray',
+            borderRadius: '5px',
+            padding: '35px 20px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+            height: '100%',
+          }}
+        >
+          <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
+            <div style={{ fontSize: '16px', marginBottom: '15px', color: '#98c1ff', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'center' }}>
+              Scholars' differing opinions on the Zakat calculation
+            </div>
+            <div style={{ fontSize: '12px', color: 'white', lineHeight: '1.5', textAlign: 'left' }}>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>A.</strong> Zakat is due annually on the amount after taxes and penalties, at 2.57% (most scholars agree on this, and this is the opinion we follow).
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>B.</strong> For long-term investments: Zakat is due annually on the zakat-liable assets after taxes and penalties, at 25% or 33.33% of the amount (the second most common fatwa).
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>C.</strong> Zakat is due annually on the entire amount (a less common opinion).
+              </div>
+              <div style={{ marginBottom: '8px' }}>
+                <strong>D.</strong> Zakat is not due until retirement age, after which zakat is due on the total amount (a less common opinion).
+              </div>
+              <div>
+                <strong>E.</strong> Zakat is not due until withdrawal, after which zakat should be paid immediately upon withdrawal (least common opinion).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Text Box */}
       <div className="labeled-box gold-price-text-box" style={{ width: '30%', maxWidth: '30%', flex: 'none' }}>
         <div
@@ -40,7 +96,7 @@ export default function GoldPriceBox() {
                 is The value of 85 Grams of Gold
               </div>
               <div style={{ fontSize: '12px', marginBottom: '10px', color: 'white', fontWeight: '400', lineHeight: '1.4' }}>
-                Zakat is 2.25% if you use the Hijri calendar, and 2.57% if you use the Gregorian calendar. We are using the Gregorian calendar.
+                Zakat is <span style={{ color: '#87ff76', fontWeight: 'bold' }}>2.25%</span> if you use the Hijri calendar, and <span style={{ color: '#87ff76', fontWeight: 'bold' }}>2.57%</span> if you use the Gregorian calendar. We are using the Gregorian calendar.
               </div>
               <div style={{ fontSize: '32px', color: '#87ff76', fontWeight: 'bold' }}>
                 ${GOLD_PRICE_85_GRAMS.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
@@ -75,5 +131,6 @@ export default function GoldPriceBox() {
         </div>
       </div>
     </div>
+    </>
   );
 }

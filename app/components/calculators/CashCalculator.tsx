@@ -189,7 +189,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
       !entry.date || entry.date.trim() === '' || !entry.amount || entry.amount === 0
     );
     if (hasEmptyFields) {
-      setCashError('Use the first input first');
+      setCashError('Fill out the fields!');
       setTimeout(() => setCashError(''), 3000);
       return;
     }
@@ -215,7 +215,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
       !entry.date || entry.date.trim() === '' || !entry.amount || entry.amount === 0
     );
     if (hasEmptyFields) {
-      setLoanError('Use the first input first');
+      setLoanError('Fill out the fields!');
       setTimeout(() => setLoanError(''), 3000);
       return;
     }

@@ -106,7 +106,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
     );
     
     if (hasIncompleteEntries) {
-      setCryptoError('Use the first input first');
+      setCryptoError('Fill out the fields!');
       setTimeout(() => setCryptoError(''), 3000);
       return;
     }
