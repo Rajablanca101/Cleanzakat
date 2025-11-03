@@ -100,9 +100,9 @@ export default function HistoryControls({
     // Determine number of months based on selected period
     let monthsToGenerate = 13; // default
     if (reportPeriod === '2-years') {
-      monthsToGenerate = 24;
+      monthsToGenerate = 25;
     } else if (reportPeriod === '5-years') {
-      monthsToGenerate = 60;
+      monthsToGenerate = 61;
     }
 
     console.log(`Generating history for ${monthsToGenerate} months...`);
@@ -306,7 +306,7 @@ export default function HistoryControls({
             onChange={(e) => setReportPeriod(e.target.value as '13-months' | '2-years' | '5-years')}
             style={{ marginRight: '8px' }}
           />
-          <span>13 Months</span>
+          <span>1 year</span>
         </label>
         <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: 'white', cursor: 'pointer' }}>
           <input
