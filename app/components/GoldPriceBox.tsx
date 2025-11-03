@@ -53,7 +53,7 @@ export default function GoldPriceBox() {
             </div>
             <div style={{ fontSize: '12px', color: 'white', lineHeight: '1.5', textAlign: 'left' }}>
               <div style={{ marginBottom: '8px' }}>
-                <strong style={{ color: '#98c1ff' }}>Fatwa 1.</strong> Zakat is due annually on the amount after taxes and penalties, at 2.57% (most scholars agree on this, and this is the opinion we follow).
+                <strong style={{ color: '#98c1ff' }}>Fatwa 1.</strong> Zakat is due annually on the amount after taxes and penalties, at 2.25% (most scholars agree on this, and this is the opinion we follow).
               </div>
               <div style={{ marginBottom: '8px' }}>
                 <strong style={{ color: '#98c1ff' }}>Fatwa 2.</strong> For long-term investments: Zakat is due annually on the zakat-liable assets after taxes and penalties, at 25% or 33.33% of the amount (the second most common opinion).
