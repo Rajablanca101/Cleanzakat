@@ -49,23 +49,23 @@ export default function GoldPriceBox() {
         >
           <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
             <div style={{ fontSize: '16px', marginBottom: '15px', color: '#98c1ff', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'center' }}>
-              Scholars' differing opinions on the Zakat calculation
+              Scholars' differing Fatwa on the Zakat calculation
             </div>
             <div style={{ fontSize: '12px', color: 'white', lineHeight: '1.5', textAlign: 'left' }}>
               <div style={{ marginBottom: '8px' }}>
-                <strong style={{ color: '#98c1ff' }}>A.</strong> Zakat is due annually on the amount after taxes and penalties, at 2.57% (most scholars agree on this, and this is the opinion we follow).
+                <strong style={{ color: '#98c1ff' }}>Fatwa 1.</strong> Zakat is due annually on the amount after taxes and penalties, at 2.57% (most scholars agree on this, and this is the opinion we follow).
               </div>
               <div style={{ marginBottom: '8px' }}>
-                <strong style={{ color: '#98c1ff' }}>B.</strong> For long-term investments: Zakat is due annually on the zakat-liable assets after taxes and penalties, at 25% or 33.33% of the amount (the second most common opinion).
+                <strong style={{ color: '#98c1ff' }}>Fatwa 2.</strong> For long-term investments: Zakat is due annually on the zakat-liable assets after taxes and penalties, at 25% or 33.33% of the amount (the second most common opinion).
               </div>
               <div style={{ marginBottom: '8px' }}>
-                <strong style={{ color: '#98c1ff' }}>C.</strong> Zakat is due annually on the entire amount (a less common opinion).
+                <strong style={{ color: '#98c1ff' }}>Fatwa 3.</strong> Zakat is due annually on the entire amount (a less common opinion).
               </div>
               <div style={{ marginBottom: '8px' }}>
-                <strong style={{ color: '#98c1ff' }}>D.</strong> Zakat is not due until retirement age, after which zakat is due on the total amount (a less common opinion).
+                <strong style={{ color: '#98c1ff' }}>Fatwa 4.</strong> Zakat is not due until retirement age, after which zakat is due on the total amount (a less common opinion).
               </div>
               <div>
-                <strong style={{ color: '#98c1ff' }}>E.</strong> Zakat is not due until withdrawal, after which zakat should be paid immediately upon withdrawal (least common opinion).
+                <strong style={{ color: '#98c1ff' }}>Fatwa 5.</strong> Zakat is not due until withdrawal, after which zakat should be paid immediately upon withdrawal (least common opinion).
               </div>
             </div>
           </div>
