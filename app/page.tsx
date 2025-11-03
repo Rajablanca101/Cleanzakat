@@ -368,6 +368,20 @@ export default function Home() {
 
   return (
     <div className="main-container">
+      <style jsx>{`
+        .instructional-text-container {
+          margin: 0 auto 30px auto;
+          text-align: center;
+          width: 50%;
+        }
+
+        @media (max-width: 768px) {
+          .instructional-text-container {
+            width: 90%;
+          }
+        }
+      `}</style>
+
       {/* Header with Title - Centered at top */}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '30px', width: '100%', paddingTop: '50px', paddingBottom: '50px' }}>
         {/* App Title */}
@@ -390,7 +404,10 @@ export default function Home() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
 
         {/* Instructional Text */}
-        <div style={{ marginBottom: '30px', textAlign: 'center' }}>
+        <div className="instructional-text-container">
+          <p style={{ fontSize: '22px', color: 'white', fontWeight: '500', margin: '0 0 20px 0' }}>
+            What makes our agent unique is that it offers different options to choose from, giving you more flexibility to check which of your assets should be zakatable and which should not
+          </p>
           <p style={{ fontSize: '16px', color: 'white', fontStyle: 'italic', margin: '0' }}>
             Use your Haul (الحول) date to fill in the Date fields. If you don't have one, use any date at least 365 days before today.
           </p>
