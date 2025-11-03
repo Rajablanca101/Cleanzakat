@@ -678,7 +678,7 @@ export default function HistoryTracker({
           </td>
           <td style="padding: 10px 30px; text-align: left; color: crimson;">${monthData.nesabThreshold}</td>
           <td style="padding: 10px 30px; text-align: left; color: #003d7a;">${monthData.netTotal}</td>
-          <td style="padding: 10px 30px; text-align: left; color: #666;">${monthData.zakatStatus.includes('Reached') ? 'Nesab Reached' : 'Not yet'}</td>
+          <td style="padding: 10px 30px; text-align: left; color: #666; font-weight: bold;">${monthData.zakatStatus.includes('Reached') ? 'YES' : 'NO'}</td>
         </tr>`;
       
       // Daily rows for this month
@@ -696,7 +696,7 @@ export default function HistoryTracker({
             <td style="padding: 10px 30px; text-align: left; padding-left: 50px; fontSize: 13px; color: #666;">${formattedDate}</td>
             <td style="padding: 10px 30px; text-align: left; fontSize: 13px; color: crimson;">${monthData.nesabThreshold}</td>
             <td style="padding: 10px 30px; text-align: left; fontSize: 13px; color: #003d7a;">${monthData.netTotal}</td>
-            <td style="padding: 10px 30px; text-align: left; fontSize: 13px; color: ${monthData.zakatStatus.includes('Reached') ? '#424242' : '#666666'};">${monthData.zakatStatus.includes('Reached') ? 'Nesab Reached' : 'Not yet'}</td>
+            <td style="padding: 10px 30px; text-align: left; fontSize: 13px; color: ${monthData.zakatStatus.includes('Reached') ? '#424242' : '#666666'}; font-weight: bold;">${monthData.zakatStatus.includes('Reached') ? 'YES' : 'NO'}</td>
           </tr>`;
       }
     });
@@ -1023,8 +1023,8 @@ export default function HistoryTracker({
                       ${(snapshot.grandTotal || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                     </td>
                     <td style={{ padding: '10px 30px', textAlign: 'left', color: statusColor, ...(yellowHighlightRows.has(originalIndex) ? { paddingTop: '15px' } : {}) }}>
-                      {snapshot.zakatStatus === 'Did not reach Nesab' ? (isMobile ? <span style={{ color: '#003d7a' }}>NO</span> : <span style={{ color: '#003d7a' }}>Not yet</span>) : (yellowHighlightRows.has(originalIndex) ? 
-                        <span style={{ color: 'crimson', fontWeight: 'bold', animation: 'flash 1s infinite' }}>{isMobile ? 'ONE YEAR' : 'One year of consecutive Nesab'}</span> : (isMobile ? <span style={{ color: 'crimson' }}>YES</span> : <span style={{ color: 'crimson' }}>Nesab Reached</span>))}
+                      {snapshot.zakatStatus === 'Did not reach Nesab' ? <span style={{ color: '#003d7a', fontWeight: 'bold' }}>NO</span> : (yellowHighlightRows.has(originalIndex) ?
+                        <span style={{ color: 'crimson', fontWeight: 'bold', animation: 'flash 1s infinite' }}>{isMobile ? 'ONE YEAR' : 'One year of Nesab'}</span> : <span style={{ color: 'crimson', fontWeight: 'bold' }}>YES</span>)}
                     </td>
                   </tr>
 
@@ -1064,7 +1064,7 @@ export default function HistoryTracker({
                             }}>
                               ZAKAT IS DUE ON THIS DAY
                             </span>
-                          ) : (dailySnapshot.zakatStatus === 'Did not reach Nesab' ? (isMobile ? <span style={{ color: '#003d7a' }}>NO</span> : <span style={{ color: '#003d7a' }}>Not yet</span>) : (isMobile ? <span style={{ color: 'crimson' }}>YES</span> : <span style={{ color: 'crimson' }}>Nesab Reached</span>))}
+                          ) : (dailySnapshot.zakatStatus === 'Did not reach Nesab' ? <span style={{ color: '#003d7a', fontWeight: 'bold' }}>NO</span> : <span style={{ color: 'crimson', fontWeight: 'bold' }}>YES</span>)}
                         </td>
                       </tr>
                     );
