@@ -320,7 +320,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                               onChange={() => updateEntry(entry.id, 'duration', 'more')}
                               style={{ marginRight: '4px' }}
                             />
-                            <span>A year before</span>
+                            <span>A year from today</span>
                           </label>
                           <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
                             <input
@@ -456,15 +456,6 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                       +
                     </button>
                   </div>
-                </div>
-                <div style={{ 
-                  fontSize: '11px', 
-                  color: '#666', 
-                  fontStyle: 'italic',
-                  textAlign: 'right',
-                  marginTop: '8px'
-                }}>
-                  If purchased the same crypto twice, add it twice
                 </div>
               </>
             )}

@@ -406,7 +406,7 @@ export default function Home() {
         {/* Instructional Text */}
         <div className="instructional-text-container">
           <p style={{ fontSize: '22px', color: 'white', fontWeight: '500', margin: '0 0 20px 0' }}>
-            Our agent is unique because it provides flexible options to detect which of your assets are zakatable.
+            Our agent is unique because it offers flexible options to identify which of your assets are <span style={{ color: '#98c1ff' }}>zakatable</span>. It also generates a history of up to <span style={{ color: '#98c1ff' }}>five years</span>, allowing you to see whether you were due for Zakat.
           </p>
         </div>
 

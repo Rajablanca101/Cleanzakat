@@ -480,7 +480,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                             onChange={() => updateCashEntry(entry.id, 'duration', 'more')}
                             style={{ marginRight: '4px' }}
                           />
-                          <span>A year before</span>
+                          <span>A year from today</span>
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
                           <input
@@ -558,15 +558,6 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       +
                     </button>
                   </div>
-                </div>
-                <div style={{ 
-                  fontSize: '11px', 
-                  color: '#666', 
-                  fontStyle: 'italic',
-                  textAlign: 'right',
-                  marginTop: '8px'
-                }}>
-                  If deposited twice, add it twice
                 </div>
               </>
             )}
@@ -694,7 +685,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                             onChange={() => updateLoanEntry(entry.id, 'duration', 'more')}
                             style={{ marginRight: '4px' }}
                           />
-                          <span>A year before</span>
+                          <span>A year from today</span>
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
                           <input
@@ -772,15 +763,6 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       +
                     </button>
                   </div>
-                </div>
-                <div style={{ 
-                  fontSize: '11px', 
-                  color: '#666', 
-                  fontStyle: 'italic',
-                  textAlign: 'right',
-                  marginTop: '8px'
-                }}>
-                  If borrowed twice, add it twice
                 </div>
               </>
             )}

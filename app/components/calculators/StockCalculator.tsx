@@ -249,7 +249,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
                       }}
                       style={{ marginRight: '4px' }}
                     />
-                    <span>A year before</span>
+                    <span>A year from today</span>
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
                     <input
