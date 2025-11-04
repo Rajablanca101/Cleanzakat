@@ -53,6 +53,9 @@ export default function GoldPriceBox() {
             max-width: 90% !important;
             margin-bottom: 10px;
           }
+          .gold-price-chart-box > div {
+            height: calc(100% + 20px) !important;
+          }
         }
       `}</style>
       <div className="gold-price-container" style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'center' }}>
