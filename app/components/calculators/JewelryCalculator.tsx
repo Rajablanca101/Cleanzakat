@@ -174,6 +174,17 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                     <input
                       type="radio"
                       name="jewelryOption"
+                      value="savings"
+                      checked={option === 'savings'}
+                      onChange={() => setOption('savings')}
+                      style={{ marginRight: '8px', flexShrink: 0 }}
+                    />
+                    <span>Kept as an investment to sell when needed</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
+                    <input
+                      type="radio"
+                      name="jewelryOption"
                       value="spouse"
                       checked={option === 'spouse'}
                       onChange={() => setOption('spouse')}
@@ -191,17 +202,6 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                       style={{ marginRight: '8px', flexShrink: 0 }}
                     />
                     <span>For personal use, with no investment intention</span>
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
-                    <input
-                      type="radio"
-                      name="jewelryOption"
-                      value="savings"
-                      checked={option === 'savings'}
-                      onChange={() => setOption('savings')}
-                      style={{ marginRight: '8px', flexShrink: 0 }}
-                    />
-                    <span>Kept as an investment to sell when needed</span>
                   </label>
 
                   {(option === 'spouse' || option === 'special') && (

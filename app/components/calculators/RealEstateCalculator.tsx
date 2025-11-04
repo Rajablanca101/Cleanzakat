@@ -350,6 +350,17 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                           <input
                             type="radio"
                             name={`investmentOption-${entry.id}`}
+                            value="hardship"
+                            checked={entry.option === 'hardship'}
+                            onChange={() => updatePropertyOption(entry.id, 'hardship')}
+                            style={{ marginRight: '8px', flexShrink: 0 }}
+                          />
+                          <span>Owned as investment for future needs</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
+                          <input
+                            type="radio"
+                            name={`investmentOption-${entry.id}`}
                             value="family"
                             checked={entry.option === 'family'}
                             onChange={() => updatePropertyOption(entry.id, 'family')}
@@ -367,17 +378,6 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                             style={{ marginRight: '8px', flexShrink: 0 }}
                           />
                           <span>My dependents live in it for free</span>
-                        </label>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', marginBottom: '16px', cursor: 'pointer', textAlign: 'left' }}>
-                          <input
-                            type="radio"
-                            name={`investmentOption-${entry.id}`}
-                            value="hardship"
-                            checked={entry.option === 'hardship'}
-                            onChange={() => updatePropertyOption(entry.id, 'hardship')}
-                            style={{ marginRight: '8px', flexShrink: 0 }}
-                          />
-                          <span>Owned as investment for future needs</span>
                         </label>
                       </div>
 
