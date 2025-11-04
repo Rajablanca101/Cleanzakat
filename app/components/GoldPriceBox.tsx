@@ -54,7 +54,7 @@ export default function GoldPriceBox() {
             margin-bottom: 10px;
           }
           .gold-price-chart-box > div {
-            height: calc(100% + 20px) !important;
+            height: calc(100% + 40px) !important;
           }
         }
       `}</style>
