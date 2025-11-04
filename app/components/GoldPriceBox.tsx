@@ -56,6 +56,9 @@ export default function GoldPriceBox() {
           .gold-price-chart-box > div {
             height: calc(100% + 40px) !important;
           }
+          .gold-price-info {
+            padding-top: 5px !important;
+          }
         }
       `}</style>
       <div className="gold-price-container" style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'center' }}>
@@ -157,7 +160,7 @@ export default function GoldPriceBox() {
           }}
         >
           <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ textAlign: 'center', marginBottom: '15px' }}>
+            <div className="gold-price-info" style={{ textAlign: 'center', marginBottom: '15px' }}>
               <div style={{ fontSize: '11px', color: 'white', fontStyle: 'italic' }}>1 gram of gold is ${GOLD_PRICE_PER_GRAM.toFixed(2)} as of today</div>
               <div style={{ marginTop: '3px', fontSize: '11px', color: 'white', fontStyle: 'italic' }}>{today} New York time</div>
             </div>
