@@ -15,7 +15,14 @@ type FundOption = 'voluntary' | 'paperwork' | 'thirdparty' | 'nowithdraw' | null
 export default function InvestmentFundCalculator({ onTotalChange, onValidationChange, onFundDataChange, onFeesChange }: InvestmentFundCalculatorProps) {
   const [fundValue, setFundValue] = useState<number>(0);
   const [fees, setFees] = useState<number>(0);
-  const [fundDate, setFundDate] = useState<string>('');
+  // Initialize with 367 days before today since 'more' is selected by default
+  const getDefaultDate = () => {
+    const today = new Date();
+    const dateBeforeYear = new Date(today);
+    dateBeforeYear.setDate(today.getDate() - 367);
+    return dateBeforeYear.toISOString().split('T')[0];
+  };
+  const [fundDate, setFundDate] = useState<string>(getDefaultDate());
   const [option, setOption] = useState<FundOption>(null);
   const [noFundGlobal, setNoFundGlobal] = useState<boolean | null>(true);
   const [fundDuration, setFundDuration] = useState<'less' | 'more' | null>('more');
@@ -249,26 +256,41 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                       </div>
                     </div>
                     <div style={{ margin: '10px 0' }}>
+                      <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                        I started my investment fund:
+                      </div>
                       <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
                         <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
                           <input
                             type="radio"
                             name="fundDuration"
                             checked={fundDuration === 'more'}
-                            onChange={() => setFundDuration('more')}
+                            onChange={() => {
+                              setFundDuration('more');
+                              // Auto-populate date with 367 days before today
+                              const today = new Date();
+                              const dateBeforeYear = new Date(today);
+                              dateBeforeYear.setDate(today.getDate() - 367);
+                              const formattedDate = dateBeforeYear.toISOString().split('T')[0];
+                              setFundDate(formattedDate);
+                            }}
                             style={{ marginRight: '4px' }}
                           />
-                          <span>More than a year</span>
+                          <span>A year before</span>
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
                           <input
                             type="radio"
                             name="fundDuration"
                             checked={fundDuration === 'less'}
-                            onChange={() => setFundDuration('less')}
+                            onChange={() => {
+                              setFundDuration('less');
+                              // Clear the date field to show placeholder
+                              setFundDate('');
+                            }}
                             style={{ marginRight: '4px' }}
                           />
-                          <span>Less than a year</span>
+                          <span>Different date</span>
                         </label>
                       </div>
                       <div style={{ height: '35px' }}>
@@ -283,6 +305,9 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                       </div>
                     </div>
                     <div style={{ margin: '0px 0 10px 0' }}>
+                      <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                        Based on today's total value:
+                      </div>
                       <div style={{ position: 'relative' }}>
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input

@@ -49,7 +49,7 @@ export default function ZakatStatusBox({ grandTotal, allAssetsTotal }: ZakatStat
               fontWeight: 'bold',
               color: 'crimson'
             }}>
-              <span style={{ animation: 'flash 2s infinite' }}>Your assets are zakatable</span><br />
+              <span className="metal-shine-text">Your assets are zakatable</span><br />
               <span style={{ fontSize: '12px', color: '#666', fontWeight: 'normal' }}>
                 you must give out
               </span>

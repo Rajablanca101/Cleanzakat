@@ -17,11 +17,20 @@ interface CryptoEntry {
   amount: number;
   fees: number;
   date: string;
+  duration: 'less' | 'more';
 }
 
 export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFeesChange, onValidationChange }: CryptoCalculatorProps) {
+  // Helper function to get default date (367 days before today)
+  const getDefaultDate = () => {
+    const today = new Date();
+    const dateBeforeYear = new Date(today);
+    dateBeforeYear.setDate(today.getDate() - 367);
+    return dateBeforeYear.toISOString().split('T')[0];
+  };
+
   const [entries, setEntries] = useState<CryptoEntry[]>([
-    { id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '' }
+    { id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: getDefaultDate(), duration: 'more' }
   ]);
   const [nextId, setNextId] = useState(2);
   const [noCryptoGlobal, setNoCryptoGlobal] = useState<boolean | null>(true);
@@ -111,7 +120,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
       return;
     }
     
-    setEntries([...entries, { id: nextId, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '' }]);
+    setEntries([...entries, { id: nextId, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: getDefaultDate(), duration: 'more' }]);
     setNextId(nextId + 1);
   };
 
@@ -121,7 +130,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
     }
   };
 
-  const updateEntry = (id: number, field: 'crypto' | 'amount' | 'fees' | 'date', value: CryptoOption | number | string) => {
+  const updateEntry = (id: number, field: 'crypto' | 'amount' | 'fees' | 'date' | 'duration', value: CryptoOption | number | string) => {
     setEntries(entries.map(entry => {
       if (entry.id === id) {
         if (field === 'crypto') {
@@ -132,6 +141,20 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
           return { ...entry, fees: value as number };
         } else if (field === 'date') {
           return { ...entry, date: value as string };
+        } else if (field === 'duration') {
+          const newEntry = { ...entry, duration: value as 'less' | 'more' };
+          // Auto-populate date with 367 days before today when 'more' is selected
+          if (value === 'more') {
+            const today = new Date();
+            const dateBeforeYear = new Date(today);
+            dateBeforeYear.setDate(today.getDate() - 367);
+            const formattedDate = dateBeforeYear.toISOString().split('T')[0];
+            newEntry.date = formattedDate;
+          } else {
+            // Clear date when 'less' is selected
+            newEntry.date = '';
+          }
+          return newEntry;
         }
       }
       return entry;
@@ -180,43 +203,37 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
           </span>
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: noCryptoGlobal === true ? 'center' : 'space-between', paddingTop: '42px' }}>
-          <div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '8px', marginTop: '4px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
-                <input
-                  type="radio"
-                  name="cryptoGlobalOption"
-                  checked={noCryptoGlobal === true}
-                  onChange={() => {
-                    setNoCryptoGlobal(true);
-                    // Keep only one entry and clear it when "do not have crypto" is selected
-                    setEntries([{ id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '' }]);
-                    setNextId(2);
-                  }}
-                  style={{ marginRight: '4px' }}
-                />
-                <span>I don't own crypto currency</span>
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
-                <input
-                  type="radio"
-                  name="cryptoGlobalOption"
-                  checked={noCryptoGlobal === false}
-                  onChange={() => setNoCryptoGlobal(false)}
-                  style={{ marginRight: '4px' }}
-                />
-                <span>I own crypto currency</span>
-              </label>
-            </div>
-
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingTop: '42px' }}>
+          {/* Radio buttons always at the top */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px', marginTop: '4px' }}>
+            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
+              <input
+                type="radio"
+                name="cryptoGlobalOption"
+                checked={noCryptoGlobal === true}
+                onChange={() => {
+                  setNoCryptoGlobal(true);
+                  // Keep only one entry and clear it when "do not have crypto" is selected
+                  setEntries([{ id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: getDefaultDate(), duration: 'more' }]);
+                  setNextId(2);
+                }}
+                style={{ marginRight: '4px' }}
+              />
+              <span>I don't own crypto currency</span>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', fontSize: '13.2px', color: '#525252', cursor: 'pointer' }}>
+              <input
+                type="radio"
+                name="cryptoGlobalOption"
+                checked={noCryptoGlobal === false}
+                onChange={() => setNoCryptoGlobal(false)}
+                style={{ marginRight: '4px' }}
+              />
+              <span>I own crypto currency</span>
+            </label>
           </div>
 
-          {noCryptoGlobal === true && (
-            <div></div>
-          )}
-
-          <div>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: noCryptoGlobal === true ? 'center' : 'flex-start' }}>
 
             {noCryptoGlobal === false && (
               <>
@@ -244,9 +261,6 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                       Crypto Currency {index + 1}
                     </div>
                     <div style={{ margin: '10px 0' }}>
-                      <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                        As of today
-                      </div>
                       <div style={{ marginBottom: '10px' }}>
                         <select
                           value={entry.selectedCrypto.name}
@@ -279,7 +293,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                           inputMode="decimal"
                           value={entry.amount || ''}
                           onChange={(e) => updateEntry(entry.id, 'amount', parseFloat(e.target.value) || 0)}
-                          placeholder="Amount"
+                          placeholder="Today's owned amount"
                           step="any"
                           min="0"
                           style={{
@@ -294,8 +308,30 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                         />
                       </div>
                       <div style={{ marginBottom: '10px' }}>
-                        <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                          Date purchased/acquired
+                        <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                          I started my crypto investment:
+                        </div>
+                        <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
+                          <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                            <input
+                              type="radio"
+                              name={`cryptoDuration${entry.id}`}
+                              checked={entry.duration === 'more'}
+                              onChange={() => updateEntry(entry.id, 'duration', 'more')}
+                              style={{ marginRight: '4px' }}
+                            />
+                            <span>A year before</span>
+                          </label>
+                          <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                            <input
+                              type="radio"
+                              name={`cryptoDuration${entry.id}`}
+                              checked={entry.duration === 'less'}
+                              onChange={() => updateEntry(entry.id, 'duration', 'less')}
+                              style={{ marginRight: '4px' }}
+                            />
+                            <span>Different date</span>
+                          </label>
                         </div>
                         <div style={{ height: '35px' }}>
                           <DatePicker
@@ -309,6 +345,9 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                         </div>
                       </div>
                       <div style={{ marginBottom: '10px' }}>
+                        <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                          Based on today's total value:
+                        </div>
                         <div style={{ position: 'relative' }}>
                           <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                           <input
@@ -417,6 +456,15 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                       +
                     </button>
                   </div>
+                </div>
+                <div style={{ 
+                  fontSize: '11px', 
+                  color: '#666', 
+                  fontStyle: 'italic',
+                  textAlign: 'right',
+                  marginTop: '8px'
+                }}>
+                  If purchased the same crypto twice, add it twice
                 </div>
               </>
             )}

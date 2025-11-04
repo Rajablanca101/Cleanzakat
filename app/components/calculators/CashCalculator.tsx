@@ -16,6 +16,7 @@ export interface CashEntry {
   id: number;
   amount: number;
   date: string;
+  duration: 'less' | 'more';
   noCash?: boolean;
 }
 
@@ -23,16 +24,25 @@ export interface LoanEntry {
   id: number;
   amount: number;
   date: string;
+  duration: 'less' | 'more';
   noLoan?: boolean;
 }
 
 export default function CashCalculator({ onTotalChange, onCashEntriesChange, onLoanEntriesChange, onFeesChange, onValidationChange, onPeopleChange }: CashCalculatorProps) {
+  // Helper function to get default date (367 days before today)
+  const getDefaultDate = () => {
+    const today = new Date();
+    const dateBeforeYear = new Date(today);
+    dateBeforeYear.setDate(today.getDate() - 367);
+    return dateBeforeYear.toISOString().split('T')[0];
+  };
+
   const [cashEntries, setCashEntries] = useState<CashEntry[]>([
-    { id: 1, amount: 0, date: '', noCash: false }
+    { id: 1, amount: 0, date: getDefaultDate(), duration: 'more', noCash: false }
   ]);
   const [nextCashId, setNextCashId] = useState(2);
   const [loanEntries, setLoanEntries] = useState<LoanEntry[]>([
-    { id: 1, amount: 0, date: '', noLoan: false }
+    { id: 1, amount: 0, date: getDefaultDate(), duration: 'more', noLoan: false }
   ]);
   const [nextLoanId, setNextLoanId] = useState(2);
   const [fees, setFees] = useState<number>(0);
@@ -193,7 +203,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
       setTimeout(() => setCashError(''), 3000);
       return;
     }
-    setCashEntries([...cashEntries, { id: nextCashId, amount: 0, date: '', noCash: false }]);
+    setCashEntries([...cashEntries, { id: nextCashId, amount: 0, date: getDefaultDate(), duration: 'more', noCash: false }]);
     setNextCashId(nextCashId + 1);
   };
 
@@ -203,10 +213,25 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     }
   };
 
-  const updateCashEntry = (id: number, field: 'amount' | 'date' | 'noCash', value: number | string | boolean) => {
-    setCashEntries(cashEntries.map(entry =>
-      entry.id === id ? { ...entry, [field]: value } : entry
-    ));
+  const updateCashEntry = (id: number, field: 'amount' | 'date' | 'duration' | 'noCash', value: number | string | boolean) => {
+    setCashEntries(cashEntries.map(entry => {
+      if (entry.id === id) {
+        if (field === 'duration') {
+          const updatedEntry = { ...entry, duration: value as 'less' | 'more' };
+          // Auto-populate date with 367 days before today when 'more' is selected
+          if (value === 'more') {
+            updatedEntry.date = getDefaultDate();
+          } else {
+            // Clear date when 'less' is selected
+            updatedEntry.date = '';
+          }
+          return updatedEntry;
+        } else {
+          return { ...entry, [field]: value };
+        }
+      }
+      return entry;
+    }));
   };
 
   const addLoanEntry = () => {
@@ -219,7 +244,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
       setTimeout(() => setLoanError(''), 3000);
       return;
     }
-    setLoanEntries([...loanEntries, { id: nextLoanId, amount: 0, date: '', noLoan: false }]);
+    setLoanEntries([...loanEntries, { id: nextLoanId, amount: 0, date: getDefaultDate(), duration: 'more', noLoan: false }]);
     setNextLoanId(nextLoanId + 1);
   };
 
@@ -229,10 +254,25 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
     }
   };
 
-  const updateLoanEntry = (id: number, field: 'amount' | 'date' | 'noLoan', value: number | string | boolean) => {
-    setLoanEntries(loanEntries.map(entry =>
-      entry.id === id ? { ...entry, [field]: value } : entry
-    ));
+  const updateLoanEntry = (id: number, field: 'amount' | 'date' | 'duration' | 'noLoan', value: number | string | boolean) => {
+    setLoanEntries(loanEntries.map(entry => {
+      if (entry.id === id) {
+        if (field === 'duration') {
+          const updatedEntry = { ...entry, duration: value as 'less' | 'more' };
+          // Auto-populate date with 367 days before today when 'more' is selected
+          if (value === 'more') {
+            updatedEntry.date = getDefaultDate();
+          } else {
+            // Clear date when 'less' is selected
+            updatedEntry.date = '';
+          }
+          return updatedEntry;
+        } else {
+          return { ...entry, [field]: value };
+        }
+      }
+      return entry;
+    }));
   };
 
   // Calculate display totals and check if all required fields are complete
@@ -341,7 +381,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                   onChange={() => {
                     setNoCashGlobal(true);
                     // Keep only one entry and clear it when "No cash" is selected
-                    setCashEntries([{ id: 1, amount: 0, date: '', noCash: false }]);
+                    setCashEntries([{ id: 1, amount: 0, date: getDefaultDate(), duration: 'more', noCash: false }]);
                     setNextCashId(2);
                   }}
                   style={{ marginRight: '4px' }}
@@ -428,6 +468,31 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       </div>
                     </div>
                     <div style={{ margin: '10px 0' }}>
+                      <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                        Deposited on:
+                      </div>
+                      <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name={`cashDuration${entry.id}`}
+                            checked={entry.duration === 'more'}
+                            onChange={() => updateCashEntry(entry.id, 'duration', 'more')}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>A year before</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name={`cashDuration${entry.id}`}
+                            checked={entry.duration === 'less'}
+                            onChange={() => updateCashEntry(entry.id, 'duration', 'less')}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>Different date</span>
+                        </label>
+                      </div>
                       <div style={{ height: '35px' }}>
                         <DatePicker
                           value={entry.date}
@@ -494,6 +559,15 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                     </button>
                   </div>
                 </div>
+                <div style={{ 
+                  fontSize: '11px', 
+                  color: '#666', 
+                  fontStyle: 'italic',
+                  textAlign: 'right',
+                  marginTop: '8px'
+                }}>
+                  If deposited twice, add it twice
+                </div>
               </>
             )}
           </div>
@@ -521,7 +595,7 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                   onChange={() => {
                     setNoLoanGlobal(true);
                     // Keep only one entry and clear it when "No loan" is selected
-                    setLoanEntries([{ id: 1, amount: 0, date: '', noLoan: false }]);
+                    setLoanEntries([{ id: 1, amount: 0, date: getDefaultDate(), duration: 'more', noLoan: false }]);
                     setNextLoanId(2);
                   }}
                   style={{ marginRight: '4px' }}
@@ -608,6 +682,31 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       </div>
                     </div>
                     <div style={{ margin: '10px 0' }}>
+                      <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                        I borrowed this debt:
+                      </div>
+                      <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name={`loanDuration${entry.id}`}
+                            checked={entry.duration === 'more'}
+                            onChange={() => updateLoanEntry(entry.id, 'duration', 'more')}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>A year before</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name={`loanDuration${entry.id}`}
+                            checked={entry.duration === 'less'}
+                            onChange={() => updateLoanEntry(entry.id, 'duration', 'less')}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>Different date</span>
+                        </label>
+                      </div>
                       <div style={{ height: '35px' }}>
                         <DatePicker
                           value={entry.date}
@@ -673,6 +772,15 @@ export default function CashCalculator({ onTotalChange, onCashEntriesChange, onL
                       +
                     </button>
                   </div>
+                </div>
+                <div style={{ 
+                  fontSize: '11px', 
+                  color: '#666', 
+                  fontStyle: 'italic',
+                  textAlign: 'right',
+                  marginTop: '8px'
+                }}>
+                  If borrowed twice, add it twice
                 </div>
               </>
             )}

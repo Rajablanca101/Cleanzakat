@@ -213,9 +213,31 @@ button:hover {
   font-style: italic;
 }
 
-@keyframes flash {
-  0%, 50% { opacity: 1; }
-  25%, 75% { opacity: 0.3; }
+@keyframes elegantShine {
+  0% {
+    background-position: -150% center;
+  }
+  100% {
+    background-position: 150% center;
+  }
+}
+
+.metal-shine-text {
+  background: linear-gradient(
+    110deg,
+    #c41e3a 0%,
+    #e53e3e 40%,
+    #ffe7e7 49%,
+    #ffe7e7 50%,
+    #ffe7e7 51%,
+    #e53e3e 60%,
+    #c41e3a 100%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: elegantShine 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
 }
 
 /* Responsive Design */

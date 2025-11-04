@@ -13,8 +13,17 @@ interface JewelryCalculatorProps {
 type JewelryOption = 'spouse' | 'special' | 'savings' | null;
 
 export default function JewelryCalculator({ onTotalChange, onValidationChange, onJewelryDataChange, onFeesChange }: JewelryCalculatorProps) {
+  // Helper function to get default date (367 days before today)
+  const getDefaultDate = () => {
+    const today = new Date();
+    const dateBeforeYear = new Date(today);
+    dateBeforeYear.setDate(today.getDate() - 367);
+    return dateBeforeYear.toISOString().split('T')[0];
+  };
+
   const [jewelryValue, setJewelryValue] = useState<number>(0);
-  const [jewelryDate, setJewelryDate] = useState<string>('');
+  const [jewelryDate, setJewelryDate] = useState<string>(getDefaultDate());
+  const [jewelryDuration, setJewelryDuration] = useState<'less' | 'more'>('more');
   const [taxes, setTaxes] = useState<number>(0);
   const [option, setOption] = useState<JewelryOption>(null);
   const [feeOption, setFeeOption] = useState<'subtract' | 'no-subtract'>('subtract');
@@ -131,7 +140,8 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                     setNoJewelryGlobal(true);
                     // Reset all fields when "no jewelry" is selected
                     setJewelryValue(0);
-                    setJewelryDate('');
+                    setJewelryDate(getDefaultDate());
+                    setJewelryDuration('more');
                     setTaxes(0);
                     setOption(null);
                     setFeeOption('subtract');
@@ -202,9 +212,6 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                 {showInputs && (
                   <>
                     <div style={{ margin: '10px 0' }}>
-                      <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', textAlign: 'left' }}>
-                        As if you were to cash it out today
-                      </div>
                       <div style={{ position: 'relative' }}>
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                         <input
@@ -228,8 +235,42 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                       </div>
                     </div>
                     <div style={{ margin: '10px 0' }}>
-                      <div style={{ fontSize: '11px', color: '#525252', marginBottom: '4px', textAlign: 'left' }}>
-                        Since owned
+                      <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                        I started my jewelry investment:
+                      </div>
+                      <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name="jewelryDuration"
+                            checked={jewelryDuration === 'more'}
+                            onChange={() => {
+                              setJewelryDuration('more');
+                              // Auto-populate date with 367 days before today
+                              const today = new Date();
+                              const dateBeforeYear = new Date(today);
+                              dateBeforeYear.setDate(today.getDate() - 367);
+                              const formattedDate = dateBeforeYear.toISOString().split('T')[0];
+                              setJewelryDate(formattedDate);
+                            }}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>A year before</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name="jewelryDuration"
+                            checked={jewelryDuration === 'less'}
+                            onChange={() => {
+                              setJewelryDuration('less');
+                              // Clear the date field to show placeholder
+                              setJewelryDate('');
+                            }}
+                            style={{ marginRight: '4px' }}
+                          />
+                          <span>Different date</span>
+                        </label>
                       </div>
                       <div style={{ height: '35px' }}>
                         <DatePicker
@@ -270,6 +311,9 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
 
                     {feeOption === 'no-subtract' && (
                       <div style={{ margin: '10px 0' }}>
+                        <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
+                          Based on today's total value:
+                        </div>
                         <div style={{ position: 'relative' }}>
                           <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#525252', fontSize: '14px' }}>$</span>
                           <input
