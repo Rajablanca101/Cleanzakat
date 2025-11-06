@@ -22,7 +22,7 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
     dateBeforeYear.setDate(today.getDate() - 367);
     return dateBeforeYear.toISOString().split('T')[0];
   };
-  const [fundDate, setFundDate] = useState<string>(getDefaultDate());
+  const [fundDate, setFundDate] = useState<string>('');
   const [option, setOption] = useState<FundOption>(null);
   const [noFundGlobal, setNoFundGlobal] = useState<boolean | null>(true);
   const [fundDuration, setFundDuration] = useState<'less' | 'more' | null>('more');
@@ -256,50 +256,14 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                       </div>
                     </div>
                     <div style={{ margin: '10px 0' }}>
-                      <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
-                        I started my investment fund:
-                      </div>
-                      <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                          <input
-                            type="radio"
-                            name="fundDuration"
-                            checked={fundDuration === 'more'}
-                            onChange={() => {
-                              setFundDuration('more');
-                              // Auto-populate date with 367 days before today
-                              const today = new Date();
-                              const dateBeforeYear = new Date(today);
-                              dateBeforeYear.setDate(today.getDate() - 367);
-                              const formattedDate = dateBeforeYear.toISOString().split('T')[0];
-                              setFundDate(formattedDate);
-                            }}
-                            style={{ marginRight: '4px' }}
-                          />
-                          <span>A year from today</span>
-                        </label>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                          <input
-                            type="radio"
-                            name="fundDuration"
-                            checked={fundDuration === 'less'}
-                            onChange={() => {
-                              setFundDuration('less');
-                              // Clear the date field to show placeholder
-                              setFundDate('');
-                            }}
-                            style={{ marginRight: '4px' }}
-                          />
-                          <span>Different date</span>
-                        </label>
-                      </div>
                       <div style={{ height: '35px' }}>
                         <DatePicker
                           value={fundDate}
                           onChange={(date) => setFundDate(date)}
-                          placeholder="Select date"
+                          placeholder="Date"
+                          required
                           style={{
-                            border: (noFundGlobal === false && showInputs && (!fundDate || fundDate.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (fundDate && fundDate.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                            border: (!fundDate || fundDate.trim() === '') ? '1px solid crimson' : (fundDate && fundDate.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                           }}
                         />
                       </div>

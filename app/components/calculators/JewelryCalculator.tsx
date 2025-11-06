@@ -22,7 +22,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
   };
 
   const [jewelryValue, setJewelryValue] = useState<number>(0);
-  const [jewelryDate, setJewelryDate] = useState<string>(getDefaultDate());
+  const [jewelryDate, setJewelryDate] = useState<string>('');
   const [jewelryDuration, setJewelryDuration] = useState<'less' | 'more'>('more');
   const [taxes, setTaxes] = useState<number>(0);
   const [option, setOption] = useState<JewelryOption>(null);
@@ -140,7 +140,7 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                     setNoJewelryGlobal(true);
                     // Reset all fields when "no jewelry" is selected
                     setJewelryValue(0);
-                    setJewelryDate(getDefaultDate());
+                    setJewelryDate('');
                     setJewelryDuration('more');
                     setTaxes(0);
                     setOption(null);
@@ -235,50 +235,14 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                       </div>
                     </div>
                     <div style={{ margin: '10px 0' }}>
-                      <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
-                        I started my jewelry investment:
-                      </div>
-                      <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                          <input
-                            type="radio"
-                            name="jewelryDuration"
-                            checked={jewelryDuration === 'more'}
-                            onChange={() => {
-                              setJewelryDuration('more');
-                              // Auto-populate date with 367 days before today
-                              const today = new Date();
-                              const dateBeforeYear = new Date(today);
-                              dateBeforeYear.setDate(today.getDate() - 367);
-                              const formattedDate = dateBeforeYear.toISOString().split('T')[0];
-                              setJewelryDate(formattedDate);
-                            }}
-                            style={{ marginRight: '4px' }}
-                          />
-                          <span>A year from today</span>
-                        </label>
-                        <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                          <input
-                            type="radio"
-                            name="jewelryDuration"
-                            checked={jewelryDuration === 'less'}
-                            onChange={() => {
-                              setJewelryDuration('less');
-                              // Clear the date field to show placeholder
-                              setJewelryDate('');
-                            }}
-                            style={{ marginRight: '4px' }}
-                          />
-                          <span>Different date</span>
-                        </label>
-                      </div>
                       <div style={{ height: '35px' }}>
                         <DatePicker
                           value={jewelryDate}
                           onChange={(date) => setJewelryDate(date)}
-                          placeholder="Select date"
+                          placeholder="Date"
+                          required
                           style={{
-                            border: (noJewelryGlobal === false && showInputs && (!jewelryDate || jewelryDate.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (jewelryDate && jewelryDate.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                            border: (!jewelryDate || jewelryDate.trim() === '') ? '1px solid crimson' : (jewelryDate && jewelryDate.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                           }}
                         />
                       </div>

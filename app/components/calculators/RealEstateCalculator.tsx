@@ -36,7 +36,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
   };
 
   const [propertyEntries, setPropertyEntries] = useState<PropertyEntry[]>([
-    { id: 1, value: 0, estimatedTax: 0, equity: 0, date: getDefaultDate(), fees: 0, monthlyRent: 0, monthlyRentDate: '', rentFees: 0, generatesRent: false, option: null, duration: 'more' }
+    { id: 1, value: 0, estimatedTax: 0, equity: 0, date: '', fees: 0, monthlyRent: 0, monthlyRentDate: '', rentFees: 0, generatesRent: false, option: null, duration: 'more' }
   ]);
   const [nextPropertyId, setNextPropertyId] = useState(2);
   const [noRealEstateGlobal, setNoRealEstateGlobal] = useState<boolean | null>(true);
@@ -137,7 +137,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
       value: 0, 
       estimatedTax: 0,
       equity: 0, 
-      date: getDefaultDate(), 
+      date: '', 
       fees: 0, 
       monthlyRent: 0, 
       monthlyRentDate: '', 
@@ -163,7 +163,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
 
   const updatePropertyOption = (id: number, newOption: RealEstateOption) => {
     setPropertyEntries(propertyEntries.map(entry =>
-      entry.id === id ? { ...entry, option: newOption, value: 0, estimatedTax: 0, date: getDefaultDate(), fees: 0, monthlyRent: 0, monthlyRentDate: '', rentFees: 0, generatesRent: false, duration: 'more' } : entry
+      entry.id === id ? { ...entry, option: newOption, value: 0, estimatedTax: 0, date: '', fees: 0, monthlyRent: 0, monthlyRentDate: '', rentFees: 0, generatesRent: false, duration: 'more' } : entry
     ));
   };
 
@@ -171,20 +171,11 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
     setPropertyEntries(propertyEntries.map(entry => {
       if (entry.id === id) {
         const updatedEntry = { ...entry, duration };
-        // Auto-populate date with 367 days before today when 'more' is selected
-        if (duration === 'more') {
-          updatedEntry.date = getDefaultDate();
-          // Also update rental date if property generates rent
-          if (updatedEntry.generatesRent) {
-            updatedEntry.monthlyRentDate = getDefaultDate();
-          }
-        } else {
-          // Clear date when 'less' is selected
-          updatedEntry.date = '';
-          // Also clear rental date if property generates rent
-          if (updatedEntry.generatesRent) {
-            updatedEntry.monthlyRentDate = '';
-          }
+        // Always clear date regardless of duration selection
+        updatedEntry.date = '';
+        // Also clear rental date if property generates rent
+        if (updatedEntry.generatesRent) {
+          updatedEntry.monthlyRentDate = '';
         }
         return updatedEntry;
       }
@@ -274,7 +265,7 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
               onChange={() => {
                 setNoRealEstateGlobal(true);
                 // Reset all fields when "no property" is selected
-                setPropertyEntries([{ id: 1, value: 0, estimatedTax: 0, equity: 0, date: getDefaultDate(), fees: 0, monthlyRent: 0, monthlyRentDate: '', rentFees: 0, generatesRent: false, option: null, duration: 'more' }]);
+                setPropertyEntries([{ id: 1, value: 0, estimatedTax: 0, equity: 0, date: '', fees: 0, monthlyRent: 0, monthlyRentDate: '', rentFees: 0, generatesRent: false, option: null, duration: 'more' }]);
                 setNextPropertyId(2);
               }}
               style={{ marginRight: '4px' }}
@@ -385,37 +376,13 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                       {entry.option === 'hardship' && (
                         <>
                           <div style={{ marginBottom: '15px' }}>
-                            <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
-                              I started my real estate investment:
-                            </div>
-                            <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
-                              <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                                <input
-                                  type="radio"
-                                  name={`realEstateDuration${entry.id}`}
-                                  checked={entry.duration === 'more'}
-                                  onChange={() => updatePropertyDuration(entry.id, 'more')}
-                                  style={{ marginRight: '4px' }}
-                                />
-                                <span>A year from today</span>
-                              </label>
-                              <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                                <input
-                                  type="radio"
-                                  name={`realEstateDuration${entry.id}`}
-                                  checked={entry.duration === 'less'}
-                                  onChange={() => updatePropertyDuration(entry.id, 'less')}
-                                  style={{ marginRight: '4px' }}
-                                />
-                                <span>Different date</span>
-                              </label>
-                            </div>
                             <DatePicker
                               value={entry.date}
                               onChange={(date) => updatePropertyEntry(entry.id, 'date', date)}
-                              placeholder="Date Since owned"
+                              placeholder="Date"
+                              required
                               style={{
-                                border: (noRealEstateGlobal === false && entry.option === 'hardship' && (!entry.date || entry.date.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                                border: (!entry.date || entry.date.trim() === '') ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                               }}
                             />
                           </div>
@@ -569,35 +536,13 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                                 <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
                                   I started my rental property:
                                 </div>
-                                <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
-                                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                                    <input
-                                      type="radio"
-                                      name={`rentDuration${entry.id}`}
-                                      checked={entry.duration === 'more'}
-                                      onChange={() => updatePropertyDuration(entry.id, 'more')}
-                                      style={{ marginRight: '4px' }}
-                                    />
-                                    <span>A year from today</span>
-                                  </label>
-                                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                                    <input
-                                      type="radio"
-                                      name={`rentDuration${entry.id}`}
-                                      checked={entry.duration === 'less'}
-                                      onChange={() => updatePropertyDuration(entry.id, 'less')}
-                                      style={{ marginRight: '4px' }}
-                                    />
-                                    <span>Different date</span>
-                                  </label>
-                                </div>
                                 <div style={{ height: '35px', marginBottom: '8px' }}>
                                   <DatePicker
                                     value={entry.monthlyRentDate}
                                     onChange={(date) => updatePropertyEntry(entry.id, 'monthlyRentDate', date)}
-                                    placeholder="Date started rental"
+                                    placeholder="Date"
                                     style={{
-                                      border: (entry.duration === 'less' && (!entry.monthlyRentDate || entry.monthlyRentDate.trim() === '')) ? '1px solid crimson' : (entry.monthlyRentDate && entry.monthlyRentDate.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                                      border: (!entry.monthlyRentDate || entry.monthlyRentDate.trim() === '') ? '1px solid crimson' : (entry.monthlyRentDate && entry.monthlyRentDate.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                                     }}
                                   />
                                 </div>

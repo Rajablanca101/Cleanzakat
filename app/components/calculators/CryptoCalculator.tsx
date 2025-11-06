@@ -30,7 +30,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
   };
 
   const [entries, setEntries] = useState<CryptoEntry[]>([
-    { id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: getDefaultDate(), duration: 'more' }
+    { id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '', duration: 'more' }
   ]);
   const [nextId, setNextId] = useState(2);
   const [noCryptoGlobal, setNoCryptoGlobal] = useState<boolean | null>(true);
@@ -120,7 +120,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
       return;
     }
     
-    setEntries([...entries, { id: nextId, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: getDefaultDate(), duration: 'more' }]);
+    setEntries([...entries, { id: nextId, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '', duration: 'more' }]);
     setNextId(nextId + 1);
   };
 
@@ -143,17 +143,8 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
           return { ...entry, date: value as string };
         } else if (field === 'duration') {
           const newEntry = { ...entry, duration: value as 'less' | 'more' };
-          // Auto-populate date with 367 days before today when 'more' is selected
-          if (value === 'more') {
-            const today = new Date();
-            const dateBeforeYear = new Date(today);
-            dateBeforeYear.setDate(today.getDate() - 367);
-            const formattedDate = dateBeforeYear.toISOString().split('T')[0];
-            newEntry.date = formattedDate;
-          } else {
-            // Clear date when 'less' is selected
-            newEntry.date = '';
-          }
+          // Always clear date regardless of duration selection
+          newEntry.date = '';
           return newEntry;
         }
       }
@@ -214,7 +205,7 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                 onChange={() => {
                   setNoCryptoGlobal(true);
                   // Keep only one entry and clear it when "do not have crypto" is selected
-                  setEntries([{ id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: getDefaultDate(), duration: 'more' }]);
+                  setEntries([{ id: 1, selectedCrypto: CRYPTO_OPTIONS[1], amount: 0, fees: 0, date: '', duration: 'more' }]);
                   setNextId(2);
                 }}
                 style={{ marginRight: '4px' }}
@@ -308,38 +299,14 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                         />
                       </div>
                       <div style={{ marginBottom: '10px' }}>
-                        <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
-                          I started my crypto investment:
-                        </div>
-                        <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
-                          <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                            <input
-                              type="radio"
-                              name={`cryptoDuration${entry.id}`}
-                              checked={entry.duration === 'more'}
-                              onChange={() => updateEntry(entry.id, 'duration', 'more')}
-                              style={{ marginRight: '4px' }}
-                            />
-                            <span>A year from today</span>
-                          </label>
-                          <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                            <input
-                              type="radio"
-                              name={`cryptoDuration${entry.id}`}
-                              checked={entry.duration === 'less'}
-                              onChange={() => updateEntry(entry.id, 'duration', 'less')}
-                              style={{ marginRight: '4px' }}
-                            />
-                            <span>Different date</span>
-                          </label>
-                        </div>
                         <div style={{ height: '35px' }}>
                           <DatePicker
                             value={entry.date}
                             onChange={(date) => updateEntry(entry.id, 'date', date)}
-                            placeholder="Select date"
+                            placeholder="Date"
+                            required
                             style={{
-                              border: (noCryptoGlobal === false && (!entry.date || entry.date.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                              border: (!entry.date || entry.date.trim() === '') ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                             }}
                           />
                         </div>

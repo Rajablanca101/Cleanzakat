@@ -23,7 +23,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
 
   const [stockValue, setStockValue] = useState<number>(0);
   const [fees, setFees] = useState<number>(0);
-  const [stockDate, setStockDate] = useState<string>(getDefaultDate());
+  const [stockDate, setStockDate] = useState<string>('');
   const [stockDuration, setStockDuration] = useState<'less' | 'more'>('more');
   const [option, setOption] = useState<StockOption>(null);
   const [noStockGlobal, setNoStockGlobal] = useState<boolean | null>(true);
@@ -144,7 +144,7 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
                 // Reset all fields when "no stock" is selected
                 setStockValue(0);
                 setFees(0);
-                setStockDate(getDefaultDate());
+                setStockDate('');
                 setStockDuration('more');
                 setOption(null);
               }}
@@ -229,50 +229,14 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
                 </div>
               </div>
               <div style={{ margin: '10px 0' }}>
-                <div style={{ fontSize: '13.2px', color: '#525252', marginBottom: '8px', textAlign: 'left', fontWeight: 'bold', paddingTop: '7px' }}>
-                  I started my stock investment:
-                </div>
-                <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="stockDuration"
-                      checked={stockDuration === 'more'}
-                      onChange={() => {
-                        setStockDuration('more');
-                        // Auto-populate date with 367 days before today
-                        const today = new Date();
-                        const dateBeforeYear = new Date(today);
-                        dateBeforeYear.setDate(today.getDate() - 367);
-                        const formattedDate = dateBeforeYear.toISOString().split('T')[0];
-                        setStockDate(formattedDate);
-                      }}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>A year from today</span>
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: '#525252', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="stockDuration"
-                      checked={stockDuration === 'less'}
-                      onChange={() => {
-                        setStockDuration('less');
-                        // Clear the date field to show placeholder
-                        setStockDate('');
-                      }}
-                      style={{ marginRight: '4px' }}
-                    />
-                    <span>Different date</span>
-                  </label>
-                </div>
                 <div style={{ height: '35px' }}>
                   <DatePicker
                     value={stockDate}
                     onChange={(date) => setStockDate(date)}
-                    placeholder="Select date"
+                    placeholder="Date"
+                    required
                     style={{
-                      border: (noStockGlobal === false && showInputs && (!stockDate || stockDate.trim() === '')) && !allFieldsComplete ? '1px solid crimson' : (stockDate && stockDate.trim() !== '' ? '1px solid #0066cc' : '1px solid #ddd')
+                      border: (!stockDate || stockDate.trim() === '') ? '1px solid crimson' : (stockDate && stockDate.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                     }}
                   />
                 </div>
