@@ -261,7 +261,6 @@ export default function InvestmentFundCalculator({ onTotalChange, onValidationCh
                           value={fundDate}
                           onChange={(date) => setFundDate(date)}
                           placeholder="Date"
-                          required
                           style={{
                             border: (!fundDate || fundDate.trim() === '') ? '1px solid crimson' : (fundDate && fundDate.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                           }}

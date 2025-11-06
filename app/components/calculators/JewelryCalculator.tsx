@@ -240,7 +240,6 @@ export default function JewelryCalculator({ onTotalChange, onValidationChange, o
                           value={jewelryDate}
                           onChange={(date) => setJewelryDate(date)}
                           placeholder="Date"
-                          required
                           style={{
                             border: (!jewelryDate || jewelryDate.trim() === '') ? '1px solid crimson' : (jewelryDate && jewelryDate.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                           }}

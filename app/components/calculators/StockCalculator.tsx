@@ -234,7 +234,6 @@ export default function StockCalculator({ onTotalChange, onValidationChange, onS
                     value={stockDate}
                     onChange={(date) => setStockDate(date)}
                     placeholder="Date"
-                    required
                     style={{
                       border: (!stockDate || stockDate.trim() === '') ? '1px solid crimson' : (stockDate && stockDate.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                     }}

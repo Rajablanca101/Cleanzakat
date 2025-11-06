@@ -458,7 +458,7 @@ export default function Home() {
               fontWeight: 'bold',
               textAlign: 'center'
             }}>
-              Check the missing fields to generate the report
+              Check the missing fields to generate a one, two, or five years report
             </div>
           ) : (
             <ZakatStatusBox grandTotal={grandTotal} allAssetsTotal={allAssetsTotal} />

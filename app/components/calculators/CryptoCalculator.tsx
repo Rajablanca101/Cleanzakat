@@ -304,7 +304,6 @@ export default function CryptoCalculator({ onTotalChange, onEntriesChange, onFee
                             value={entry.date}
                             onChange={(date) => updateEntry(entry.id, 'date', date)}
                             placeholder="Date"
-                            required
                             style={{
                               border: (!entry.date || entry.date.trim() === '') ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                             }}

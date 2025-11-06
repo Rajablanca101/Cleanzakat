@@ -380,7 +380,6 @@ export default function RealEstateCalculator({ onTotalChange, onValidationChange
                               value={entry.date}
                               onChange={(date) => updatePropertyEntry(entry.id, 'date', date)}
                               placeholder="Date"
-                              required
                               style={{
                                 border: (!entry.date || entry.date.trim() === '') ? '1px solid crimson' : (entry.date && entry.date.trim() !== '' ? '1px solid #0066cc' : '1px solid crimson')
                               }}
